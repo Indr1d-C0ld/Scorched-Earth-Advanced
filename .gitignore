@@ -1,0 +1,28 @@
+# CMake and local builds
+/build*/
+/cmake-build-*/
+/out/
+/release/
+/deps/
+CMakeFiles/
+CMakeCache.txt
+CTestTestfile.cmake
+cmake_install.cmake
+Testing/
+*.o
+*.a
+*.so
+*.so.*
+*.exe
+*.user
+.DS_Store
+.vscode/
+.idea/
+# Regenerated artwork (canonical outputs are under assets/)
+/tools/paesaggi/crea-valle
+/tools/paesaggi/fondale.png
+/tools/paesaggi/terreno.png
+/tools/sprite/pezzi.rgb
+/tools/sprite/ballista*.png
+/tools/sprite/napoleon*.png
+/tools/sprite/paladin*.png

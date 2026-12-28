@@ -1,0 +1,276 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "game.hpp"
+#include "bot.hpp"
+#include "sound.hpp"
+#include <algorithm>
+#include <stdexcept>
+
+namespace sea {
+using namespace duel;
+
+Game::Game(const Art& resources):art(resources) {
+    state=duel::start(options,art.base);
+    initial=state.ground;
+}
+void Game::start() {
+    state=duel::start(options,art.base);
+    initial=state.ground;
+    cursor=0;dialog=Dialog::None;view=Camera{};hud=true;
+    turn();
+}
+void Game::turn() {
+    elapsed=0;phase=Phase::Aim;
+    outline=false;noticeTime=0;
+    aim=state.units[state.active].aim;
+    aim.move=false;
+    if(cpuTurn()) aim=duel::chooseBot(state);
+    preview();
+}
+void Game::preview() {
+    next=state;
+    prediction=play(next,aim);
+}
+void Game::fire() {
+    if(prediction.kind==Hit::Invalid) {
+        notice="SCELTA NON DISPONIBILE";noticeTime=1.6;
+        return;
+    }
+    phase=Phase::Action;elapsed=0;noticeTime=0;outline=false;
+    if(!aim.move)sound::play(sound::Cue::Launch);
+}
+void Game::preset(int n) {
+    if(n==0) view.set(W*.5,H*.5,.5);
+    if(n==1) view=Camera{};
+    if(n==2||n==3) {
+        auto& u=(landed()?next:state).units[n-2];
+        view.set(u.x,u.y-55,u.piece==Piece::Paladin?2:3);
+    }
+}
+int Game::count() const {
+    if(dialog==Dialog::Pause) return 4;
+    if(phase==Phase::Title||phase==Phase::Over) return 4;
+    if(phase==Phase::Setup) return NumRows;
+    return 0;
+}
+void Game::setupOption(int row,int direction) {
+    auto cycle=[direction](auto& value,int size){
+        using Type=std::remove_reference_t<decltype(value)>;
+        value=Type((int(value)+size+direction)%size);
+    };
+    switch(row){
+    case Ada:case Berto:cycle(options.pieces[row],3);break;
+    case Terrain:cycle(options.field,5);break;
+    case Deploy:cycle(options.deployment,4);break;
+    case Weather:cycle(options.wind,4);break;
+    case Intensity:
+        if(options.wind!=duel::Wind::Calm) options.strength=1+(options.strength+2+direction)%3;
+        break;
+    case Move:options.movement=!options.movement;break;
+    case Assist:assisted=!assisted;break;
+    case Mode:training=!training;if(training)cpu=false;break;
+    case Opponent:cpu=!cpu;if(cpu)training=false;break;
+    }
+    state=duel::start(options,art.base);
+    initial=state.ground;
+}
+void Game::choose(int row) {
+    sound::play(sound::Cue::Confirm);
+    auto prepare=[this]{
+        if(swapped)std::swap(options.pieces[0],options.pieces[1]);
+        swapped=false;phase=Phase::Setup;cursor=0;view=Camera{};setupOption(-1,0);
+    };
+    if(dialog==Dialog::Pause) {
+        if(row==0) dialog=Dialog::None;
+        if(row==1) {fromGuide=dialog;dialog=Dialog::Guide;}
+        if(row==2) {dialog=Dialog::None;phase=Phase::Title;cursor=0;view=Camera{};}
+        if(row==3) running=false;
+    } else if(phase==Phase::Title) {
+        switch(row) {
+        case 0:options=Settings{};cpu=training=false;assisted=true;swapped=false;start();break;
+        case 1:prepare();break;
+        case 2:fromGuide=dialog;dialog=Dialog::Guide;break;
+        case 3:running=false;break;
+        }
+    } else if(phase==Phase::Setup) {
+        if(row==Begin) start();
+        else if(row==Back) {phase=Phase::Title;cursor=1;}
+        else setupOption(row,1);
+    } else if(phase==Phase::Over) {
+        if(row==0) {
+            std::swap(options.pieces[0],options.pieces[1]);swapped=!swapped;start();
+        }
+        if(row==1) start();
+        if(row==2) prepare();
+        if(row==3) {phase=Phase::Title;view=Camera{};cursor=0;}
+    }
+}
+
+void Game::aimKey(SDL_Keycode k,int unit) {
+    const auto& u=state.units[state.active];
+    noticeTime=0;
+    if(k==SDLK_M){
+        if(!canMove(state)) {
+            notice="MANOVRA NON DISPONIBILE";noticeTime=1.5;
+            return;
+        }
+        if(aim.move) aim=beforeMove;
+        else {
+            beforeMove=aim;aim.move=true;
+            if(u.piece==Piece::Paladin) aim.shot=Shot::Low;
+            notice=u.piece==Piece::Napoleon?"MANOVRA AL POSTO DEL TIRO":"IN MANOVRA SOLO TIRO NORMALE";
+            noticeTime=1.7;
+        }
+    } else if(movedOnly()) return;
+    else if(k==SDLK_UP||k==SDLK_DOWN) aim.angle=std::clamp(aim.angle+(k==SDLK_UP?unit:-unit),0,85);
+    else if(k==SDLK_RIGHT||k==SDLK_LEFT) aim.power=std::clamp(aim.power+(k==SDLK_RIGHT?unit:-unit),1,100);
+    else if(k==SDLK_TAB) {
+        for(int i=1;i<=5;++i) {
+            const Shot choice=Shot((int(aim.shot)+i)%5);
+            if(!available(state,choice,aim.move)) continue;
+            if(choice==aim.shot) {
+                notice=aim.move?"IN MANOVRA SOLO TIRO NORMALE":
+                       u.piece==Piece::Paladin?"DOPO IL PESANTE SERVE UN TIRO NORMALE":
+                       u.piece==Piece::Napoleon?"GRANATA ESAURITA":"UNICO TIRO DISPONIBILE";
+                noticeTime=2.;
+            }
+            aim.shot=choice;break;
+        }
+    } else return;
+    preview();
+}
+
+void Game::key(SDL_Keycode k,bool repeat,bool fast) {
+    const bool enter=k==SDLK_RETURN||k==SDLK_KP_ENTER||k==SDLK_SPACE;
+    if(repeat&&k!=SDLK_UP&&k!=SDLK_DOWN&&k!=SDLK_LEFT&&k!=SDLK_RIGHT&&
+       k!=SDLK_PLUS&&k!=SDLK_EQUALS&&k!=SDLK_MINUS&&k!=SDLK_KP_PLUS&&k!=SDLK_KP_MINUS) return;
+    if(k==SDLK_F2){
+        muted=!muted;sound::mute(muted);
+        if(!muted)sound::play(sound::Cue::Confirm);
+        return;
+    }
+    if(dialog==Dialog::Guide) {
+        if(k==SDLK_TAB||k==SDLK_LEFT||k==SDLK_RIGHT)guideDetails=!guideDetails;
+        if(k==SDLK_F1||k==SDLK_ESCAPE||enter){dialog=fromGuide;guideDetails=false;}
+        return;
+    }
+    if(k==SDLK_F1){fromGuide=dialog;dialog=Dialog::Guide;drag=false;return;}
+    if(k==SDLK_ESCAPE) {
+        if(dialog==Dialog::Pause) dialog=Dialog::None;
+        else if(phase==Phase::Title) running=false;
+        else if(inMatch()) {dialog=Dialog::Pause;pauseChoice=0;drag=false;}
+        else {phase=Phase::Title;cursor=0;view=Camera{};}
+        return;
+    }
+    if(int rows=count()) {
+        int& choice=dialog==Dialog::Pause?pauseChoice:cursor;
+        if(k==SDLK_UP||k==SDLK_DOWN) choice=(choice+rows+(k==SDLK_UP?-1:1))%rows;
+        if(phase==Phase::Setup&&dialog==Dialog::None&&(k==SDLK_LEFT||k==SDLK_RIGHT))
+            setupOption(choice,k==SDLK_LEFT?-1:1);
+        if(enter) choose(choice);
+        return;
+    }
+    switch(k) {
+    case SDLK_H:hud=!hud;return;
+    case SDLK_HOME:case SDLK_1:preset(1);return;
+    case SDLK_2:preset(2);return;
+    case SDLK_3:preset(3);return;
+    case SDLK_0:preset(0);return;
+    case SDLK_KP_PLUS:case SDLK_PLUS:case SDLK_EQUALS:view.scale(std::exp2(1./6));return;
+    case SDLK_KP_MINUS:case SDLK_MINUS:view.scale(std::exp2(-1./6));return;
+    }
+    if(phase==Phase::Review){
+        if(k==SDLK_TAB) outline=!outline;
+        if(k==SDLK_R&&training){
+            elapsed=0;phase=Phase::Aim;outline=false;noticeTime=0;preview();return;
+        }
+        if(enter){
+            if(next.winner>=0) {
+                phase=Phase::Over;cursor=0;view=Camera{};drag=false;
+                sound::play(sound::Cue::Victory);
+            } else {state=next;turn();sound::play(sound::Cue::Confirm);}
+        }
+    } else if(phase==Phase::Aim&&!cpuTurn()) {
+        if(enter) fire();
+        else aimKey(k,fast?5:1);
+    }
+}
+
+void Game::tap(float x,float y) {
+    if(x<0||x>=Width||y<0||y>=Height) return;
+    if(dialog==Dialog::Guide) {key(x<480?SDLK_TAB:SDLK_RETURN);return;}
+    if(count()) {
+        const bool setup=phase==Phase::Setup;
+        int top=dialog==Dialog::Pause?218:setup?SetupY:phase==Phase::Over?213:183;
+        int step=setup?SetupStep:36;
+        if(y>=top && x>=(setup?236:310)&&x<(setup?724:650)) {
+            int row=int(y-top)/step;
+            if(row<count()){
+                if(setup&&row<Begin){
+                    cursor=row;
+                    setupOption(row,x<480?-1:1);
+                } else choose(row);
+            }
+        }
+        return;
+    }
+    if(hud&&y>=465) {
+        if(phase==Phase::Review) key(x<380?SDLK_TAB:training&&x<650?SDLK_R:SDLK_RETURN);
+        else if(phase==Phase::Aim) {
+            if(x<176) key(x<88?SDLK_DOWN:SDLK_UP);
+            else if(x<347) key(x<262?SDLK_LEFT:SDLK_RIGHT);
+            else if(x<561) key(SDLK_TAB);
+            else if(x<758) key(SDLK_M);
+            else key(SDLK_SPACE);
+        }
+        return;
+    }
+    if(hud&&x>=408&&x<=552&&y<64) {key(SDLK_F1);return;}
+    drag=true;mouseX=x;mouseY=y;
+}
+
+void Game::event(const SDL_Event& ev) {
+    switch(ev.type) {
+    case SDL_EVENT_QUIT:running=false;break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        if(ev.button.button==SDL_BUTTON_LEFT) tap(ev.button.x,ev.button.y);
+        else if(inMatch()&&dialog==Dialog::None) {drag=true;mouseX=ev.button.x;mouseY=ev.button.y;}
+        break;
+    case SDL_EVENT_WINDOW_FOCUS_LOST:
+    case SDL_EVENT_MOUSE_BUTTON_UP:drag=false;break;
+    case SDL_EVENT_MOUSE_MOTION:
+        if(drag&&inMatch()&&dialog==Dialog::None) view.pan(mouseX-ev.motion.x,mouseY-ev.motion.y);
+        mouseX=ev.motion.x;mouseY=ev.motion.y;
+        break;
+    case SDL_EVENT_MOUSE_WHEEL:
+        if(inMatch()&&dialog==Dialog::None&&ev.wheel.mouse_x>=0&&ev.wheel.mouse_x<Width&&
+           ev.wheel.mouse_y>=0&&ev.wheel.mouse_y<Height)
+            view.scale(std::exp2(ev.wheel.y*(ev.wheel.direction==SDL_MOUSEWHEEL_FLIPPED?-1.:1.)/6.),
+                       ev.wheel.mouse_x,ev.wheel.mouse_y);
+        break;
+    case SDL_EVENT_KEY_DOWN:key(ev.key.key,ev.key.repeat,ev.key.mod&SDL_KMOD_SHIFT);break;
+    }
+}
+void Game::step(double dt,const bool* keys) {
+    if(dialog!=Dialog::None) return;
+    if(keys&&inMatch()){
+        const double pace=(keys[SDL_SCANCODE_LSHIFT]?950:390)*dt;
+        const int dx=keys[SDL_SCANCODE_D]-keys[SDL_SCANCODE_A];
+        const int dy=keys[SDL_SCANCODE_S]-keys[SDL_SCANCODE_W];
+        if(dx||dy) view.pan(dx*pace,dy*pace);
+    }
+    noticeTime=std::max(0.,noticeTime-dt);
+    double previous=elapsed;
+    elapsed+=dt;
+    if(phase==Phase::Aim&&cpuTurn()&&elapsed>=1.)fire();
+    if(phase==Phase::Action){
+        if(aim.move&&previous<moveTime()&&elapsed>=moveTime())
+            sound::play(movedOnly()?sound::Cue::Confirm:sound::Cue::Launch);
+        if(!movedOnly()&&prediction.kind!=Hit::LeftField&&previous<impact()&&elapsed>=impact())
+            sound::play(sound::Cue::Strike);
+    }
+    if(phase==Phase::Action&&elapsed>=duration()){
+        phase=Phase::Review;
+        outline=true;
+    }
+}
+}

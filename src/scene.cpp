@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "scene.hpp"
+#include <algorithm>
+#include <stdexcept>
+
+namespace sea {
+Art::Art(const fs::path& path) {
+    sky=palette.load(path/"fondale.png",true);
+    soil=palette.load(path/"terreno.png",true);
+    if(sky.w!=duel::W||sky.h!=duel::H||soil.w!=sky.w||soil.h!=sky.h)
+        throw std::runtime_error("Mappa di dimensioni errate");
+    for(int col=0;col<soil.w;++col){
+        int top=0;
+        while(top<soil.h&&!soil.at(col,top)) ++top;
+        base[col]=top;
+    }
+    const char* names[]={"ballista","napoleon","paladin"};
+    for(int n=0;n<3;++n) {
+        auto file=std::string(names[n]);
+        units[n]=palette.load(path/(file+".png"));
+        mini[n]=palette.load(path/(file+"-small.png"));
+        chassis[n]=palette.load(path/(file+"-base.png"));
+        tubes[n]=palette.load(path/(file+"-canna.png"));
+        front[n]=palette.load(path/(file+"-fronte.png"));
+        if(units[n].w!=mini[n].w*2||units[n].h!=mini[n].h*2)
+            throw std::runtime_error("Scale discordanti per "+file);
+    }
+}
+void Art::land(Frame& f,const Camera& cam,const duel::Profile& ground,const duel::Profile& initial) const {
+    // All coordinates sample pixel centres. The sky is independent of the height map.
+    std::array<int,Width> xs,seams;
+    for(int i=0;i<Width;++i) {
+        int x=xs[i]=int(cam.worldX(i+.5));
+        seams[i]=711+int(5.*std::sin(x*.057)+2.5*std::cos(x*.19)+1.5*std::cos(x*.57));
+    }
+    for(int j=0;j<Height;++j) {
+        const int row=int(cam.worldY(j+.5));
+        auto dst=&f.data[j*Width];
+        auto bg=&sky.data[row*sky.w];
+        for(int i=0;i<Width;++i) {
+            int x=xs[i];
+            Index pixel=bg[x];
+            if(row>=ground[x]) {
+                // Only the turf bends with the contour. Pull the outcrop from a fixed
+                // bedrock layer so that cliffs keep their native texture and grain.
+                int sourceY=row;
+                if(base[x]!=initial[x]&&row<seams[i]) {
+                    if(row-initial[x]<17)sourceY=row+base[x]-initial[x];
+                    else sourceY=row+170;
+                }
+                if(Index c=soil.at(x,sourceY)) pixel=c;
+            }
+            dst[i]=pixel;
+        }
+    }
+}
+void Art::piece(Frame& f,const Camera& cam,const duel::Unit& u,int side) const {
+    bool small=cam.z<.74;
+    int n=int(u.piece);
+    const auto& sprite=small?mini[n]:units[n];
+    const bool mirrored=(side==1)!=(u.piece==duel::Piece::Paladin);
+    f.sprite(sprite,cam,u.x,u.y,mirrored,small);
+}
+void Art::preview(Frame& f,const duel::Match& match) const {
+    // At 3:1 this strip covers both deployment zones as well as the new contours.
+    constexpr int x0=240, y0=41, w=480, h=78;
+    f.rect(x0-1,y0-1,w+2,h+2,Black);
+    const Camera strip{960,600.+(Height/2-y0-h/2)*3.,1./3.};
+    for(int py=y0;py<y0+h;++py) {
+        int row=int(strip.worldY(py+.5));
+        for(int px=x0;px<x0+w;++px) {
+            int col=int(strip.worldX(px+.5));
+            int top=match.ground[col];
+            int sampleY=row;
+            if(base[col]!=top&&row<710) sampleY=row-top<17?row+base[col]-top:row+170;
+            auto c=row>=top?soil.at(col,sampleY):sky.at(col,row);
+            f.put(px,py,c?c:sky.at(col,row));
+        }
+    }
+    for(int i=0;i<2;++i)piece(f,strip,match.units[i],i);
+}
+
+void Art::armed(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angle,double recoil) const {
+    // At long range use the independently drawn silhouettes. A sight shows the selected elevation.
+    if(cam.z<.74){piece(f,cam,u,side);return;}
+    const int n=int(u.piece);
+    if(unsigned(n)>=units.size())throw std::runtime_error("Indice pezzo non valido");
+    const bool west=u.piece==duel::Piece::Paladin;
+    const bool mirrored=(side==1)!=west;
+    const auto& image=tubes[n];
+    const auto axis=duel::barrel(u.piece);
+    const int sign=side==0?1:-1;
+    const int px=image.w/2+(west?-1:1)*axis.pivotX,py=image.h+axis.pivotY;
+    const double pose[]={std::atan2(19.,58.),std::atan2(20.,59.),std::atan2(35.,105.)};
+    const double theta=angle*3.141592653589793/180.0;
+    const double cs=std::cos(theta-pose[n]),sn=std::sin(theta-pose[n]);
+    const int cx=cam.screenX(u.x)+sign*int(std::lround((axis.pivotX-recoil*std::cos(theta))*cam.z));
+    const int bottom=cam.screenY(u.y);
+    const int cy=bottom+int(std::lround((axis.pivotY+recoil*std::sin(theta))*cam.z));
+    const int r=int(std::ceil((axis.length+16)*cam.z));
+    f.sprite(chassis[n],cam,u.x,u.y,mirrored,false);
+    // Map destination pixels back into the original pixel grid. Never blend palette entries.
+    for(int y=std::max(0,cy-r);y<std::min({Height,bottom,cy+r});++y){
+        for(int x=std::max(0,cx-r);x<std::min(Width,cx+r);++x){
+            double dx=(x-cx)*sign/cam.z,dy=(y-cy)/cam.z;
+            int ix=px+int(std::round((cs*dx-sn*dy)*(west?-1:1)));
+            int iy=py+int(std::round(sn*dx+cs*dy));
+            if(unsigned(ix)>=unsigned(image.w)||unsigned(iy)>=unsigned(image.h)) continue;
+            if(Index color=image.at(ix,iy)) f.put(x,y,color);
+        }
+    }
+    f.sprite(front[n],cam,u.x,u.y,mirrored,false);
+}
+}
