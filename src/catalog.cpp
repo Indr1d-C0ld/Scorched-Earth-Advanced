@@ -173,7 +173,7 @@ void Game::drawCatalog(Frame& f) const {
     keycap(f,18,bottom+10,192,"ESC  INDIETRO");
     keycap(f,218,bottom+10,184,"<  SFOGLIA  >");
     keycap(f,410,bottom+10,214,"TAB  CAMBIA LATO");
-    keycap(f,632,bottom+10,310,series()?string("INVIO  SCHIERA A ")+(catalogSide?"DX":"SX"):
-           string("INVIO  SCHIERA PER ")+(catalogSide?"BERTO":"ADA"),true);
+    keycap(f,632,bottom+10,310,string("INVIO  ")+(catalogSide?"DX / ":"SX / ")+first(catalogSide),true);
+    portrait(f,642,bottom+15,players[catalogSide],catalogSide,0,1);
 }
 }

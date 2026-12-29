@@ -1,6 +1,6 @@
 # Scorched Earth Advanced
 
-**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.3) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
+**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.4) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
 
 ![Ada opens a gap in the ridge. Berto moves forward and fires back through it.](docs/images/il-secondo-colpo.gif)
 
@@ -13,16 +13,18 @@
 
 Scorched Earth Advanced is an independent turn-based artillery game inspired by the pick-up-and-play duels of the MS-DOS era. Choose a machine, read the landscape and pass the controls to a friend or play against the computer. Every crater stays on the field for the rest of the duel.
 
-**Playable alpha · v0.1.0-alpha.3** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
+**Playable alpha · v0.1.0-alpha.4** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
 
-**New in the third alpha** — Play a [two-leg series](#two-legs-on-the-same-ridge) and take turns opening from the same position. Shots now follow the visible outline of each machine more closely. Try the [turn nine challenge](#the-turn-nine-challenge) to see how a single tap can change the winner.
+**New in the fourth alpha** — [Choose your players](#choose-the-players), try [four solo challenges](#four-solo-challenges) or take a familiar ridge to the coast at [Capo Rame](#explore-the-valley).
+
+![A duel at sunset beneath the lighthouse at Capo Rame.](docs/images/costa-duello.png)
 
 ### Get into the game
 
-1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.3). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
+1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.4). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
 2. Run `./ScorchedEarthAdvanced` from that directory. You need a graphical desktop, SDL 3.2 or newer, libpng 1.6 and the standard C++ runtime. The reference build uses Debian 13. Audio is optional.
 3. Pick **Duello rapido** for a local two-player match. Leave the first aim alone and press **Space**. After the explosion, press **Tab** to compare the old ridge with the new one. **Enter** passes the turn.
-4. For a solo match, open **Prepara partita** and set **Avversario** to **Computer**. Berto stays under computer control when sides switch.
+4. For a solo match, open **Prepara partita** and set **Avversario** to **Computer**. The computer controls the second player even after a change of sides.
 
 | Before the shot · Prima del tiro | After the shot · Dopo il tiro |
 |---|---|
@@ -45,6 +47,31 @@ Ada has one shell that can dig deeply into the ridge. If she fires it now, Berto
 | M109A6 Paladin | Can reposition and fire a normal shot on the same turn | After a heavy shot it must use a normal shot before firing heavy again |
 
 Each side starts with four points of integrity. Cover absorbs one point on the next hit. Bring your opponent to zero, or keep more integrity at the end of twelve individual turns. Equal scores at the limit give a draw.
+
+### Choose the players
+
+Open **Prepara partita** and press **P**, or click either portrait. Pick a face with **1–4**. Press **Tab** to pick for the other seat. Choosing the same face swaps the two players. **Enter** confirms the pair and **Esc** restores the previous one.
+
+Try **3, Tab, 4, Enter** for Nora Sesti against Tito Bruni. Set **Avversario** to **Computer** and choose **Andata e ritorno**. In the first match, look for Tito on the right. When the players swap sides, he opens from the left and the computer still controls him. The portraits react to hits and victories. Each player gets the same capabilities with a given machine.
+
+**Duello rapido** still opens a local match between Ada Ferri and Berto Riva.
+
+| [Player selection](docs/images/volti-coppia.png) | [Tito takes the opening shot](docs/images/volti-ritorno.png) |
+|---|---|
+| ![Nora and Tito selected for the two seats.](docs/images/volti-coppia.png) | ![Tito opens the second leg from the left.](docs/images/volti-ritorno.png) |
+
+### Four solo challenges
+
+Press **S** at the main menu to open **Sfide**. Choose **1–4**, press **Tab** for a hint or the field preview and press **Enter** to start. Every challenge is available from the outset.
+
+| Player | Decision | Goal |
+|---|---|---|
+| [Ada](docs/images/sfide-ada.png) | When should the Paladin advance? | Win with at least three integrity points. Fire normal rounds at 9/92 throughout. |
+| [Berto](docs/images/sfide-berto.png) | What happens when the wind reverses? | Win by turn seven. Fire the first three stones at 18/83. On the fourth shot, only power may change. |
+| [Nora](docs/images/sfide-nora.png) | When should the Napoleon spend its only shell? | Win with at least two points. Stay put and keep 15/75. |
+| [Tito](docs/images/sfide-tito.png) | Is it worth using the heavy round against cover? | Win without moving. Fire exactly one heavy round and keep 9/92 for every shot. |
+
+Only committed actions count. Press **Space** or **Enter**, or click **Fuoco** (fire) or **Sposta** (move) to confirm. You can change your mind until you confirm. **Esc** shows the rules and any missed condition. Berto can [win the duel on turn nine](docs/images/sfide-berto-tardi.png) and still miss his deadline. Choose **Riprova** to restart on the same side. Your regular match settings are preserved.
 
 ### Set up your own match
 
@@ -88,6 +115,10 @@ With no adjustment Ada hits the ridge and [loses 0–1 on turn ten](docs/images/
 
 ### Explore the valley
 
+In **Prepara partita**, press **D** for the Dolomites or **R** for Capo Rame. You can also click a postcard. The gold diamond marks the backdrop for both players. The terrain, wind and shots stay the same. Look for the harbor in the west and a watchtower on the eastern cliffs. Restarting the game restores the Dolomites.
+
+![The full coastline at half scale.](docs/images/costa-panorama.png)
+
 The world spans **1920 × 1080 pixels**. The game draws a **960 × 540 frame with an indexed palette of 256 colors**. Zoom out to see the valley, drag across the ridge or zoom in over a wheel. Camera position does not change aim, wind or collision.
 
 ![The wide view of the valley, including the castle, lake, two positions and the central ridge.](docs/images/panorama.png)
@@ -100,7 +131,7 @@ The world spans **1920 × 1080 pixels**. The game draws a **960 × 540 frame wit
 
 The three historical machines use fictional game values. Work continues on balance, new landscapes, weather, materials and catalog entries. Play is local only.
 
-**Known limits.** Units settle without sliding or tipping over. A projectile has a visible radius, so its edge can make contact before its center reaches a machine. In the [wide view](docs/images/seme-contatto.png) the smaller sprites follow the same aiming angle. A series lasts only for the current session.
+**Known limits.** Units settle without sliding or tipping over. A projectile has a visible radius, so its edge can make contact before its center reaches a machine. In the [wide view](docs/images/seme-contatto.png) the smaller sprites follow the same aiming angle. A series lasts only for the current session. At Capo Rame the pale trail can be hard to see over the brightest reflection on the water.
 
 The [second alpha's turn seven challenge](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/blob/v0.1.0-alpha.2/README.md#the-turn-seven-challenge) uses the earlier collision rules. The same inputs can give different results in this build.
 
@@ -110,16 +141,18 @@ The [second alpha's turn seven challenge](https://github.com/Indr1d-C0ld/Scorche
 
 Scorched Earth Advanced è un gioco indipendente di artiglieria a turni ispirato all'immediatezza dei duelli per MS-DOS. Scegli il pezzo, osserva il paesaggio e passa i comandi a un amico oppure affronta il computer. Ogni cratere rimane sul campo per tutto il duello.
 
-**Alfa giocabile · v0.1.0-alpha.3** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
+**Alfa giocabile · v0.1.0-alpha.4** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
 
-**Novità della terza alfa** — Nella serie di [andata e ritorno](#andata-e-ritorno) ciascuno apre una volta dalla stessa postazione. I colpi seguono più da vicino il contorno visibile dei mezzi. Nella [sfida del nono turno](#la-sfida-del-nono-turno) basta una tacca per cambiare il vincitore.
+**Novità della quarta alfa** — [Scegli i concorrenti](#scegli-i-concorrenti), affronta [quattro sfide in solitaria](#quattro-sfide-in-solitaria) o porta una cresta che conosci già sulla costa di [Capo Rame](#esplora-la-valle).
+
+![Il faro di Capo Rame al tramonto e la scelta del paesaggio.](docs/images/costa-prepara.png)
 
 ### Prima partita
 
-1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.3). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
+1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.4). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
 2. Avvia `./ScorchedEarthAdvanced` dalla cartella estratta. Occorrono un desktop grafico, SDL 3.2 o successiva, libpng 1.6 e il runtime C++ di sistema. Il sistema di riferimento è Debian 13. L'audio è facoltativo.
 3. Seleziona **Duello rapido** per giocare in due sullo stesso computer. Lascia la mira iniziale e premi **Spazio**. Dopo l'esplosione confronta la cresta con il vecchio profilo usando **Tab**. Con **Invio** passi la mano.
-4. Per giocare da solo apri **Prepara partita** e scegli **Avversario → Computer**. Berto resta al computer anche nella rivincita a lati invertiti.
+4. Per giocare da solo apri **Prepara partita** e scegli **Avversario → Computer**. Il computer guida il secondo concorrente anche nella rivincita a lati invertiti.
 
 ### La prima scelta
 
@@ -134,6 +167,33 @@ Ada ha una sola granata capace di scavare a fondo. Se la usa subito, il primo a 
 | M109A6 Paladin | Può muoversi e usare il tiro normale nello stesso turno | Dopo il tiro pesante deve effettuare un tiro normale prima di poterlo ripetere |
 
 Ogni lato parte con quattro punti d'integrità. Il riparo assorbe un punto al prossimo centro. Vince chi azzera l'avversario o conserva più integrità al termine di dodici turni individuali. A parità si pareggia.
+
+### Scegli i concorrenti
+
+In **Prepara partita** premi **P** o fai clic su uno dei due ritratti. Scegli un volto con **1–4** e premi **Tab** per passare all'altra postazione. Se scegli un volto già assegnato, i due concorrenti si scambiano. **Invio** conferma la coppia ed **Esc** ripristina la precedente.
+
+Prova **3, Tab, 4, Invio** per schierare Nora Sesti contro Tito Bruni. Imposta **Avversario** su **Computer** e scegli **Andata e ritorno**. All'andata trovi Tito sulla destra. Al ritorno apre lui da sinistra, sempre guidato dal computer. I ritratti reagiscono ai colpi e alla vittoria. A parità di mezzo, ogni concorrente ha le stesse possibilità.
+
+**Duello rapido** continua ad aprire una partita locale tra Ada Ferri e Berto Riva.
+
+![I quattro concorrenti e la scelta di Nora e Tito.](docs/images/volti-coppia.png)
+
+### Quattro sfide in solitaria
+
+Nel menu principale premi **S** per aprire **Sfide**. Scegli con **1–4**, alterna anteprima del campo e indizio con **Tab** e premi **Invio** per iniziare. Puoi affrontarle in qualsiasi ordine.
+
+| Concorrente | Decisione | Obiettivo |
+|---|---|---|
+| [Ada](docs/images/sfide-ada.png) | Quando conviene avanzare con il Paladin? | Vinci con almeno tre tacche. Usa sempre il Normale a 9/92. |
+| [Berto](docs/images/sfide-berto.png) | Come cambia il tiro quando si inverte il vento? | Vinci entro il turno sette. Lancia le prime tre pietre a 18/83. Al quarto tiro puoi cambiare solo la forza. |
+| [Nora](docs/images/sfide-nora.png) | Quando conviene usare l'unica granata del Napoleon? | Vinci con almeno due tacche. Resta in posizione e mantieni 15/75. |
+| [Tito](docs/images/sfide-tito.png) | Vale la pena usare il Pesante contro il riparo? | Vinci senza avanzare. Lancia esattamente un Pesante e mantieni 9/92 per tutti i tiri. |
+
+Contano solo le azioni confermate con **Spazio**, **Invio** o un clic su **Fuoco** o **Sposta**. Prima di confermare puoi cambiare mira o annullare una manovra. **Esc** mostra le regole e l'eventuale condizione mancata. Berto può [vincere il duello al nono turno](docs/images/sfide-berto-tardi.png) e mancare il limite della sfida. Con **Riprova** ricominci dallo stesso lato per tentare di anticipare la vittoria. Le impostazioni della partita personale restano disponibili.
+
+| La prima scelta di Ada | Il vento di Berto |
+|---|---|
+| ![La scheda di Ada mostra il terreno iniziale.](docs/images/sfide-ada.png) | ![L'indizio per Berto si apre con Tab.](docs/images/sfide-berto.png) |
 
 ### Configura la sfida
 
@@ -184,6 +244,10 @@ Senza correzioni Ada colpisce la cresta e [perde 0–1 al decimo turno](docs/ima
 
 ### Esplora la valle
 
+In **Prepara partita** premi **D** per le Dolomiti o **R** per Capo Rame. Puoi anche fare clic su una cartolina. Il rombo dorato indica la scelta comune ai due giocatori. Terreno, vento e tiri restano invariati. Cerca il porto a ponente e la torre di guardia sulle scogliere a levante. Al riavvio ritrovi le Dolomiti.
+
+![La costa di Capo Rame in panoramica.](docs/images/costa-panorama.png)
+
 Il mondo misura **1920 × 1080 pixel**. Il gioco disegna un fotogramma di **960 × 540 pixel con una palette indicizzata di 256 colori**. Allontanati per vedere tutta la valle, trascina la vista sopra la cresta o avvicinati ai raggi della ruota. La visuale lascia invariati mira, vento e collisioni.
 
 ![Dai bracci della ballista ai cingoli del Paladin, i tre mezzi sono disegnati a due scale.](tools/sprite/tavola.png)
@@ -192,7 +256,7 @@ Il mondo misura **1920 × 1080 pixel**. Il gioco disegna un fotogramma di **960 
 
 I tre mezzi storici usano valori di fantasia. Prosegue il lavoro su bilanciamento, nuovi paesaggi, meteo, materiali e schede del catalogo. Si gioca in locale.
 
-**Limiti noti.** I pezzi si assestano senza scivolare o ribaltarsi. Il bordo del proiettile può toccare il mezzo prima del suo centro. In [panoramica](docs/images/seme-contatto.png) le miniature seguono lo stesso alzo. La serie rimane in memoria solo durante la sessione.
+**Limiti noti.** I pezzi si assestano senza scivolare o ribaltarsi. Il bordo del proiettile può toccare il mezzo prima del suo centro. In [panoramica](docs/images/seme-contatto.png) le miniature seguono lo stesso alzo. La serie rimane in memoria solo durante la sessione. A Capo Rame la scia chiara del proiettile perde contrasto sul riflesso più luminoso del mare.
 
 La [sfida del settimo turno della seconda alfa](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/blob/v0.1.0-alpha.2/README.md#la-sfida-del-settimo-turno) usa le regole di collisione precedenti. In questa versione gli stessi comandi possono dare esiti diversi.
 
@@ -201,7 +265,10 @@ La [sfida del settimo turno della seconda alfa](https://github.com/Indr1d-C0ld/S
 | Keys / Tasti | English | Italiano |
 |---|---|---|
 | C · 1 / 2 / 3 · Tab | Open catalog · Pick a card · Switch player | Apri catalogo · Scegli scheda · Cambia giocatore |
-| S · R · Enter / Esc | In setup, edit seed · Randomize · Apply / cancel | In preparazione, modifica seme · Estrai a caso · Applica / annulla |
+| S · 1–4 · Tab · Enter | Main menu, challenges · Pick player · Hint · Start | Menu principale, sfide · Scegli concorrente · Indizio · Inizia |
+| P · 1–4 · Tab · Enter | Setup, portraits · Pick player · Switch seat · Confirm | Preparazione, ritratti · Scegli concorrente · Cambia lato · Conferma |
+| D / R | Setup, Dolomites / Capo Rame | Preparazione, Dolomiti / Capo Rame |
+| S · R · Enter / Esc | In setup, open seed editor · Random seed in editor · Apply / cancel | In preparazione, apri editor del seme · Estrai a caso nell'editor · Applica / annulla |
 | Delete · Backspace | Zero selected digit · Step back and zero a digit | Azzera cifra · Arretra e azzera una cifra |
 | ↑ ↓ · ← → | Elevation · Power | Angolo · Forza |
 | Shift + arrows | Change by five | Modifica di cinque unità |
@@ -230,6 +297,8 @@ ctest --test-dir build --output-on-failure
 [Quick start · Avvio](LEGGIMI.md) · [Sprite sources · Sorgenti degli sprite](tools/sprite/README.md) · [Landscape generator · Generatore del paesaggio](tools/paesaggi/README.md) · [Title screen · Schermata iniziale](docs/images/menu.png)
 
 ## Art and sound · Grafica e suono
+
+[Portraits · Ritratti](tools/portraits/README.md) · [Capo Rame](tools/capo-rame/) · [Ada's result · Risultato di Ada](docs/images/sfide-ada-vinta.png)
 
 The vehicles are original indexed sprites drawn separately for two viewing distances. Compare the [wheel spokes at both scales](docs/images/napoleon-pixel-study.png). The [initial visual concept](docs/images/first-impact-concept.png) was made with image generation during preproduction. In-game graphics come from the pixel-art tools in this repository. Four original sound effects were created with Sound and prepared for offline playback.
 

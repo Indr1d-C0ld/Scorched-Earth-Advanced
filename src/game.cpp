@@ -40,6 +40,7 @@ void Game::fire() {
         notice="SCELTA NON DISPONIBILE";noticeTime=1.6;
         return;
     }
+    if(challenge.active&&!cpuTurn())recordChallenge();
     phase=Phase::Action;elapsed=0;noticeTime=0;outline=false;
     if(!aim.move)sound::play(sound::Cue::Launch);
 }
@@ -55,7 +56,8 @@ int Game::count() const {
     if(dialog==Dialog::Abandon) return 2;
     if(dialog==Dialog::Pause) return series()?3:4;
     if(phase==Phase::Over&&series()) return swapped?3:2;
-    if(phase==Phase::Title) return 5;
+    if(phase==Phase::Title) return 6;
+    if(phase==Phase::Over&&challenge.active)return 3;
     if(phase==Phase::Over) return 4;
     if(phase==Phase::Setup) return NumRows;
     return 0;
@@ -97,6 +99,13 @@ void Game::leaveSeries() {
 }
 void Game::choose(int row) {
     sound::play(sound::Cue::Confirm);
+    if(challenge.active&&(phase==Phase::Over||dialog==Dialog::Pause)){
+        if(dialog==Dialog::Pause&&row==0){dialog=Dialog::None;return;}
+        const int action=row-int(dialog==Dialog::Pause);
+        if(action==0)startChallenge();
+        else leaveChallenge(action==1);
+        return;
+    }
     if(dialog==Dialog::Abandon) {
         if(row==1) leaveSeries();
         else {dialog=Dialog::None;pauseChoice=0;cursor=0;}
@@ -108,11 +117,12 @@ void Game::choose(int row) {
         if(row==3) running=false;
     } else if(phase==Phase::Title) {
         switch(row) {
-        case 0:options=Settings{};cpu=generated=false;format=Format::Duel;assisted=true;swapped=false;start();break;
+        case 0:players={0,1};options=Settings{};cpu=generated=false;format=Format::Duel;assisted=true;swapped=false;start();break;
         case 1:prepare();break;
         case 2:openCatalog();break;
         case 3:fromGuide=dialog;dialog=Dialog::Guide;break;
-        case 4:running=false;break;
+        case ChallengesRow:showChallenges(challenge.id);break;
+        case 5:running=false;break;
         }
     } else if(phase==Phase::Setup) {
         if(row==Begin) start();
@@ -187,6 +197,16 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
         return;
     }
     if(k==SDLK_F1){fromGuide=dialog;dialog=Dialog::Guide;drag=false;return;}
+    if(phase==Phase::Challenges){challengeKey(k,enter);return;}
+    if(phase==Phase::Title&&k==SDLK_S){showChallenges(challenge.id);return;}
+    if(phase==Phase::Players) {playersKey(k,enter);return;}
+    if(phase==Phase::Setup&&(k==SDLK_D||k==SDLK_R)){
+        const bool nextCoast=k==SDLK_R;
+        if(coast!=nextCoast)sound::play(sound::Cue::Confirm);
+        coast=nextCoast;
+        return;
+    }
+    if(phase==Phase::Setup&&k==SDLK_P){openPlayers(cursor==Berto);return;}
     if(phase==Phase::Catalog) {catalogKey(k,enter);return;}
     if(phase==Phase::Seed) {seedKey(k,enter);return;}
     if(phase==Phase::Setup&&k==SDLK_S){openSeed();return;}
@@ -196,6 +216,7 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
             dialog=Dialog::None;pauseChoice=0;
             if(phase==Phase::Over)cursor=0;
         }
+        else if(phase==Phase::Over&&challenge.active)leaveChallenge(true);
         else if(phase==Phase::Over&&series()) {
             if(swapped)leaveSeries();
             else {dialog=Dialog::Abandon;pauseChoice=0;}
@@ -243,13 +264,25 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
 void Game::tap(float x,float y) {
     if(x<0||x>=Width||y<0||y>=Height) return;
     if(dialog==Dialog::Guide) {key(x<480?SDLK_TAB:SDLK_RETURN);return;}
+    if(phase==Phase::Challenges){challengeTap(x,y);return;}
+    if(phase==Phase::Players) {playersTap(x,y);return;}
     if(phase==Phase::Catalog) {catalogTap(x,y);return;}
     if(phase==Phase::Seed) {seedTap(x,y);return;}
     if(count()) {
         const bool setup=phase==Phase::Setup;
+        if(setup&&y>=LandscapeY&&y<LandscapeY+LandscapeH){
+            for(int i=0;i<2;++i){
+                const int left=BadgeX+i*BadgeStep;
+                if(x>=left&&x<left+BadgeW){key(i?SDLK_R:SDLK_D);return;}
+            }
+        }
+        if(setup&&y>=BadgeY&&y<BadgeY+BadgeH)
+            for(int i=0;i<2;++i)if(x>=BadgeX+i*BadgeStep&&x<BadgeX+i*BadgeStep+BadgeW){
+                openPlayers(i);return;
+            }
         if(setup&&x>=449&&x<557&&y>=11&&y<37){openSeed();return;}
         if(setup&&x>=563&&x<724&&y>=11&&y<37){openCatalog();return;}
-        int top=dialog==Dialog::Abandon?ConfirmButtonsY:dialog==Dialog::Pause?PauseButtonsY:
+        int top=challenge.active?ChallengeButtonsY:dialog==Dialog::Abandon?ConfirmButtonsY:dialog==Dialog::Pause?PauseButtonsY:
                 setup?SetupY:phase==Phase::Over?(series()?SeriesButtonsY:213):TitleY;
         int step=setup?SetupStep:36;
         if(y>=top && x>=(setup?236:310)&&x<(setup?724:650)) {
@@ -282,6 +315,8 @@ void Game::tap(float x,float y) {
 void Game::event(const SDL_Event& ev) {
     const bool click=ev.type==SDL_EVENT_MOUSE_BUTTON_DOWN&&ev.button.button==SDL_BUTTON_LEFT;
     const bool press=ev.type==SDL_EVENT_KEY_DOWN&&!ev.key.repeat;
+    const bool challengeActive=challenge.active;
+    const bool selecting=phase==Phase::Players||phase==Phase::Challenges;
     const bool reviewing=phase==Phase::Review&&dialog==Dialog::None;
     const bool aiming=phase==Phase::Aim&&dialog==Dialog::None;
     const int oldTurn=state.turn;
@@ -289,7 +324,7 @@ void Game::event(const SDL_Event& ev) {
     if(click||press) {
         input={ev.common.timestamp?ev.common.timestamp:SDL_GetTicksNS(),
                click?0:ev.key.key,click?ev.button.x:0,click?ev.button.y:0,true};
-        // Filter a duplicate only when control passes to aim or a result.
+        // Debounce confirmation across screen changes, including the character picker.
         // Another key, a different button location or an aim change works
         // immediately, even in the same event batch.
         if(handoff.active&&input.when>=handoff.when&&input.key==handoff.key) {
@@ -318,7 +353,7 @@ void Game::event(const SDL_Event& ev) {
         mouseX=ev.motion.x;mouseY=ev.motion.y;
         break;
     case SDL_EVENT_MOUSE_WHEEL:
-        if(phase==Phase::Catalog&&dialog==Dialog::None&&ev.wheel.y!=0)
+        if((phase==Phase::Catalog||phase==Phase::Players||phase==Phase::Challenges)&&dialog==Dialog::None&&ev.wheel.y!=0)
             key((ev.wheel.y>0)^(ev.wheel.direction==SDL_MOUSEWHEEL_FLIPPED)?SDLK_LEFT:SDLK_RIGHT);
         if(inMatch()&&dialog==Dialog::None&&ev.wheel.mouse_x>=0&&ev.wheel.mouse_x<Width&&
            ev.wheel.mouse_y>=0&&ev.wheel.mouse_y<Height)
@@ -331,7 +366,8 @@ void Game::event(const SDL_Event& ev) {
     // change of turn. Retrying in practice stays on the same turn.
     const bool enteredAim=!aiming&&phase==Phase::Aim&&dialog==Dialog::None&&
                           (!reviewing||state.turn!=oldTurn);
-    if(input.active&&(enteredAim||(reviewing&&phase==Phase::Over))) handoff=input;
+    const bool selectionChanged=challengeActive!=challenge.active||selecting!=(phase==Phase::Players||phase==Phase::Challenges);
+    if(input.active&&(enteredAim||(reviewing&&phase==Phase::Over)||selectionChanged)) handoff=input;
 }
 void Game::step(double dt,const bool* keys) {
     if(dialog!=Dialog::None) return;

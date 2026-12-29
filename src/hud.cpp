@@ -59,54 +59,6 @@ void logo(Frame& f){
     }
 }
 
-// 24-pixel portraits. Each mark is one palette index shared with the HUD.
-void portrait(Frame& f,int x,int y,bool berto) {
-    constexpr std::string_view ada[]={
-        "       ######", "     ##btpprr##", "    #btpaftptpp###",
-        "   #bptxXwxXTtcccc#", "  #btpcXxxXpcXwxXpc#", "  #tpcxwxxxtpxwxxXc#",
-        "  #btppcXXcptpcXXcp#", "  #btbptpcpttaaptt#", "  #bptbtppafaffFa#",
-        "  #tbptbpaffffaaa#", "  #bttbpaafffFf##f#", "   #btbapaffffffw#f#",
-        "  #pbbaapafffffp##f#", "  #btbafaapafffffffa#", "  #bptpaaapaffffta#",
-        "   #btbbpppaffffff#", "   #bpbptpppaffrrr#", "    #bbpptaapafff#",
-        "   #bbtpppfapppaa#", "  #btb#pppfap####", " #bpt###ppfaap#",
-        "#btb#cXx#ppffp##", "#bp#ccxXxXcpa#XX#", "###cttcxxxXX#ccXx#"};
-    constexpr std::string_view bertoRows[]={
-        "      #########", "    ##sssSSSSss##", "   #ssSSSccccSSSs##",
-        "  #ssSSScwpppcSSSss#", "  #sSSSscpwpwcSSSss#", "  #sssssscpcsssss##",
-        "   ##ssSSccccSss##", "   #ccccpppppccc#ww#", "  ##sssssssssss#www#",
-        " ##sssssssss##wwwww#", "   #######ffFfaawwW#", "    #f###faffppaaWW#",
-        "    #w#ffwpaffffaW#", "   #faaffpaffffaWw#", "  #faaffffppaffaww#",
-        "  #apppppfaapfpWWW#", " #wwwwwWWwwwwWppW#", "#WWWwWWwwwwWWWppp#",
-        " #WW###rrr###Wp##", "   #ppppfppppa#c##", "    #affaapp#ccss##",
-        "     #######cpccsss#", "    #sssccWWcSSSscs#", "   #sSSSscWcsSSscpcs#"};
-    f.rect(x-1,y-1,50,50,Black);
-    f.rect(x,y,48,48,berto?Oak:Steel);
-    f.rect(x,y+28,48,20,berto?Bronze:Navy);
-    for(int j=0;j<24;++j){
-        auto row=berto?bertoRows[j]:ada[j];
-        for(size_t i=0;i<row.size();++i){
-            Index color=Black;
-            switch(row[i]){
-            case ' ':continue;
-            case 'b':color=Umber;break;
-            case 't':color=Bronze;break;
-            case 'p':color=Copper;break;
-            case 'a':color=Amber;break;
-            case 'f':color=Cream;break;
-            case 'F':color=Ivory;break;
-            case 'r':color=Rust;break;
-            case 'w':color=White;break;
-            case 'W':color=Silver;break;
-            case 's':color=Navy;break;
-            case 'S':color=Lake;break;
-            case 'c':color=Gold;break;
-            case 'x':color=Surf;break;
-            case 'X':color=Ice;break;
-            }
-            f.rect(x+2*(int(i)+1),y+2*j,2,2,color);
-        }
-    }
-}
 }
 void Game::drawScore(Frame& f) const {
     // The scoreboard stays in player order even when their portraits swap in the valley.
@@ -114,21 +66,21 @@ void Game::drawScore(Frame& f) const {
     f.panel(226,62,508,397);
     f.centered(480,79,field,Teal);
     string title=!swapped?"FINE ANDATA":score.winner()==2?"SERIE PARI":
-                 score.winner()==0?"VINCE ADA":"VINCE BERTO";
+                 string("VINCE ")+first(score.winner());
     f.centered(480,106,title,Cream,3);
     f.rect(244,140,472,1,Steel);
     if(!swapped) {
         for(int i=0;i<2;++i){
             int x=258+233*i;
-            portrait(f,x,157,i);
-            f.text(x+65,158,i?"BERTO":"ADA",i?Orange:Teal);
+            portrait(f,x,157,players[i],i,score.outward[i]>score.outward[i^1]?2:0);
+            f.text(x+65,158,full(i),i?Orange:Teal);
             f.text(x+65,181,std::to_string(score.outward[i]),Ivory,3);
         }
         f.rect(244,221,472,1,Steel);
-        f.centered(480,235,"APRE BERTO / "+string(pieces[int(options.pieces[0])]),Cream);
-        f.centered(480,259,"ADA / "+string(pieces[int(options.pieces[1])]),Silver);
+        f.centered(480,235,"APRE "+string(first(1))+" / "+string(pieces[int(options.pieces[0])]),Cream);
+        f.centered(480,259,string(first(0))+" / "+string(pieces[int(options.pieces[1])]),Silver);
         const int gap=std::abs(score.outward[0]-score.outward[1]);
-        const string behind=score.outward[0]>score.outward[1]?"BERTO":"ADA";
+        const string behind=first(score.outward[0]>score.outward[1]);
         const string hint=gap==0?"DECIDE IL RITORNO":
                           gap==4?behind+" PAREGGIA SOLO CON +4":
                           behind+" PAREGGIA CON +"+std::to_string(gap)+" E VINCE CON +"+std::to_string(gap+1);
@@ -136,9 +88,13 @@ void Game::drawScore(Frame& f) const {
         f.centered(480,296,hint,Ivory);
     } else {
         const auto& row=score.returning;
-        f.centered(480,155,row[0]==row[1]?"RITORNO PARI":row[0]>row[1]?"RITORNO AD ADA":"RITORNO A BERTO",Silver);
-        f.centered(524,188,"ADA",Teal);
-        f.centered(650,188,"BERTO",Orange);
+        f.centered(480,155,row[0]==row[1]?"RITORNO PARI":
+                   string("VINCE IL RITORNO / ")+first(row[0]<row[1]),Silver);
+        for(int i=0;i<2;++i){
+            int x=524+126*i;
+            portrait(f,x-53,182,players[i],i,score.winner()==i?2:0,1);
+            f.centered(x+11,188,first(i),i?Orange:Teal);
+        }
         f.text(275,217,"ANDATA",Silver);
         f.text(275,247,"RITORNO",Silver);
         f.rect(245,276,470,45,Steel);
@@ -158,22 +114,41 @@ void Game::drawScore(Frame& f) const {
 }
 
 void Game::drawMenu(Frame& f) const {
-    art.land(f,view,state.ground,initial);
+    art.land(f,view,state.ground,initial,coast);
     for(int i=0;i<2;++i) art.piece(f,view,state.units[i],i);
     if(phase==Phase::Title){
         logo(f);
-        f.panel(295,TitleY-13,370,201);
-        constexpr const char* labels[]={"DUELLO RAPIDO","PREPARA PARTITA","CATALOGO","COME SI GIOCA","ESCI"};
+        f.panel(295,TitleY-13,370,237);
+        constexpr const char* labels[]={"DUELLO RAPIDO","PREPARA PARTITA","CATALOGO","COME SI GIOCA","SFIDE","ESCI"};
         for(int i=0;i<count();++i)option(f,310,TitleY+36*i,340,labels[i],cursor==i);
     } else if(phase==Phase::Setup) {
+        drawBadges(f);
+        // Independent, idempotent shortcuts. The cards describe one shared
+        // backdrop, leaving both player selectors and every setup row intact.
+        for(int i=0;i<2;++i){
+            const int x=BadgeX+i*BadgeStep,y=LandscapeY;
+            const bool selected=coast==bool(i);
+            const auto& picture=i?art.coastSky:art.sky;
+            f.panel(x,y,BadgeW,LandscapeH);
+            f.rect(x+5,y+5,BadgeW-10,LandscapeH-10,selected?Oak:Navy);
+            f.rect(x+6,y+6,53,42,Black);
+            const int sx=i?655:970,sy=i?342:315;
+            for(int u=0;u<51;++u)for(int v=0;v<40;++v)
+                f.put(x+7+u,y+7+v,picture.at(sx+u*5,sy+v*6));
+            f.rect(x+64,y+8,17,17,selected?Bronze:Steel);
+            f.text(x+67,y+10,i?"R":"D",Ivory);
+            f.text(x+86,y+13,"PAESAGGIO",selected?Cream:Silver,1);
+            if(selected)crest(f,x+161,y+16,Gold);
+            f.text(x+64,y+29,i?"CAPO RAME":"DOLOMITI",selected?Ivory:Silver);
+        }
         f.panel(224,6,512,480);
         f.text(253,17,"PREPARA PARTITA",Cream);
         f.rect(449,11,108,26,Steel);
         f.centered(503,17,"S  SEME",Ice);
         f.rect(563,11,161,26,Bronze);
         f.centered(643,17,"C  CATALOGO",Ivory);
-        art.preview(f,state);
-        constexpr const char* labels[]={"ADA FERRI","BERTO RIVA","TERRENO","SCHIERAMENTO",
+        art.preview(f,state,240,41,coast);
+        const char* labels[]={full(0),full(1),"TERRENO","SCHIERAMENTO",
             "VENTO","INTENSITÀ","MOVIMENTO","MIRA","MODALITÀ","AVVERSARIO"};
         const bool calm=options.wind==Wind::Calm;
         const string values[]={pieces[int(options.pieces[0])],pieces[int(options.pieces[1])],
@@ -186,7 +161,7 @@ void Game::drawMenu(Frame& f) const {
             int y=SetupY+SetupStep*i;
             bool focus=cursor==i,locked=calm&&i==Intensity;
             f.rect(236,y,488,SetupStep-2,focus?Steel:Navy);
-            f.text(253,y+6,series()&&i<2?(i?"DX BERTO":"SX ADA"):labels[i],focus?White:locked?Lilac:Silver);
+            f.text(253,y+6,series()&&i<2?string(i?"DX ":"SX ")+first(i):labels[i],focus?White:locked?Lilac:Silver);
             f.centered(575,y+6,values[i],i==0?Teal:i==1?Orange:locked?Lilac:Cream);
             if(!locked){
                 f.text(412,y+6,"<",focus?Gold:Lake);f.text(697,y+6,">",focus?Gold:Lake);
@@ -195,15 +170,17 @@ void Game::drawMenu(Frame& f) const {
         option(f,236,SetupY+SetupStep*Begin,488,series()?"INIZIA SERIE":"INIZIA DUELLO",cursor==Begin);
         option(f,236,SetupY+SetupStep*Back,488,"INDIETRO",cursor==Back);
     } else {
-        art.land(f,view,next.ground,initial);
+        art.land(f,view,next.ground,initial,coast);
         for(int i=0;i<2;++i) if(next.units[i].hp) art.armed(f,view,next.units[i],i,next.units[i].aim.angle);
+        if(challenge.active){drawChallengePanel(f,false);return;}
         if(series()) {
             drawScore(f);
             f.panel(146,493,668,36);
             hint(f,504,"VINCE CHI CONSERVA PIÙ INTEGRITÀ IN DUE MANCHE");
             return;
         }
-        f.panel(290,generated?104:122,380,generated?270:252);
+        f.panel(234,generated?104:122,492,generated?270:252);
+        for(int i=0;i<2;++i)portrait(f,252+408*i,141,playerID(i),i,next.winner==i?2:0);
         if(generated) f.centered(480,118,"SEME "+mapCode(),Teal);
         f.centered(480,147,next.winner==2?"PAREGGIO":string("VINCE ")+name(next.winner),Cream,3);
         f.centered(480,182,"INTEGRITÀ   "+std::to_string(next.units[0].hp)+" - "+std::to_string(next.units[1].hp),Silver);
@@ -264,7 +241,8 @@ void Game::drawHUD(Frame& f) const {
         bool active=state.active==i;
         const auto& unit=shown.units[i];
         f.panel(x,8,240,66);
-        portrait(f,x+(i?183:9),17,bool(i^int(swapped)));
+        const bool hit=landed()&&prediction.kind==Hit::Unit&&prediction.target==i&&prediction.damage;
+        portrait(f,x+(i?183:9),17,playerID(i),i,hit?1:0);
         int tx=x+(i?14:69);
         f.text(tx,18,name(i),active?Ivory:Silver);
         f.text(tx,38,pieces[int(unit.piece)],ink);
@@ -317,7 +295,7 @@ void Game::drawHUD(Frame& f) const {
     }
     const Unit& u=state.units[state.active];
     if(cpuTurn()) {
-        f.centered(480,490,"BERTO RIVA   /   IL COMPUTER PRENDE LA MIRA",Cream);
+        f.centered(480,490,string(full(1))+"   /   IL COMPUTER PRENDE LA MIRA",Cream);
         return;
     }
     for(int x:{177,348,562,757})f.rect(x,476,1,44,Steel);
@@ -335,14 +313,16 @@ void Game::drawHUD(Frame& f) const {
     if(noticeTime>0)hint(f,442,notice);
 }
 void Game::draw(Frame& f) const {
-    if(dialog==Dialog::Abandon&&!inMatch()) art.land(f,view,next.ground,initial);
-    else if(dialog==Dialog::Guide&&!inMatch()) art.land(f,view,state.ground,initial);
+    if(dialog==Dialog::Abandon&&!inMatch()) art.land(f,view,next.ground,initial,coast);
+    else if(dialog==Dialog::Guide&&!inMatch()) art.land(f,view,state.ground,initial,coast);
+    else if(phase==Phase::Challenges) drawChallenges(f);
+    else if(phase==Phase::Players) drawPlayers(f);
     else if(phase==Phase::Catalog) drawCatalog(f);
     else if(phase==Phase::Seed) drawSeed(f);
     else if(!inMatch()) drawMenu(f);
     else {
         drawField(f);
-        if(hud)drawHUD(f);
+        if(hud){drawHUD(f);if(challenge.active&&dialog==Dialog::None)drawChallengeStatus(f);}
     }
     if(dialog==Dialog::Guide) drawGuide(f);
     if(dialog==Dialog::Abandon){
@@ -352,17 +332,19 @@ void Game::draw(Frame& f) const {
         option(f,310,ConfirmButtonsY,340,"CONTINUA",pauseChoice==0);
         option(f,310,ConfirmButtonsY+36,340,"ABBANDONA SERIE",pauseChoice==1);
     }
-    if(dialog==Dialog::Pause&&series()){
+    if(dialog==Dialog::Pause&&challenge.active)drawChallengePanel(f,true);
+    else if(dialog==Dialog::Pause&&series()){
         f.panel(248,119,464,268);
         f.centered(480,142,swapped?"PAUSA / RITORNO":"PAUSA / ANDATA",Cream,3);
-        f.centered(480,180,"PUNTI    ADA "+std::to_string(score.outward[0])+"    BERTO "+std::to_string(score.outward[1]),Silver);
+        drawPausePair(f);
         constexpr const char* choices[]={"RIPRENDI","COME SI GIOCA","ABBANDONA SERIE"};
         for(int i=0;i<3;++i)option(f,310,PauseButtonsY+36*i,340,choices[i],pauseChoice==i);
         f.centered(480,345,generated?"SEME "+mapCode():fields[int(options.field)],Teal);
     } else if(dialog==Dialog::Pause){
-        f.panel(295,152,370,generated?257:232);
+        f.panel(248,119,464,generated?290:265);
+        drawPausePair(f);
         if(generated) f.centered(480,378,"SEME "+mapCode(),Teal);
-        f.centered(480,177,"PAUSA",Cream,3);
+        f.centered(480,142,"PAUSA",Cream,3);
         constexpr const char* labels[]={"RIPRENDI","COME SI GIOCA","ABBANDONA E TORNA AL MENU","ESCI DAL GIOCO"};
         for(int i=0;i<4;++i)option(f,310,218+36*i,340,labels[i],pauseChoice==i);
     }

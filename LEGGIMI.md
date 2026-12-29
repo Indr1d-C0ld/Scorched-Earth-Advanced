@@ -1,4 +1,4 @@
-# Scorched Earth Advanced · v0.1.0-alpha.3
+# Scorched Earth Advanced · v0.1.0-alpha.4
 
 ## Avvio
 
@@ -10,9 +10,22 @@ Se un cratere toglie appoggio alla ruota, alla base o ai cingoli, il mezzo può 
 
 **Prepara partita** mostra i mezzi e il profilo selezionato. Cambia la cresta 631 con il valico, la vetta, i due crinali o la sella laterale. Lo schieramento può essere classico, ravvicinato o avanzato su un solo lato. Con il vento attivo scegli tra tre intensità. In calma l’intensità è disabilitata e il valore scelto resta memorizzato per quando riattivi il vento. Le raffiche seguono la stessa sequenza a ogni nuova partita. In modalità Arcade vedi il punto di arrivo previsto. In modalità Tattica solo la prima parte della traiettoria.
 
-Con **Avversario · Computer** Berto resta controllato dal computer anche dopo lo scambio dei lati. In **Allenamento** entrambi i lati sono controllati localmente e R permette di riprovare l'ultima scelta prima della conferma. Selezionare il computer disattiva l'allenamento e viceversa.
+**Sfide.** Dal menu scegli Sfide o premi S. Usa le frecce, la rotella, i tasti 1–4 o il mouse per scegliere un volto. Tab alterna l’anteprima del campo e un indizio. Invio avvia il duello contro il computer. Tutte le sfide sono disponibili subito.
 
-**Andata e ritorno.** In Prepara partita scegli Modalità e premi ← da Duello. Scegli i mezzi delle due piazzole, imposta l'avversario locale o il computer, poi seleziona Inizia serie. Nell'andata Ada apre da sinistra e Berto risponde da destra. Nel ritorno scambiatevi i posti. I mezzi restano sulle loro piazzole. Berto, anche se controllato dal computer, apre il ritorno. Il terreno torna integro e ripartono le condizioni iniziali, comprese le raffiche e le scorte.
+- **Ada · Un passo prima.** Vinci con almeno tre tacche di integrità. Usa sempre il Normale a 9/92.
+- **Berto · Il fischio cambia.** Vinci entro il turno 7. Per i primi tre tiri mantieni 18/83. Per il quarto puoi variare solo la forza.
+- **Nora · Una sola granata.** Vinci con almeno due tacche, senza avanzare. Mantieni la mira a 15/75.
+- **Tito · Una tacca di troppo.** Vinci senza avanzare. Mantieni 9/92 e lancia esattamente un Pesante.
+
+Contano le azioni confermate con Spazio. Prima di agire puoi provare un’altra mira, cambiare munizione o annullare una manovra. Il duello continua anche se fallisci l’obiettivo. Esc apre la pausa con le regole e il motivo di un eventuale insuccesso. Dalla pausa e dal risultato, **Riprova** ricrea il turno iniziale con gli stessi lati, **Sfide** riapre le schede e **Menu** riporta alla schermata principale. Le impostazioni della partita personale restano disponibili in Prepara partita.
+
+**Paesaggio.** In Prepara partita premi D per le Dolomiti o R per Capo Rame. Puoi anche fare clic sulle due cartoline in alto. Il rombo dorato indica la scelta per entrambi i giocatori. La vista del campo si aggiorna subito. Terreno, seme, vento e regole restano invariati. La scelta vale per tutta la sessione, anche nelle sfide, nelle rivincite e nelle due manche. Al riavvio ritrovi le Dolomiti.
+
+**Concorrenti.** In Prepara partita premi P o fai clic su un ritratto. Scegli tra Ada Ferri, Berto Riva, Nora Sesti e Tito Bruni. Con Tab o un clic sulla barra superiore passi alla seconda persona. Le frecce e la rotella scorrono i volti liberi. I tasti 1–4 o un clic sulla scheda selezionano una persona. Scegliere quella già assegnata al rivale scambia i due posti. Invio conferma entrambe le scelte, Esc le annulla. Ogni coppia ha le stesse possibilità. Duello rapido ripristina Ada e Berto.
+
+Con **Avversario · Computer** la seconda persona scelta, inizialmente a destra, resta controllata dal computer anche dopo lo scambio dei lati. In **Allenamento** entrambi i lati sono controllati localmente e R permette di riprovare l'ultima scelta prima della conferma. Selezionare il computer disattiva l'allenamento e viceversa.
+
+**Andata e ritorno.** In Prepara partita scegli Modalità e premi ← da Duello. Scegli i mezzi delle due piazzole, imposta l'avversario locale o il computer, poi seleziona Inizia serie. Nell'andata apre chi è a sinistra. Nel ritorno scambiatevi i posti. I mezzi restano sulle loro piazzole. Apre il ritorno chi era a destra, anche se controllato dal computer. Il terreno torna integro e ripartono le condizioni iniziali, comprese le raffiche e le scorte.
 
 Ogni manche dura al massimo dodici turni. Conferma l'ultimo riepilogo con Invio per vedere i punti. Ogni concorrente conserva un punto per ogni tacca d'integrità rimasta. Dopo un 1–0, chi è sotto pareggia vincendo con uno scarto di uno e supera il rivale con due punti di scarto. Dopo un 4–0 si può solo raggiungere il pari con un altro 4–0. Vince la somma più alta, da zero a otto. Il pari chiude la serie senza spareggi.
 
@@ -24,7 +37,7 @@ Quando inizi, riprendi la partita o confermi un riepilogo, ripetere lo stesso ta
 
 Prova 111111 per un passo aperto o 792021 per una guglia. Il seme 000631 è distinto dalla cresta fissa 631. Il codice resta visibile in partita, in pausa anche con i pannelli nascosti e sul risultato finale. La rivincita ricrea lo stesso terreno intatto e scambia i lati. R nel riepilogo di Allenamento ripristina lo stato di inizio turno. Il codice identifica solo il profilo centrale nella versione 1 del generatore. Per rigiocare dopo aver chiuso il gioco annota anche le opzioni, che restano in memoria solo durante la sessione.
 
-**Catalogo** è accessibile con C dal menu e dalla preparazione. Se hai evidenziato la riga di Berto, la selezione parte da lui. Sfoglia le schede con le frecce o la rotella, premi 1, 2 o 3 per aprirne una direttamente. Tab cambia il destinatario. Con Invio assegni il pezzo e torni alla preparazione per controllare il campo o avviare il duello. Esc esce senza modifiche. Puoi usare anche il mouse sui pulsanti.
+**Catalogo** è accessibile con C dal menu e dalla preparazione. Se evidenzi la seconda riga, il catalogo si apre sul concorrente di destra. Sfoglia le schede con le frecce o la rotella, premi 1, 2 o 3 per aprirne una direttamente. Tab cambia il destinatario. Con Invio assegni il pezzo e torni alla preparazione per controllare il campo o avviare il duello. Esc esce senza modifiche. Puoi usare anche il mouse sui pulsanti.
 
 Le schede mostrano il danno massimo di un centro diretto e il raggio dello scavo in pixel del mondo. La scala di visualizzazione non cambia questi valori. Il costo di un tiro si esprime in scorte o vincoli al turno successivo. La granata è consumata anche quando manca il bersaglio. I ritmi di tiro del Paladin sono regole di gioco.
 
@@ -51,11 +64,24 @@ Le dimensioni e i valori di partita sono di fantasia. Il generatore varia il ril
 
 Extract the entire folder on x86-64 Linux. Run `./ScorchedEarthAdvanced` and keep `assets` beside the executable. Requires a graphical desktop, SDL 3.2 or newer, libpng 1.6 and the standard C++ runtime. The reference system is Debian 13. The interface is in Italian. Audio is optional. This game runs offline.
 
-Choose **Duello rapido** for a local two-player match. Open **Prepara partita** to pick equipment, one of five terrain profiles, four deployments, wind direction and strength, movement and aiming assistance. Calm disables the wind strength control and keeps its previous selection. The preview shows the selected terrain and starting positions. Set **Avversario** to **Computer** to play against Berto. **Allenamento** gives you both sides and lets you retry a turn before accepting. Practice mode and computer play are mutually exclusive. A player wins by reducing the opponent to zero integrity or by having more integrity after turn 12. Equal scores give a draw.
+Choose **Duello rapido** for a local two-player match. Open **Prepara partita** to pick equipment, one of five terrain profiles, four deployments, wind direction and strength, movement and aiming assistance. Calm disables the wind strength control and keeps its previous selection. The preview shows the selected terrain and starting positions. Set **Avversario** to **Computer** to put the second player, initially on the right, under computer control even after a side swap. **Allenamento** gives you both sides and lets you retry a turn before accepting. Practice mode and computer play are mutually exclusive. A player wins by reducing the opponent to zero integrity or by having more integrity after turn 12. Equal scores give a draw.
+
+**Challenges.** Choose **Sfide** at the main menu or press S. Select any of the four characters with the arrows, mouse wheel, number keys 1–4 or a click. Tab switches between the terrain preview and an optional hint. Press Enter to play against the computer. All challenges are available immediately.
+
+- **Ada · Un passo prima.** Win with at least three integrity points. Use Normale at 9/92 for every shot.
+- **Berto · Il fischio cambia.** Win by turn 7. Keep 18/83 for your first three shots. Only power may change on the fourth.
+- **Nora · Una sola granata.** Win with at least two integrity points. Stay in place and keep 15/75.
+- **Tito · Una tacca di troppo.** Win without moving. Keep 9/92 and fire exactly one Pesante.
+
+Only committed actions count. You may adjust aim, switch ammunition or cancel a move before pressing Space. If you miss a goal the duel continues and you can still win the match. Esc opens the pause screen with the rules and any failure reason. On pause or at the end, **Riprova** restores the original first turn and sides, **Sfide** returns to the cards and **Menu** returns to the main menu. Your personal settings remain available in Prepara partita.
+
+**Scenery.** In Prepara partita press D for the Dolomites or R for Capo Rame, or click either postcard at the top. The gold diamond marks the shared backdrop. The field preview updates immediately. Terrain, seed, wind and rules stay the same. Your choice lasts for the session, including challenges, rematches and both legs of a series. Restarting restores the Dolomites.
+
+**Players.** In Prepara partita press P or click a portrait to choose Ada Ferri, Berto Riva, Nora Sesti or Tito Bruni. Use Tab or click a top bar to switch players. Arrows and the mouse wheel cycle through available faces. Keys 1–4 or a click select a card. Choosing the other player’s face swaps the two seats. Enter confirms both choices and Esc cancels both. All characters play by the same rules. Duello rapido restores Ada and Berto.
 
 Use arrow keys for the menu, elevation and power. Tab cycles shots. M plans or cancels a move. Space commits. After the shot, Tab compares the previous terrain, R retries in practice and Enter accepts the result. Drag or use WASD to pan. Zoom with the wheel or +/−. Keys 0–3 jump to the wide view, the duel and the two machines. H hides the interface. F1 opens help, F2 toggles sound effects, F11 toggles fullscreen and Esc opens pause.
 
-**Two-leg match.** In Prepara partita, select Modalità and press ← from Duello to choose Andata e ritorno. Pick one machine for each position, choose local play or the computer and select Inizia serie. Ada starts on the left. At half-time the players swap seats, leaving both machines in place. Berto opens the return leg even when controlled by the computer. The game restores the original terrain, wind sequence, supplies and starting positions.
+**Two-leg match.** In Prepara partita, select Modalità and press ← from Duello to choose Andata e ritorno. Pick one machine for each position, choose local play or the computer and select Inizia serie. The player on the left goes first. At half-time the players swap seats, leaving both machines in place. The player previously on the right opens the return leg even when controlled by the computer. The game restores the original terrain, wind sequence, supplies and starting positions.
 
 Each leg lasts up to twelve turns. Confirm the last turn with Enter to bank one point per remaining unit of integrity. If you lose the first leg by one, win the return by one to draw or by two to win the series. A 4–0 loss requires a 4–0 win to draw. The higher total across both legs wins, with up to eight points per player. A tie ends the series.
 
@@ -81,4 +107,4 @@ The code stays visible during play, on the pause screen even with the HUD hidden
 
 [GNU GPL versione 3 / GNU GPL version 3](LICENSE) · GPL-3.0-only
 
-[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.3`
+[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.4`

@@ -5,7 +5,7 @@
 #include <SDL3/SDL.h>
 
 namespace sea {
-enum class Phase { Title, Setup, Catalog, Seed, Aim, Action, Review, Over };
+enum class Phase { Title, Challenges, Setup, Players, Catalog, Seed, Aim, Action, Review, Over };
 enum class Dialog { None, Pause, Guide, Abandon };
 enum class Format { Duel, Practice, Series };
 
@@ -23,6 +23,12 @@ constexpr int SeriesButtonsY=339, PauseButtonsY=218, ConfirmButtonsY=251;
 enum SetupRow { Ada, Berto, Terrain, Deploy, Weather, Intensity, Move, Assist,
                 Mode, Opponent, Begin, Back, NumRows };
 constexpr int SetupY=127, SetupStep=29, TitleY=159;
+void portrait(Frame& f,int x,int y,int id,int side,int pose=0,int scale=2);
+constexpr int LandscapeY=6,LandscapeH=54;
+constexpr int BadgeX=22, BadgeStep=736, BadgeY=66, BadgeW=180, BadgeH=228;
+const char* playerName(int id);
+void cardPortrait(Frame&,int cx,int y,int id,int side);
+constexpr int ChallengesRow=4, ChallengeButtonsY=284;
 class Game {
 public:
     explicit Game(const Art& resources);
@@ -30,11 +36,16 @@ public:
     void step(double dt,const bool* keys=nullptr);
     void draw(Frame&) const;
     bool running=true;
+    bool atCape() const { return coast; }
     bool practice() const { return format==Format::Practice; }
     bool series() const { return format==Format::Series; }
     bool secondLeg() const { return series()&&swapped; }
     const SeriesScore& scores() const { return score; }
     bool cpuTurn() const { return cpu&&(state.active^int(swapped))==1; }
+    int playerID(int side) const {return players[side^int(swapped)];}
+    bool challengePassed() const;
+    std::string challengeIssue() const;
+    int challengeHeavyShots() const {return challenge.heavy;}
     void start();
     void preset(int index);
     void key(SDL_Keycode code,bool repeat=false,bool fast=false);
@@ -48,12 +59,46 @@ public:
     std::string mapCode() const {return generated?duel::terrainCode(seed):"";}
 private:
     const Art& art;
+    // The scenario replaces the session setup only for the duration of a run.
+    struct SetupSnapshot {
+        duel::Settings options;
+        std::array<int,2> players;
+        std::uint32_t seed;
+        Format format;
+        bool generated,assisted,cpu,swapped,hud;
+    } personal{};
+    struct Challenge {
+        int id=0,shots=0,heavy=0;
+        bool active=false,hint=false;
+        std::string violation;
+        duel::Match field;
+    } challenge;
+    void showChallenges(int id);
+    void challengeKey(SDL_Keycode k,bool enter);
+    void challengeTap(float x,float y);
+    void startChallenge();
+    void leaveChallenge(bool cards);
+    void recordChallenge();
+    void drawChallenges(Frame&) const;
+    void drawChallengePanel(Frame&,bool pause) const;
+    void drawChallengeStatus(Frame&) const;
+    bool coast=false;  // Session-only scenery preference, independent of the terrain seed.
     duel::Settings options{};
     duel::Match state{}, next{};
     duel::Profile initial{};
     duel::Aim aim{}, beforeMove{};
     duel::Event prediction{};
     Phase phase=Phase::Title;
+    std::array<int,2> players{0,1},draftPlayers{};
+    int editing=0;
+    void openPlayers(int player);
+    void playersKey(SDL_Keycode k,bool enter);
+    void playersTap(float x,float y);
+    void drawPlayers(Frame&) const;
+    void drawBadges(Frame&) const;
+    void drawPausePair(Frame&) const;
+    const char* first(int player) const;
+    const char* full(int player) const;
     Phase catalogOrigin=Phase::Title;
     int catalogItem=0,catalogSide=0;
     bool generated=false;
@@ -108,6 +153,6 @@ private:
     double impact() const {return moveTime()+prediction.seconds;}
     double duration() const {return impact()+(movedOnly()?.08:.84);}
     bool landed() const {return (phase==Phase::Review||phase==Phase::Over)||(phase==Phase::Action&&elapsed>=impact());}
-    const char* name(int side) const {return (side^int(swapped))==0?"ADA FERRI":"BERTO RIVA";}
+    const char* name(int side) const {return full(side^int(swapped));}
 };
 }

@@ -20,7 +20,7 @@ if(NOT TARGET PNG::PNG)
     set_target_properties(PNG::PNG PROPERTIES IMPORTED_LOCATION "${PNG_LIB}"
         INTERFACE_INCLUDE_DIRECTORIES "${PNG_DIR_HEADERS}")
 endif()
-add_executable(ScorchedEarthAdvanced src/main.cpp src/duel.cpp src/bot.cpp src/frame.cpp src/scene.cpp src/game.cpp src/hud.cpp src/catalog.cpp src/terrain.cpp src/seed.cpp src/effects.cpp src/sound.cpp)
+add_executable(ScorchedEarthAdvanced src/main.cpp src/duel.cpp src/bot.cpp src/frame.cpp src/scene.cpp src/game.cpp src/players.cpp src/challenges.cpp src/hud.cpp src/catalog.cpp src/terrain.cpp src/seed.cpp src/effects.cpp src/sound.cpp)
 target_link_libraries(ScorchedEarthAdvanced PRIVATE SDL3::SDL3 PNG::PNG)
 if(MSVC)
     target_compile_options(ScorchedEarthAdvanced PRIVATE /W4)

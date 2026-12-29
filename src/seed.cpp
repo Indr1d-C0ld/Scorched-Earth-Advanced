@@ -83,7 +83,7 @@ void Game::drawSeed(Frame& f) const {
     copy.field=duel::Field::Ridge;
     const auto sample=duel::start(copy,duel::generateTerrain(art.base,draftSeed));
     const Camera cam{};
-    art.land(f,cam,sample.ground,sample.ground);
+    art.land(f,cam,sample.ground,sample.ground,coast);
     for(int i=0;i<2;++i)art.piece(f,cam,sample.units[i],i);
     f.panel(146,9,668,157);
     f.centered(480,23,"TERRENO DA SEME",Cream,3);

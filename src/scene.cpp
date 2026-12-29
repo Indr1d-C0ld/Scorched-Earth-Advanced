@@ -7,6 +7,10 @@ namespace sea {
 Art::Art(const fs::path& path) {
     sky=palette.load(path/"fondale.png",true);
     soil=palette.load(path/"terreno.png",true);
+    coastSky=palette.load(path/"capo-rame.png",true);
+    if(coastSky.w!=sky.w||coastSky.h!=sky.h||
+       std::find(coastSky.data.begin(),coastSky.data.end(),0)!=coastSky.data.end())
+        throw std::runtime_error("Fondale costiero non valido");
     if(sky.w!=duel::W||sky.h!=duel::H||soil.w!=sky.w||soil.h!=sky.h)
         throw std::runtime_error("Mappa di dimensioni errate");
     for(int col=0;col<soil.w;++col){
@@ -29,7 +33,8 @@ Art::Art(const fs::path& path) {
             throw std::runtime_error("Scale discordanti per "+file);
     }
 }
-void Art::land(Frame& f,const Camera& cam,const duel::Profile& ground,const duel::Profile& initial) const {
+void Art::land(Frame& f,const Camera& cam,const duel::Profile& ground,const duel::Profile& initial,bool coast) const {
+    const Image& backdrop=coast?coastSky:sky;
     // All coordinates sample pixel centres. The sky is independent of the height map.
     std::array<int,Width> xs,seams;
     for(int i=0;i<Width;++i) {
@@ -39,7 +44,7 @@ void Art::land(Frame& f,const Camera& cam,const duel::Profile& ground,const duel
     for(int j=0;j<Height;++j) {
         const int row=int(cam.worldY(j+.5));
         auto dst=&f.data[j*Width];
-        auto bg=&sky.data[row*sky.w];
+        auto bg=&backdrop.data[row*backdrop.w];
         for(int i=0;i<Width;++i) {
             int x=xs[i];
             Index pixel=bg[x];
@@ -64,11 +69,13 @@ void Art::piece(Frame& f,const Camera& cam,const duel::Unit& u,int side) const {
     const bool mirrored=(side==1)!=(u.piece==duel::Piece::Paladin);
     f.sprite(sprite,cam,u.x,u.y,mirrored,small,side?-u.pitch:u.pitch);
 }
-void Art::preview(Frame& f,const duel::Match& match) const {
+void Art::preview(Frame& f,const duel::Match& match,int x0,int y0,bool coast) const {
+    const Image& backdrop=coast?coastSky:sky;
     // At 3:1 this strip covers both deployment zones as well as the new contours.
-    constexpr int x0=240, y0=41, w=480, h=78;
+    constexpr int w=480, h=78;
     f.rect(x0-1,y0-1,w+2,h+2,Black);
-    const Camera strip{960,600.+(Height/2-y0-h/2)*3.,1./3.};
+    // Keep the same world strip when the preview moves within a menu.
+    const Camera strip{duel::W*.5+(Width/2-x0-w/2)*3.,600.+(Height/2-y0-h/2)*3.,1./3.};
     for(int py=y0;py<y0+h;++py) {
         int row=int(strip.worldY(py+.5));
         for(int px=x0;px<x0+w;++px) {
@@ -76,8 +83,8 @@ void Art::preview(Frame& f,const duel::Match& match) const {
             int top=match.ground[col];
             int sampleY=row;
             if(base[col]!=top&&row<710) sampleY=row-top<17?row+base[col]-top:row+170;
-            auto c=row>=top?soil.at(col,sampleY):sky.at(col,row);
-            f.put(px,py,c?c:sky.at(col,row));
+            auto c=row>=top?soil.at(col,sampleY):backdrop.at(col,row);
+            f.put(px,py,c?c:backdrop.at(col,row));
         }
     }
     for(int i=0;i<2;++i)piece(f,strip,match.units[i],i);

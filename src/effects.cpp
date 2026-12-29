@@ -109,8 +109,8 @@ void Game::drawField(Frame& f) const {
     if(digging) {
         double k=ease(since/.275);
         for(int i=0;i<W;++i)surface[i]=mix(state.ground[i],next.ground[i],k);
-        art.land(f,view,surface,initial);
-    } else art.land(f,view,shown.ground,initial);
+        art.land(f,view,surface,initial,coast);
+    } else art.land(f,view,shown.ground,initial,coast);
     if(after&&outline) {
         for(int x=0;x<W;++x) if(state.ground[x]!=next.ground[x]&&(x%8<5)) {
             int y=view.screenY(state.ground[x]);
