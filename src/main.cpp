@@ -640,6 +640,68 @@ void exerciseLandscapes(const Art& art,const fs::path& output) {
     std::cout<<"OK paesaggi, "<<matched<<" turni identici su tre semi, cambio lato, allenamento e serie.\n";
 }
 
+void exerciseWinds(const Art& art,const fs::path& output){
+    Game g(art);
+    auto k=[&](SDL_Keycode key){g.key(key);};
+    auto row=[&](int n){
+        for(int i=0;i<NumRows&&g.selection()!=n;++i)k(SDLK_DOWN);
+        require(g.selection()==n,"Riga vento");
+    };
+    auto capture=[&](std::string file){
+        if(output.empty())return;
+        Frame f;g.draw(f);f.save(output/("venti-"+file+".png"),art.palette);
+    };
+    k(SDLK_DOWN);k(SDLK_RETURN);row(Weather);
+    for(auto w:{duel::Wind::Left,duel::Wind::Right,duel::Wind::Gusts,duel::Wind::Calm}){
+        k(SDLK_RIGHT);require(g.settings().wind==w,"Ciclo del vento");
+    }
+    k(SDLK_LEFT);k(SDLK_DOWN);k(SDLK_RIGHT);k(SDLK_UP);k(SDLK_RIGHT);
+    k(SDLK_V);require(g.match().upperWind==3&&g.match().wind==-3,"Prima coppia");
+    k(SDLK_LEFT);k(SDLK_DOWN);k(SDLK_RIGHT);k(SDLK_V);
+    require(!g.settings().twoWinds&&g.settings().wind==duel::Wind::Calm&&g.settings().strength==3,"Intensità in attesa");
+    k(SDLK_UP);k(SDLK_LEFT);k(SDLK_V);
+    require(g.match().upperWind==-5&&g.match().wind==5,"Ripristino verso e intensità");
+    k(SDLK_ESCAPE);k(SDLK_S);k(SDLK_2);k(SDLK_RETURN);
+    require(!g.settings().twoWinds&&g.settings().wind==duel::Wind::Gusts,"Vento della sfida");
+    k(SDLK_ESCAPE);k(SDLK_DOWN);k(SDLK_DOWN);k(SDLK_RETURN);
+    require(g.mode()==Phase::Challenges&&g.settings().twoWinds&&g.match().wind==5,"Ritorno dalla sfida");
+    k(SDLK_ESCAPE);k(SDLK_UP);k(SDLK_UP);k(SDLK_UP);k(SDLK_RETURN);
+    require(g.mode()==Phase::Setup,"Ritorno in preparazione");
+    row(Weather);k(SDLK_RIGHT);k(SDLK_DOWN);k(SDLK_LEFT);
+    k(SDLK_S);for(char c:std::string("170343"))k(SDLK_0+c-'0');k(SDLK_RETURN);
+    row(Mode);k(SDLK_RIGHT);capture("prepara");row(Begin);k(SDLK_RETURN);
+    require(g.practice()&&g.match().upperWind==3,"Allenamento due venti");
+    auto adjust=[&](int angle,int power){
+        for(int i=0;i<90&&g.controls().angle!=angle;++i)k(g.controls().angle<angle?SDLK_UP:SDLK_DOWN);
+        for(int i=0;i<100&&g.controls().power!=power;++i)k(g.controls().power<power?SDLK_RIGHT:SDLK_LEFT);
+        require(g.controls().angle==angle&&g.controls().power==power,"Mira due venti");
+    };
+    auto shoot=[&](int target){
+        auto before=g.match();
+        const auto actual=duel::play(before,g.controls());
+        const auto& preview=g.trajectory();
+        require(preview.kind==actual.kind&&preview.target==target&&preview.target==actual.target&&
+                preview.damage==actual.damage&&preview.path.size()==actual.path.size()&&
+                preview.marker().x==actual.marker().x&&preview.marker().y==actual.marker().y,"Previsione due venti");
+        k(SDLK_SPACE);g.step(7.);require(g.mode()==Phase::Review,"Risultato due venti");
+    };
+    k(SDLK_TAB);adjust(30,70);capture("basso");shoot(-1);capture("scavo");k(SDLK_R);
+    adjust(65,70);capture("alto");k(SDLK_H);capture("pulita");k(SDLK_H);
+    k(SDLK_0);capture("panorama");k(SDLK_1);shoot(1);capture("centro");k(SDLK_RETURN);
+    adjust(75,87);shoot(-1);k(SDLK_RETURN);
+    require(g.match().upperWind==-3&&g.match().wind==3,"Inversione");
+    capture("inversione");const auto ground=g.match().ground;
+    shoot(-1);capture("corto");k(SDLK_R);
+    require(g.match().wind==3&&g.match().ground==ground,"R mantiene la coppia e il terreno");
+    adjust(30,70);capture("cambio");shoot(1);k(SDLK_RETURN);
+    require(g.mode()==Phase::Over&&g.match().turn==3,"Chiusura al turno 3");
+    capture("risultato");k(SDLK_DOWN);k(SDLK_RETURN);
+    require(g.match().turn==1&&g.match().wind==-3&&g.mapCode()=="170343","Ripeti identica");
+    k(SDLK_ESCAPE);k(SDLK_DOWN);k(SDLK_DOWN);k(SDLK_RETURN);k(SDLK_RETURN);
+    require(!g.settings().twoWinds&&g.match().wind==0,"Duello rapido calmo");
+    std::cout<<"OK vento singolo, V, sfida, anteprima, riprova e cambio di arco.\n";
+}
+
 void exercise(const Art& art,const fs::path& output) {
     Game g(art);
     Frame f;
@@ -650,6 +712,7 @@ void exercise(const Art& art,const fs::path& output) {
         if(!output.empty()) f.save(output/(path+".png"),art.palette);
     };
     capture("menu");
+    exerciseWinds(art,output);
     exerciseLandscapes(art,output);
     exerciseHandoff(art);exerciseStarts(art);exerciseExamples(art,output);
     exerciseSeries(art,output);exercisePlayers(art,output);

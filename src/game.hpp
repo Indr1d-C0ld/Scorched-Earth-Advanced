@@ -26,6 +26,7 @@ enum SetupRow { Ada, Berto, Terrain, Deploy, Weather, Intensity, Move, Assist,
 constexpr int SetupY=127, SetupStep=29, TitleY=159;
 void portrait(Frame& f,int x,int y,int id,int side,int pose=0,int scale=2);
 constexpr int LandscapeY=6,LandscapeH=54;
+constexpr int WindButtonY=429,WindButtonH=57;
 constexpr int BadgeX=22, BadgeStep=736, BadgeY=66, BadgeW=180, BadgeH=228;
 const char* playerName(int id);
 void cardPortrait(Frame&,int cx,int y,int id,int side);

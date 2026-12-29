@@ -35,12 +35,15 @@ void Game::drawEffect(Frame& f,double t) const {
     auto size=[&](double scale){return std::max(1,int(std::round(radius*view.z*scale)));};
     const bool burst=!stoneShot()&&aim.shot!=Shot::Stone&&aim.shot!=Shot::Ball;
     // Layer each cloud from shadow to rim light. Flight and impact run on the game clock.
+    const auto& stone=state.pending[state.active];
+    const Current flow=descending?Current{stone.upperWind,stone.wind}:Current{state.upperWind,state.wind};
+    const double drift=options.twoWinds?flow.at(c.y):state.wind;
     for(int i=0;i<39;++i){
         double age=t-.009*(i%15);
         if(age<0||age>.69) continue;
         double a=i*2.39;
         double s=(.045+.19*std::sin(age*4.55))*(1-age*.65);
-        int px=x(.33*std::cos(a)*(.65+age)+state.wind*.025*age+.25*age);
+        int px=x(.33*std::cos(a)*(.65+age)+drift*.025*age+.25*age);
         int py=y(-.09-(1.99+.08*(i%9))*age+.23*std::sin(a));
         int r=size(s*(.55+(i%6)*.10));
         f.disc(px,py,r,Soot);f.disc(px,py-r/4,r*4/5,i%3?Smoke:Bronze);

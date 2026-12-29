@@ -20,6 +20,16 @@ struct Settings {
     bool movement=true;
     int strength=2;
     Deployment deployment=Deployment::Standard;
+    // Keep uniform and layered choices independent across V and challenge runs.
+    bool twoWinds=false, reverseWinds=false;
+    int layerStrength=1;
+};
+constexpr int WindLine=500;
+struct Current {
+    int upper,lower;
+    constexpr double at(double y) const {
+        return y<WindLine?upper:lower;
+    }
 };
 struct Aim {
     int angle=30;  // 0..85, rispetto a orizzonte locale
@@ -48,6 +58,7 @@ struct Event {
 };
 struct Pending {
     int due=0,wind=0,marked=-1,platform=0;
+    int upperWind=0;
     Point top{}, contact{};
     double vx=0.,vy=0.;
     std::size_t sample=0;
@@ -59,6 +70,8 @@ struct Match {
     Profile ground{};
     std::array<Unit,2> units;
     int active=0, turn=1, wind=0; // lato 0 sinistra (+x), 1 destra (-x). Vento verso dx se >0
+    // wind remains the lower current, equal to upperWind in ordinary play.
+    int upperWind=0;
     int winner=-1;               // -1 partita in corso, 0/1 vincitore, 2 pari
 };
 struct Barrel { int pivotX,pivotY,length; }; // pivot relativo all'appoggio, +x verso l'avversario

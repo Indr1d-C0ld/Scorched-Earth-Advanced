@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "game.hpp"
+#include "venti.hpp"
 #include <algorithm>
 #include <array>
 #include <string>
@@ -150,10 +151,20 @@ void Game::drawMenu(Frame& f) const {
         art.preview(f,state,240,41,coast);
         const char* labels[]={full(0),full(1),"TERRENO","SCHIERAMENTO",
             "VENTO","INTENSITÀ","MOVIMENTO","MIRA","MODALITÀ","AVVERSARIO"};
-        const bool calm=options.wind==Wind::Calm;
+        const bool layered=options.twoWinds;
+        const bool calm=!layered&&options.wind==Wind::Calm;
+        const int strength=layered?options.layerStrength:options.strength;
+        f.panel(BadgeX,WindButtonY,BadgeW,WindButtonH);
+        f.rect(BadgeX+6,WindButtonY+5,BadgeW-12,23,layered?Oak:Steel);
+        f.rect(BadgeX+12,WindButtonY+7,18,18,layered?Bronze:Navy);
+        f.text(BadgeX+16,WindButtonY+9,"V",Ivory);
+        f.text(BadgeX+39,WindButtonY+9,"DUE VENTI",layered?Cream:Silver);
+        if(layered)crest(f,BadgeX+158,WindButtonY+16,Gold);
+        f.centered(BadgeX+90,WindButtonY+31,"LE CORRENTI SI INVERTONO",layered?Ivory:Silver,1);
+        f.centered(BadgeX+90,WindButtonY+42,"OGNI 2 TURNI",layered?Gold:Silver,1);
         const string values[]={pieces[int(options.pieces[0])],pieces[int(options.pieces[1])],
              generated?"SEME "+mapCode():fields[int(options.field)],positions[int(options.deployment)],winds[int(options.wind)],
-             calm?"NON ATTIVA":strengths[options.strength-1],
+             calm?"NON ATTIVA":strengths[strength-1],
              options.movement?"ATTIVO":"DISATTIVO",assisted?"ARCADE":"TATTICA",
              practice()?"ALLENAMENTO":series()?"ANDATA E RITORNO":"DUELLO",cpu?"COMPUTER":"LOCALE"};
         static_assert(std::size(values)==Begin&&std::size(labels)==Begin);
@@ -162,7 +173,14 @@ void Game::drawMenu(Frame& f) const {
             bool focus=cursor==i,locked=calm&&i==Intensity;
             f.rect(236,y,488,SetupStep-2,focus?Steel:Navy);
             f.text(253,y+6,series()&&i<2?string(i?"DX ":"SX ")+first(i):labels[i],focus?White:locked?Lilac:Silver);
-            f.centered(575,y+6,values[i],i==0?Teal:i==1?Orange:locked?Lilac:Cream);
+            if(layered&&i==Weather){
+                f.text(436,y+6,"ALTO",Ice);
+                proof::freccia(f,501,y+13,state.upperWind,true,false);
+                f.text(521,y+6,std::to_string(std::abs(state.upperWind)),White);
+                f.text(553,y+6,"BASSO",Cream);
+                proof::freccia(f,631,y+13,state.wind,false,false);
+                f.text(650,y+6,std::to_string(std::abs(state.wind)),White);
+            }else f.centered(575,y+6,values[i],i==0?Teal:i==1?Orange:locked?Lilac:Cream);
             if(!locked){
                 f.text(412,y+6,"<",focus?Gold:Lake);f.text(697,y+6,">",focus?Gold:Lake);
             }
@@ -188,9 +206,11 @@ void Game::drawMenu(Frame& f) const {
         for(int i=0;i<4;++i)option(f,310,213+36*i,340,labels[i],cursor==i);
     }
     f.panel(146,493,668,36);
-    hint(f,504,phase==Phase::Setup&&hasTrebuchet()&&cpu?"COMPUTER IN PROVA  /  CONFRONTA POCHE MIRE":
+    hint(f,504,phase==Phase::Setup&&cursor==Weather&&options.twoWinds?"< >  SCAMBIA I VERSI INIZIALI    V  VENTO UNICO":
+              phase==Phase::Setup&&cursor==Weather?"< >  SCEGLI IL VENTO    V  DUE VENTI":
+              phase==Phase::Setup&&hasTrebuchet()&&cpu?"COMPUTER IN PROVA  /  CONFRONTA POCHE MIRE":
               phase==Phase::Setup&&cursor==Terrain?"< >  PROFILO    S  SCEGLI IL SEME    ESC  INDIETRO":
-              phase==Phase::Setup&&cursor==Intensity&&options.wind==Wind::Calm?"VENTO CALMO    SCEGLI UNA DIREZIONE O RAFFICHE":
+              phase==Phase::Setup&&cursor==Intensity&&!options.twoWinds&&options.wind==Wind::Calm?"VENTO CALMO    SCEGLI UNA DIREZIONE O RAFFICHE":
               phase==Phase::Setup&&series()?"AL RITORNO SCAMBIATE I POSTI. I PEZZI RESTANO.":
               phase==Phase::Setup?"FRECCE  CAMBIA    INVIO  CONFERMA    ESC  INDIETRO":
                                   "FRECCE  SCEGLI    INVIO  CONFERMA    F1  AIUTO");
@@ -267,8 +287,10 @@ void Game::drawHUD(Frame& f) const {
         f.panel(342,8,276,66);
         f.centered(480,18,"TURNO "+std::to_string(state.turn)+" / 12",Cream);
     }
-    string wind=state.wind==0?"CALMO":(state.wind>0?"> ":"< ")+std::to_string(std::abs(state.wind));
-    f.centered(480,38,"VENTO "+wind,Ivory);
+    if(!options.twoWinds) {
+        string wind=state.wind==0?"CALMO":(state.wind>0?"> ":"< ")+std::to_string(std::abs(state.wind));
+        f.centered(480,38,"VENTO "+wind,Ivory);
+    }
     if(series()) {
         f.centered(480,58,string(swapped?"RITORNO 2/2":"ANDATA 1/2")+"    F1   /   ZOOM "+std::to_string(int(std::lround(view.z*100)))+"%",Gold,1);
     } else f.centered(480,58,string(practice()?"ALLENAMENTO   /   ":"")+"F1  AIUTO   /   ZOOM "+std::to_string(int(std::lround(view.z*100)))+"%",practice()?Gold:Silver,1);
@@ -333,7 +355,18 @@ void Game::draw(Frame& f) const {
     else if(!inMatch()) drawMenu(f);
     else {
         drawField(f);
-        if(hud){drawHUD(f);if(challenge.active&&dialog==Dialog::None)drawChallengeStatus(f);}
+        if(hud){
+            drawHUD(f);
+            if(options.twoWinds){
+                proof::Segnali arrows{proof::Variante::Margini,{state.upperWind,state.wind},true,{},WindLine};
+                if(descending||incoming()){
+                    const auto& stone=state.pending[descending?state.active:1-state.active];
+                    arrows.memoria=proof::Venti{stone.upperWind,stone.wind};
+                }
+                proof::disegna(f,art,*this,arrows);
+            }
+            if(challenge.active&&dialog==Dialog::None)drawChallengeStatus(f);
+        }
     }
     if(dialog==Dialog::Guide) drawGuide(f);
     if(dialog==Dialog::Abandon){

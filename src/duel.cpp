@@ -41,6 +41,11 @@ constexpr Aim opening(Piece piece) {
 
 constexpr int windAt(const Settings& options, int turn) {
     constexpr std::array gusts{0, 0, 7, -4, 6, 2, -8, 3, 0, 5, -6, -2};
+    if(options.twoWinds){
+        const int magnitude=(5*std::clamp(options.layerStrength,1,3)+1)/2;
+        const bool right=options.reverseWinds!=bool(((turn-1)/2)%2);
+        return right?magnitude:-magnitude;
+    }
     int amount = 0;
     switch (options.wind) {
     case Wind::Calm:  return 0;
@@ -50,6 +55,11 @@ constexpr int windAt(const Settings& options, int turn) {
     }
     const int magnitude = (std::abs(amount)*std::clamp(options.strength,1,3)+1)/2;
     return amount < 0 ? -magnitude : magnitude;
+}
+
+void setWind(Match& m) {
+    m.wind=windAt(m.options,m.turn);
+    m.upperWind=m.options.twoWinds?-m.wind:m.wind;
 }
 
 constexpr int direction(int side) { return side ? -1 : 1; }
@@ -217,7 +227,7 @@ bool collide(Match& m, Event& e, Point p, Flight f,const Pending* falling,Contac
 
 // Save the highest unblocked simulation sample, including horizontal releases.
 // Resume from its exact state. Ignore the launcher's later pose and the new wind.
-Event travel(Match& m,Shot shot,int wind,Point p,double vx,double vy,
+Event travel(Match& m,Shot shot,Current flow,Point p,double vx,double vy,
              int angle,Pending* forecast=nullptr,const Pending* falling=nullptr) {
     constexpr double dt=1./120;
     constexpr double fall=540.;
@@ -228,13 +238,13 @@ Event travel(Match& m,Shot shot,int wind,Point p,double vx,double vy,
     e.path.push_back(p);
     if (forecast) {
         forecast->top=p; forecast->vx=vx; forecast->vy=vy;
-        forecast->sample=0; forecast->wind=wind;
+        forecast->sample=0; forecast->wind=flow.lower; forecast->upperWind=flow.upper;
     }
     if (collide(m, e, p, f,falling,masks)) return e;
     // Keep samples uniformly spaced for the animator. Probe the intervening
     // segment at sub-pixel intervals so narrow ridges cannot be skipped.
     for (;;) {
-        const double ax = 18. * wind - f.drag*vx;
+        const double ax = 18. * flow.at(p.y) - f.drag*vx;
         const double ay = fall - f.drag*vy;
         const double dx = dt*(vx + ax*.5*dt);
         const double dy = dt*(vy + ay*.5*dt);
@@ -266,12 +276,13 @@ Event shoot(Match& m,Aim aim) {
     const double speed=aim.power*flight(aim.shot).speed;
     const double vx=direction(m.active)*speed*std::cos(rad(aim.angle));
     const double vy=-speed*std::sin(rad(aim.angle));
-    if(aim.shot!=Shot::Delayed) return travel(m,aim.shot,m.wind,origin,vx,vy,aim.angle);
+    const Current flow{m.options.twoWinds?m.upperWind:m.wind,m.wind};
+    if(aim.shot!=Shot::Delayed) return travel(m,aim.shot,flow,origin,vx,vy,aim.angle);
 
     // Prediction affects a copy only, so neither the terrain nor cover changes.
     Match preview=m;
     Pending mark;
-    Event e=travel(preview,aim.shot,m.wind,origin,vx,vy,aim.angle,&mark);
+    Event e=travel(preview,aim.shot,flow,origin,vx,vy,aim.angle,&mark);
     m.units[m.active].charge=false;
     if(e.kind==Hit::LeftField) return e;
     mark.due=m.turn+2;
@@ -288,7 +299,7 @@ Event shoot(Match& m,Aim aim) {
 }
 
 Event fall(Match& m,Pending mark) {
-    return travel(m,Shot::Delayed,mark.wind,mark.top,mark.vx,mark.vy,0,nullptr,&mark);
+    return travel(m,Shot::Delayed,{mark.upperWind,mark.wind},mark.top,mark.vx,mark.vy,0,nullptr,&mark);
 }
 
 bool finish(Match& m,bool checkLimit) {
@@ -303,7 +314,8 @@ void endTurn(Match& m) {
     m.falling={};
     if(finish(m,true)) return;
     m.active^=1;
-    m.wind=windAt(m.options,++m.turn);
+    ++m.turn;
+    setWind(m);
     if(m.pending[m.active].due==m.turn) {
         const auto mark=m.pending[m.active];
         m.pending[m.active]={};
@@ -367,7 +379,7 @@ Match start(const Settings& options, const Profile& base) {
     Match m;
     m.options = options;
     m.ground = base;
-    m.wind = windAt(options, 1);
+    setWind(m);
     reshape(m.ground,base,options.field);
     for (int side : {0, 1}) {
         Unit& u = m.units[side];

@@ -107,9 +107,13 @@ void Game::setupOption(int row,int direction) {
         break;
     }
     case Deploy:cycle(options.deployment,4);break;
-    case Weather:cycle(options.wind,4);break;
+    case Weather:
+        if(options.twoWinds) options.reverseWinds=!options.reverseWinds;
+        else cycle(options.wind,4);
+        break;
     case Intensity:
-        if(options.wind!=duel::Wind::Calm) options.strength=1+(options.strength+2+direction)%3;
+        if(options.twoWinds) options.layerStrength=1+(options.layerStrength+2+direction)%3;
+        else if(options.wind!=duel::Wind::Calm) options.strength=1+(options.strength+2+direction)%3;
         break;
     case Move:options.movement=!options.movement;break;
     case Assist:assisted=!assisted;break;
@@ -236,6 +240,12 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
         coast=nextCoast;
         return;
     }
+    if(phase==Phase::Setup&&k==SDLK_V){
+        options.twoWinds=!options.twoWinds;
+        sound::play(sound::Cue::Confirm);
+        resetField();
+        return;
+    }
     if(phase==Phase::Setup&&k==SDLK_P){openPlayers(cursor==Berto);return;}
     if(phase==Phase::Catalog) {catalogKey(k,enter);return;}
     if(phase==Phase::Seed) {seedKey(k,enter);return;}
@@ -283,7 +293,12 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
                 state=next;
                 next=resolved;
                 state.turn=next.turn;
-                state.wind=state.pending[state.active].wind;
+                // The two arrows are always the current turn. LANCIO recalls
+                // the older pair on the incoming stone, even with two in play.
+                if(options.twoWinds){
+                    state.wind=next.wind;
+                    state.upperWind=next.upperWind;
+                }else state.wind=state.upperWind=state.pending[state.active].wind;
                 prediction=next.falling;
                 aim=state.units[state.active].aim;
                 aim.shot=Shot::Delayed;aim.move=false;
@@ -306,6 +321,9 @@ void Game::tap(float x,float y) {
     if(phase==Phase::Seed) {seedTap(x,y);return;}
     if(count()) {
         const bool setup=phase==Phase::Setup;
+        if(setup&&x>=BadgeX&&x<BadgeX+BadgeW&&y>=WindButtonY&&y<WindButtonY+WindButtonH){
+            key(SDLK_V);return;
+        }
         if(setup&&y>=LandscapeY&&y<LandscapeY+LandscapeH){
             for(int i=0;i<2;++i){
                 const int left=BadgeX+i*BadgeStep;

@@ -1,6 +1,6 @@
 # Scorched Earth Advanced
 
-**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.5) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
+**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.6) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
 
 ![Ada's boulder hangs by the lighthouse while Berto fires back. Both players start turn three on two points.](docs/images/turno-di-risposta.gif)
 
@@ -13,15 +13,15 @@
 
 Scorched Earth Advanced is an independent turn-based artillery game inspired by the pick-up-and-play duels of the MS-DOS era. Choose a machine, read the landscape and pass the controls to a friend or play against the computer. Every crater stays on the field for the rest of the duel.
 
-**Playable alpha · v0.1.0-alpha.5** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
+**Playable alpha · v0.1.0-alpha.6** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
 
-**New in the fifth alpha** — The [Warwick trebuchet](#one-turn-to-respond) can leave a boulder hanging over the battlefield. Your opponent gets one move before it falls. A brighter [projectile trail](docs/images/scia-costa.png) with a dark outline makes shots easier to follow over the sea.
+**New in the sixth alpha** — In [Two winds](#two-winds), a shot can change from a hit to a miss while your aim stays the same. Read the arrows above and below the ridge and try [the turn three challenge](#the-turn-three-challenge).
 
 ![A duel at sunset beneath the lighthouse at Capo Rame.](docs/images/costa-duello.png)
 
 ### Get into the game
 
-1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.5). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
+1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.6). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
 2. Run `./ScorchedEarthAdvanced` from that directory. You need a graphical desktop, SDL 3.2 or newer, libpng 1.6 and the standard C++ runtime. The reference build uses Debian 13. Audio is optional.
 3. Pick **Duello rapido** for a local two-player match. Leave the first aim alone and press **Space**. After the explosion, press **Tab** to compare the old ridge with the new one. **Enter** passes the turn.
 4. For a solo match, open **Prepara partita** and set **Avversario** to **Computer**. The computer controls the second player even after a change of sides.
@@ -105,6 +105,36 @@ Only committed actions count. Press **Space** or **Enter**, or click **Fuoco** (
 
 Try the [three ways to play on one hill](docs/field-guide.md#english) or the separate [pencil-and-paper game](docs/duel.md#english). The paper version uses fixed distances and heights. The digital version lets you choose your angle and power.
 
+### Two winds
+
+Press **V** in [Prepara partita](docs/images/venti-prepara.png) to turn on **Due venti**. Use **← / →** on **Vento** to choose which way each current starts. **Intensità** sets the strength to 3, 5 or 8. Press **V** again to restore your previous wind settings.
+
+The currents flow in opposite directions and both reverse every two turns. The arrows at the sides mark their boundary, 500 pixels below the top of the world. Watch a high shot cross the boundary twice. A low shot can stay in the same current all the way. Pan, zoom or [hide the panels with H](docs/images/venti-pulita.png) without changing the flight.
+
+A [trebuchet](#one-turn-to-respond) can have a **Macigno** in the air when the wind turns. Check **LANCIO** for the winds that still apply to the incoming boulder. The panel at the top shows the winds for your reply.
+
+![Two opposing currents over the valley](docs/images/venti-panorama.png)
+
+### The turn three challenge
+
+The shot that hit on turn one falls short on turn three. You still have the same angle and power. Look at the arrows above the ridge before changing either.
+
+1. From a fresh start, open **Prepara partita**. Press **S**, enter **170343** and confirm. Press **V** for **Due venti**, set **Modalità** to **Allenamento** and keep the default machines and positions. Check that the top arrow points right and the bottom arrow points left, both at strength **3**.
+2. You control both players. Press **Tab** to load **Palla piena** on Ada's Napoleon. Set the angle to **65** and power to **70**. Fire with **Space** and accept with **Enter**. Berto's Paladin has two points left. Use **Normale** at **75/87** for Berto and accept his shot.
+3. Check both arrows on turn three. Fire again with Ada's original settings. Press **R** at the result screen to retry. Can you finish the duel this turn by changing only the angle?
+
+<details><summary>See one solution</summary>
+
+The winds reverse after each pair of turns. Ada's high shot now spends most of its flight fighting the upper wind. Hold **Shift** and tap **↓** seven times to go from 65 to 30. Keep power at 70. This shot stays in the lower wind and clears the ridge for a 4–0 win.
+
+| Turn one · High arc | Turn three · Same aim, short of the target | Retry · Low arc |
+|---|---|---|
+| ![The upper wind carries the ball right.](docs/images/venti-alto.png) | ![A new crater just past the ridge.](docs/images/venti-corto.png) | ![The lower wind carries the ball over the tip.](docs/images/venti-cambio.png) |
+
+Try reversing the starting arrows on the **Vento** row. On the same hill, open with 30/70 and switch to 65/70 on turn three.
+
+</details>
+
 ### Two legs on the same ridge
 
 In **Prepara partita**, set **Modalità** to **Andata e ritorno** and choose **Inizia serie**. Pick a friend or the computer. After the first leg, the players swap seats. The machines stay on their platforms. The original ground, wind sequence, ammunition and cover return, so both players get to open with the same machine under the same conditions.
@@ -162,15 +192,15 @@ The [second alpha's turn seven challenge](https://github.com/Indr1d-C0ld/Scorche
 
 Scorched Earth Advanced è un gioco indipendente di artiglieria a turni ispirato all'immediatezza dei duelli per MS-DOS. Scegli il pezzo, osserva il paesaggio e passa i comandi a un amico oppure affronta il computer. Ogni cratere rimane sul campo per tutto il duello.
 
-**Alfa giocabile · v0.1.0-alpha.5** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
+**Alfa giocabile · v0.1.0-alpha.6** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
 
-**Novità della quinta alfa** — Con il [trabucco di Warwick](#un-turno-per-rispondere) puoi lasciare un Macigno sospeso sul campo. Il rivale ha un turno per reagire prima della caduta. Il nuovo [filo di luce con bordo scuro](docs/images/scia-costa.png) rende più leggibile il volo anche sul riflesso del mare.
+**Novità della sesta alfa** — Con [Due venti](#due-venti) il tiro che ha fatto centro può cadere corto due turni dopo. Osserva le frecce ai lati della valle e prova [la sfida del terzo turno](#la-sfida-del-terzo-turno).
 
 ![Il faro di Capo Rame al tramonto e la scelta del paesaggio.](docs/images/costa-prepara.png)
 
 ### Prima partita
 
-1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.5). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
+1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.6). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
 2. Avvia `./ScorchedEarthAdvanced` dalla cartella estratta. Occorrono un desktop grafico, SDL 3.2 o successiva, libpng 1.6 e il runtime C++ di sistema. Il sistema di riferimento è Debian 13. L'audio è facoltativo.
 3. Seleziona **Duello rapido** per giocare in due sullo stesso computer. Lascia la mira iniziale e premi **Spazio**. Dopo l'esplosione confronta la cresta con il vecchio profilo usando **Tab**. Con **Invio** passi la mano.
 4. Per giocare da solo apri **Prepara partita** e scegli **Avversario → Computer**. Il computer guida il secondo concorrente anche nella rivincita a lati invertiti.
@@ -252,6 +282,36 @@ Prova [tre modi di giocare sulla stessa cresta](docs/field-guide.md#italiano) op
 |---|---|
 | ![Schieramento ravvicinato sulla mappa a due crinali.](docs/images/crinali-menu.png) | ![Il Napoleon e il Paladin sono separati da due cime.](docs/images/crinali.png) |
 
+### Due venti
+
+Premi **V** in [Prepara partita](docs/images/venti-prepara.png) per attivare **Due venti**. Sulla riga **Vento** usa **← / →** per scegliere il verso iniziale delle correnti. Alla voce **Intensità** puoi scegliere fra 3, 5 e 8. Premi di nuovo **V** per ripristinare il vento precedente.
+
+Le correnti soffiano in direzioni opposte e si invertono ogni due turni. Le frecce ai lati della valle indicano la quota che le separa, 500 pixel sotto il bordo superiore del mondo. Segui un tiro alto mentre attraversa il confine in salita e in discesa. Un tiro basso può restare nella stessa corrente fino all'impatto. Puoi spostare la vista, cambiare zoom o [nascondere i pannelli con H](docs/images/venti-pulita.png) senza alterare il volo.
+
+Quando cambia il vento, il **Macigno** del [trabucco](#un-turno-per-rispondere) può essere ancora in aria. La targa **LANCIO** ricorda le correnti che accompagnano la pietra in arrivo. Il pannello in alto mostra quelle che incontrerai nella tua risposta.
+
+![Due correnti opposte sopra la valle](docs/images/venti-panorama.png)
+
+### La sfida del terzo turno
+
+Al primo turno fai centro. Al terzo, con la stessa mira, la palla cade corta. Prima di correggere il tiro osserva le due frecce sopra la cresta.
+
+1. Da un nuovo avvio apri **Prepara partita**. Premi **S**, digita **170343** e conferma. Premi **V** per attivare **Due venti**, scegli **Allenamento** alla voce **Modalità** e lascia invariati mezzi e schieramento. La freccia in alto deve puntare a destra, quella in basso a sinistra. Entrambe indicano **3**.
+2. Controlli entrambi i concorrenti. Con il Napoleon di Ada premi **Tab** per caricare la **Palla piena**. Imposta angolo **65** e forza **70**. Spara con **Spazio** e accetta con **Invio**. Al Paladin di Berto restano due tacche. Con Berto rispondi con il **Normale** a **75/87** e conferma.
+3. Al turno tre controlla le frecce. Ripeti il tiro di Ada con la mira iniziale. Nel riepilogo premi **R** per riprovare. Riesci a chiudere il duello in questo turno cambiando soltanto l'angolo?
+
+<details><summary>Scopri una soluzione</summary>
+
+Le correnti si invertono ogni due turni. Sul vecchio arco la palla ora passa gran parte del volo controvento. Tieni premuto **Maiuscole** e premi **↓** sette volte per passare da 65 a 30. Mantieni la forza a 70. La palla resta nella corrente bassa, supera la cresta e Ada vince 4–0.
+
+| Turno uno · Arco alto | Turno tre · Stessa mira, tiro corto | Riprova · Arco basso |
+|---|---|---|
+| ![Il vento in alto spinge la palla a destra.](docs/images/venti-alto.png) | ![Un cratere appena oltre la cresta.](docs/images/venti-corto.png) | ![Il vento in basso porta la palla appena sopra la punta.](docs/images/venti-cambio.png) |
+
+Prova a invertire le frecce iniziali sulla riga **Vento**. Sulla stessa collina apri con 30/70 e passa a 65/70 al terzo turno.
+
+</details>
+
 ### Andata e ritorno
 
 In **Prepara partita**, scegli **Modalità → Andata e ritorno** e premi **Inizia serie**. Puoi affrontare un amico o il computer. Al ritorno vi scambiate i posti. I mezzi restano sulle piazzole. Il terreno torna intatto e ripartono la stessa sequenza di vento, le scorte e i ripari iniziali. Entrambi avrete così l'occasione di aprire con lo stesso pezzo.
@@ -310,6 +370,7 @@ La [sfida del settimo turno della seconda alfa](https://github.com/Indr1d-C0ld/S
 | S · 1–4 · Tab · Enter | Main menu, challenges · Pick player · Hint · Start | Menu principale, sfide · Scegli concorrente · Indizio · Inizia |
 | P · 1–4 · Tab · Enter | Setup, portraits · Pick player · Switch seat · Confirm | Preparazione, ritratti · Scegli concorrente · Cambia lato · Conferma |
 | D / R | Setup, Dolomites / Capo Rame | Preparazione, Dolomiti / Capo Rame |
+| V | Setup, enable Two winds or restore previous wind | Preparazione, attiva Due venti o ripristina il vento precedente |
 | S · R · Enter / Esc | In setup, open seed editor · Random seed in editor · Apply / cancel | In preparazione, apri editor del seme · Estrai a caso nell'editor · Applica / annulla |
 | Delete · Backspace | Zero selected digit · Step back and zero a digit | Azzera cifra · Arretra e azzera una cifra |
 | ↑ ↓ · ← → | Elevation · Power | Angolo · Forza |

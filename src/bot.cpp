@@ -41,7 +41,9 @@ Match survey(const Match& source, Dice& dice) {
         int sample = std::min(W-1,x/16*16 + 8);
         seen.ground[x] = std::clamp((source.ground[sample]+4)/8*8,0,H);
     }
-    if (source.wind) seen.wind += dice.between(-1,1);
+    // Read both public arrows exactly. In two-current play the inaccuracy
+    // remains in the observed terrain and the final hand adjustment.
+    if (!source.options.twoWinds && source.wind) seen.wind += dice.between(-1,1);
     return seen;
 }
 

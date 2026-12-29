@@ -1,4 +1,4 @@
-# Scorched Earth Advanced · v0.1.0-alpha.5
+# Scorched Earth Advanced · v0.1.0-alpha.6
 
 ## Avvio
 
@@ -9,6 +9,16 @@ Su Linux x86-64 estrai tutta la cartella e avvia `./ScorchedEarthAdvanced`. Cons
 Se un cratere toglie appoggio alla ruota, alla base o ai cingoli, il mezzo può scendere e inclinarsi fino a 45°. Il perno si sposta con il mezzo. L’angolo di tiro resta riferito all’orizzonte. Controlla la mira dopo ogni scavo.
 
 **Prepara partita** mostra i mezzi e il profilo selezionato. Cambia la cresta 631 con il valico, la vetta, i due crinali o la sella laterale. Lo schieramento può essere classico, ravvicinato o avanzato su un solo lato. Con il vento attivo scegli tra tre intensità. In calma l’intensità è disabilitata e il valore scelto resta memorizzato per quando riattivi il vento. Le raffiche seguono la stessa sequenza a ogni nuova partita. In modalità Arcade vedi il punto di arrivo previsto. In modalità Tattica solo la prima parte della traiettoria.
+
+**Due venti**
+
+In **Prepara partita** premi **V** o fai clic su **Due venti** sotto il mezzo di sinistra. Nella riga **Vento**, ← e → scambiano le direzioni di partenza. **Intensità** sceglie 3, 5 o 8 in unità di gioco. La prima attivazione propone 3. Premi di nuovo V per tornare al vento ordinario, comprese le raffiche o la calma. La partita ricorda separatamente le due configurazioni, anche quando la calma disattiva l'intensità.
+
+Le frecce indicano il verso sullo schermo per entrambi i lati. Il centro del proiettile usa la corrente alta sopra le tacche laterali e quella bassa dalla tacca in giù, anche in discesa. Il confine resta a 500 pixel dal bordo superiore del mondo mentre scavi, sposti la vista o cambi lo zoom. Con la tacca fuori campo, una sottolineatura indica la fascia visibile. **H** nasconde i pannelli e i riferimenti. In Tattica restano i due venti e solo i primi punti della mira.
+
+Le correnti si invertono ogni due turni, dopo un turno per parte. Un **Macigno** conserva i due venti del lancio fino alla caduta. Se differiscono da quelli del turno attuale, la targa **LANCIO** accanto all'avviso mostra i versi e le intensità della prima pietra in arrivo. In Allenamento, **R** nel riepilogo ripristina il turno con il suo terreno, i venti e gli eventuali Macigni sospesi. La manche di ritorno ricomincia con i versi iniziali.
+
+**La prova del terzo turno.** In Allenamento scegli il seme **170343**, schieramento classico, Napoleon e Paladin. Attiva Due venti con alto → 3 e basso ← 3. Con Tab passa alla Palla piena e prova 65/70. Accetta con Invio. Rispondi con il Normale a 75/87 e conferma. Al terzo turno osserva le frecce e ripeti il primo tiro. Nel riepilogo premi R e confronta 30/70. Bastano sette pressioni di ↓ tenendo premuto Maiuscole.
 
 **Sfide.** Dal menu scegli Sfide o premi S. Usa le frecce, la rotella, i tasti 1–4 o il mouse per scegliere un volto. Tab alterna l’anteprima del campo e un indizio. Invio avvia il duello contro il computer. Tutte le sfide sono disponibili subito.
 
@@ -50,6 +60,7 @@ Le schede mostrano il danno massimo di un centro diretto e il raggio dello scavo
 | Azione | Comando |
 |---|---|
 | Menu e opzioni | Frecce, Invio, Esc o clic sulle voci |
+| Attiva Due venti o ripristina il vento ordinario | V in Prepara partita |
 | Mira e forza | Su/giù e sinistra/destra. Maiuscole modifica di 5 per volta |
 | Cambia tipo di tiro | Tab |
 | Prepara o annulla la manovra | M |
@@ -71,6 +82,16 @@ Le dimensioni e i valori di partita sono di fantasia. Il generatore varia il ril
 Extract the entire folder on x86-64 Linux. Run `./ScorchedEarthAdvanced` and keep `assets` beside the executable. Requires a graphical desktop, SDL 3.2 or newer, libpng 1.6 and the standard C++ runtime. The reference system is Debian 13. The interface is in Italian. Audio is optional. This game runs offline.
 
 Choose **Duello rapido** for a local two-player match. Open **Prepara partita** to pick equipment, one of five terrain profiles, four deployments, wind direction and strength, movement and aiming assistance. Calm disables the wind strength control and keeps its previous selection. The preview shows the selected terrain and starting positions. Set **Avversario** to **Computer** to put the second player, initially on the right, under computer control even after a side swap. **Allenamento** gives you both sides and lets you retry a turn before accepting. Practice mode and computer play are mutually exclusive. A player wins by reducing the opponent to zero integrity or by having more integrity after turn 12. Equal scores give a draw.
+
+**Two winds**
+
+In **Prepara partita**, press **V** or click **Due venti** below the left machine. Use ← or → on the **Vento** row to swap the opening directions. **Intensità** selects 3, 5 or 8 in game units. Two winds starts at 3. Press V again to restore the previous single wind, gusts or calm. The game remembers both setups separately, including the strength that was disabled in calm conditions.
+
+Both players read the arrows in screen coordinates. The upper current applies when the projectile centre is above the side marks. The lower current applies at and below the marks, including on the way down. The boundary stays 500 pixels from the top of the world as you dig, pan or zoom. When the marks are off screen, an underline identifies the visible layer. **H** hides the panels and marks. In Tattica you can still see the two winds but only the first few aiming dots.
+
+Directions reverse every two turns, after each side has played once. A **Macigno** keeps both launch winds until it lands. When they differ from the current winds, the **LANCIO** panel beside the warning shows the directions and strengths for the next stone to fall. In Allenamento, press **R** at the review to restore the turn, including its terrain, winds and any stones already in flight. The return leg starts with the original directions.
+
+**The turn three challenge.** In Allenamento choose seed **170343**, standard deployment, Napoleon and Paladin. Set Due venti to upper → 3 and lower ← 3. Press Tab for Palla piena and try 65/70. Accept with Enter. Reply with Normale at 75/87 and confirm. On turn three check the arrows and repeat the first shot. Press R at the review and try 30/70. Hold Shift and press ↓ seven times to make the change.
 
 **Challenges.** Choose **Sfide** at the main menu or press S. Select any of the four characters with the arrows, mouse wheel, number keys 1–4 or a click. Tab switches between the terrain preview and an optional hint. Press Enter to play against the computer. All challenges are available immediately.
 
@@ -121,4 +142,4 @@ The code stays visible during play, on the pause screen even with the HUD hidden
 
 [GNU GPL versione 3 / GNU GPL version 3](LICENSE) · GPL-3.0-only
 
-[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.5`
+[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.6`
