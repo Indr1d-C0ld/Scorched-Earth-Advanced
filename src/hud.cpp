@@ -39,6 +39,16 @@ void crest(Frame& f,int x,int y,Index color){
     }
     f.rect(x-2,y-2,5,5,Umber);f.rect(x-1,y-1,2,2,White);
 }
+const char* timeLabel(CpuTime t){
+    return t==CpuTime::One?"1 SEC":t==CpuTime::Three?"3 SEC":"MANUALE";
+}
+void clockButton(Frame& f,CpuButton box,CpuTime time){
+    const int cx=box.x+box.w/2;
+    f.panel(box.x,box.y,box.w,box.h);
+    f.rect(box.x+4,box.y+4,box.w-8,box.h-8,Steel);
+    f.centered(cx,box.y+box.h/2-12,"F3  TEMPO CPU",Ice,1);
+    f.centered(cx,box.y+box.h/2-2,timeLabel(time),Cream);
+}
 void logo(Frame& f){
     const string title="SCORCHED EARTH";
     for(int y=5;y>=1;--y) {
@@ -125,6 +135,7 @@ void Game::drawMenu(Frame& f) const {
         for(int i=0;i<count();++i)option(f,310,TitleY+36*i,340,labels[i],cursor==i);
     } else if(phase==Phase::Setup) {
         drawBadges(f);
+        if(hasComputer())clockButton(f,CpuSetup,cpuDelay);
         // Independent, idempotent shortcuts. The cards describe one shared
         // backdrop, leaving both player selectors and every setup row intact.
         for(int i=0;i<2;++i){
@@ -259,9 +270,12 @@ void Game::drawGuide(Frame& f) const {
                          "PREPARA O ANNULLA LA MANOVRA","CONFERMA IL TIRO O LA MANOVRA","PASSA IL TURNO DOPO IL TIRO",
                          "SPOSTA LA VISUALE","ZOOM LIBERO","MAPPA / DUELLO / PEZZI","PANNELLI / SCHERMO / PAUSA",muted?"RIATTIVA EFFETTI SONORI":"DISATTIVA EFFETTI SONORI"};
     for(int i=0;i<11;++i){
-        int y=183+23*i;
+        int y=183+21*i;
         f.text(169,y,commands[i],Gold);f.text(422,y,actions[i],Ivory);
     }
+    f.rect(166,CpuGuideY-3,628,20,Steel);
+    f.text(169,CpuGuideY,string("F3 TEMPO CPU ")+timeLabel(cpuDelay),Gold);
+    f.text(422,CpuGuideY,"1 S / 3 S / INVIO PER IL VIA",Ivory);
     }
     f.rect(170,438,620,1,Steel);
     f.centered(330,458,guideDetails?"TAB  COMANDI":"TAB  I CINQUE PEZZI",Gold);
@@ -281,7 +295,8 @@ void Game::drawHUD(Frame& f) const {
         int tx=x+(i?14:69);
         f.text(tx,18,name(i),active?Ivory:Silver);
         f.text(tx,38,pieces[int(unit.piece)],ink);
-        f.text(tx+114,42,hasComputer()&&(i^int(swapped))?"CPU":"LOCALE",Silver,1);
+        const char* seat=cpuDelay==CpuTime::One?"CPU":cpuDelay==CpuTime::Three?"CPU 3S":"CPU M";
+        f.text(tx+114,42,hasComputer()&&(i^int(swapped))?seat:"LOCALE",Silver,1);
         for(int j=0;j<4;++j){
             int bx=tx+21*j;
             f.rect(bx,56,18,8,Black);f.rect(bx+1,57,16,6,j<unit.hp?ink:Index(Steel));
@@ -337,10 +352,17 @@ void Game::drawHUD(Frame& f) const {
     }
     const Unit& u=state.units[state.active];
     if(cpuTurn()) {
+        clockButton(f,CpuClock,cpuDelay);
+        if(cpuDelay==CpuTime::Manual){
+            f.rect(CpuGo.x,CpuGo.y,CpuGo.w,CpuGo.h,Gold);
+            f.rect(CpuGo.x+1,CpuGo.y+1,CpuGo.w-2,CpuGo.h-2,Bronze);
+            f.centered(CpuGo.x+CpuGo.w/2,CpuGo.y+6,"INVIO",Cream);
+            f.centered(CpuGo.x+CpuGo.w/2,CpuGo.y+26,"VIA",White);
+        }
         if(controller==Controller::Corrector){
             string action=repairing()?"RIPARA CRESTA":movedOnly()?"MANOVRA":shots[int(aim.shot)];
             if(assisted&&options.strata!=Strata::Off&&aim.shot!=Shot::Delayed&&prediction.kind==Hit::Ground)
-                action+=prediction.layer>=0?"    IMPATTO / ROCCIA":"    IMPATTO / TERRA";
+                action+=prediction.layer>=0?"  IMPATTO / ROCCIA":"  IMPATTO / TERRA";
             intento::riga(f,intent,state.active==0,full(1),action.c_str(),repairing()&&!incoming());
         }else if(hasTrebuchet()){
             f.centered(480,478,string(full(1))+"  /  CPU  /  "+(repairing()?"RIPARA CRESTA":movedOnly()?"MANOVRA":shots[int(aim.shot)]),Cream);

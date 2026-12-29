@@ -10,6 +10,15 @@ namespace sea {
 enum class Phase { Title, Challenges, Setup, Players, Catalog, Seed, Aim, Action, Review, Over };
 enum class Dialog { None, Pause, Guide, Abandon };
 enum class Controller { Local, Classic, Corrector };
+enum class CpuTime { One, Three, Manual };
+struct CpuButton {
+    int x,y,w,h;
+    constexpr bool contains(float px,float py) const {
+        return px>=x&&px<x+w&&py>=y&&py<y+h;
+    }
+};
+constexpr CpuButton CpuSetup{822,492,130,38},CpuClock{20,475,104,46},CpuGo{836,475,104,46};
+constexpr int CpuGuideY=414;
 enum class Format { Duel, Practice, Series };
 
 // Columns always identify the two players. Guns and terrain stay on their side.
@@ -46,6 +55,7 @@ public:
     bool secondLeg() const { return series()&&swapped; }
     const SeriesScore& scores() const { return score; }
     bool hasTrebuchet() const {return options.pieces[0]==duel::Piece::Trebuchet||options.pieces[1]==duel::Piece::Trebuchet;}
+    CpuTime cpuTime() const { return cpuDelay; }
     Controller opponent() const {return controller;}
     bool hasComputer() const {return controller!=Controller::Local;}
     std::size_t confirmedShots() const {return memory.count();}
@@ -132,6 +142,9 @@ private:
     bool assisted=true,swapped=false,hud=true,drag=false,outline=false;
     bool guideDetails=false,muted=false;
     Controller controller=Controller::Local;
+    // Session preference, independent of the match, challenge and player side.
+    CpuTime cpuDelay=CpuTime::One;
+    double aimTime=0;
     duel::Corrector memory;
     duel::Intent intent=duel::Intent::Ready;
     double elapsed=0,noticeTime=0;

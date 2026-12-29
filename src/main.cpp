@@ -403,7 +403,91 @@ void exercisePlayers(const Art& art,const fs::path& output) {
     std::cout<<"OK 12 coppie, annullamento, scambio, rivincita, CPU e serie locale.\n";
 }
 
-void exerciseChallenges(const Art& art,const fs::path& output,bool cape){
+void exerciseCpuTime(const Art& art,const fs::path& output) {
+    for(bool corrector:{false,true})for(bool mouse:{false,true}){
+        Game g(art);
+        auto k=[&](SDL_Keycode key){g.key(key);};
+        auto hold=[&](SDL_Keycode key){g.key(key,true);};
+        auto image=[&](std::string name){
+            Frame f;g.draw(f);
+            if(!output.empty()&&corrector&&mouse&&!name.empty())
+                f.save(output/("tempo-"+name+".png"),art.palette);
+            return f.data;
+        };
+        auto press=[&](int ms,bool again=false){
+            SDL_Event e{};
+            if(mouse){
+                e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;e.button.button=SDL_BUTTON_LEFT;
+                e.button.x=892;e.button.y=495;e.button.clicks=again?2:1;
+            }else{
+                e.type=SDL_EVENT_KEY_DOWN;e.key.key=SDLK_RETURN;
+            }
+            e.common.timestamp=Uint64(ms)*1000000;g.event(e);
+        };
+        auto click=[&](int x,int y,int ms,int count=1){
+            SDL_Event e{};e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;e.button.button=SDL_BUTTON_LEFT;
+            e.button.timestamp=Uint64(ms)*1000000;e.button.x=float(x);e.button.y=float(y);
+            e.button.clicks=Uint8(count);g.event(e);
+        };
+        k(SDLK_DOWN);k(SDLK_RETURN);k(SDLK_R);
+        k(SDLK_F3);require(g.cpuTime()==CpuTime::One&&!g.hasComputer(),"Nessun tempo in locale");
+        click(696,SetupY+Opponent*SetupStep+10,100);
+        if(corrector)k(SDLK_RIGHT);
+        const auto initial=g.settings().strata;
+        click(890,510,200);click(890,510,240,2);
+        require(g.cpuTime()==CpuTime::Three&&initial==g.settings().strata,"Un doppio clic cambia un solo tempo");
+        click(890,450,500);
+        require(g.cpuTime()==CpuTime::Three&&initial!=g.settings().strata,"Strati resta indipendente");
+        k(SDLK_G);hold(SDLK_F3);
+        require(g.cpuTime()==CpuTime::Three&&initial==g.settings().strata,"Ripetizione F3 ignorata");
+        k(SDLK_F3);image("prepara");
+        require(g.cpuTime()==CpuTime::Manual,"Attesa di conferma");
+        click(696,SetupY+Begin*SetupStep+10,800);k(SDLK_SPACE);g.step(7.);
+        require(g.mode()==Phase::Review,"Prima risposta");
+        press(1000);press(1040,true);hold(SDLK_RETURN);g.step(12.);
+        require(g.cpuTurn()&&g.mode()==Phase::Aim&&g.match().turn==2,"Doppia conferma fermata");
+        const auto choice=g.controls();
+        const auto decision=g.intention();
+        const auto prediction=g.trajectory();
+        k(SDLK_H);const auto clean=image("");
+        k(SDLK_0);k(SDLK_UP);k(SDLK_SPACE);k(SDLK_M);k(SDLK_TAB);
+        require(g.mode()==Phase::Aim&&g.camera().z==.5,"Solo camera durante l'attesa");
+        k(SDLK_1);require(clean==image(""),"H ripristina la scena senza pulsanti");k(SDLK_H);
+        k(SDLK_F1);g.step(10.);k(SDLK_RETURN);
+        k(SDLK_ESCAPE);g.step(10.);k(SDLK_ESCAPE);
+        require(g.mode()==Phase::Aim&&g.cpuTime()==CpuTime::Manual,"Pausa e guida senza tiro");
+        click(65,495,1500);g.step(.97);
+        k(SDLK_F3);g.step(2.98);k(SDLK_ESCAPE);g.step(9.);k(SDLK_ESCAPE);
+        require(g.mode()==Phase::Aim&&g.cpuTime()==CpuTime::Three,"Scelta nuova, tempo intero");
+        image("tre");
+        k(SDLK_F3);g.step(30.);
+        const auto& current=g.controls();
+        const auto& shot=g.trajectory();
+        require(g.mode()==Phase::Aim&&g.cpuTime()==CpuTime::Manual&&g.intention()==decision&&
+                current.angle==choice.angle&&current.power==choice.power&&current.shot==choice.shot&&
+                current.move==choice.move&&current.gap==choice.gap&&g.confirmedShots()==0&&
+                shot.kind==prediction.kind&&shot.damage==prediction.damage&&shot.seconds==prediction.seconds&&
+                shot.contact.x==prediction.contact.x&&shot.contact.y==prediction.contact.y,
+                "Nessuna nuova scelta durante l'attesa");
+        image("manuale");
+        if(!mouse)k(SDLK_H);
+        press(1800);require(g.mode()==Phase::Action,"Partenza manuale");
+        g.step(7.);press(1840,true);
+        require(g.mode()==Phase::Review,"Conferma non ripetuta sul riepilogo");
+        if(!mouse)k(SDLK_H);
+        press(2700);require(g.mode()==Phase::Aim&&g.match().turn==3,"Turno umano dopo la CPU");
+        k(SDLK_F1);click(300,CpuGuideY,2900);k(SDLK_ESCAPE);
+        require(g.cpuTime()==CpuTime::One,"Selettore in guida");
+        k(SDLK_F3);k(SDLK_SPACE);g.step(7.);k(SDLK_RETURN);
+        for(int i=0;i<149;++i)g.step(.02);
+        k(SDLK_F1);g.step(5.);k(SDLK_F1);
+        require(g.mode()==Phase::Aim&&g.cpuTurn(),"Ancora in mira a 2980 ms");
+        g.step(.02);require(g.mode()==Phase::Action,"Partenza a 3000 ms");
+    }
+    std::cout<<"OK tempo CPU, tastiera, mouse, guida, pausa, conferma e attesa.\n";
+}
+
+void exerciseChallenges(const Art& art,const fs::path& output,bool cape,CpuTime time=CpuTime::One){
     struct Run {int id;const char* path;const char* commands;int turns,human,cpu;bool pass;};
     constexpr Run runs[]={
         {0,"ada1","M",9,3,0,true},{0,"ada2",".M",6,0,4,false},{0,"ada3","",4,0,4,false},
@@ -418,6 +502,15 @@ void exerciseChallenges(const Art& art,const fs::path& output,bool cape){
         return f.data;
     };
     auto k=[&](SDL_Keycode key){g.key(key);};
+    auto cpu=[&]{
+        require(g.cpuTime()==time,"Tempo CPU conservato nella sfida");
+        if(time==CpuTime::Manual){
+            g.step(8.);
+            require(g.mode()==Phase::Aim,"Attesa nella sfida");
+            k(SDLK_KP_ENTER);
+        }else g.step(time==CpuTime::Three?3.:1.1);
+        require(g.mode()==Phase::Action,"Tiro della sfida");
+    };
     Uint64 timestamp=0;
     auto click=[&](int x,int y,int clicks=1){
         SDL_Event ev{};ev.type=SDL_EVENT_MOUSE_BUTTON_DOWN;ev.button.button=SDL_BUTTON_LEFT;
@@ -430,6 +523,7 @@ void exerciseChallenges(const Art& art,const fs::path& output,bool cape){
     k(SDLK_S);for(char c:std::string("111111"))k(SDLK_0+c-'0');k(SDLK_RETURN);
     option(Weather);option(Intensity);option(Weather,260);option(Mode,260);option(Opponent);
     option(Ada);option(Berto);option(Berto);option(Move);option(Assist);option(Deploy);
+    for(int i=0;i<int(time);++i)k(SDLK_F3);
     while(g.selection()!=Ada)k(SDLK_UP);
     const auto personal=image("prima");k(SDLK_ESCAPE);
     click(461,TitleY+ChallengesRow*36+12);click(461,TitleY+ChallengesRow*36+12,2);
@@ -468,7 +562,7 @@ void exerciseChallenges(const Art& art,const fs::path& output,bool cape){
             }
             auto check=g.match();
             duel::play(check,g.controls());
-            if(i%2)k(SDLK_SPACE);else g.step(1.1);
+            if(i%2)k(SDLK_SPACE);else cpu();
             g.step(6.);++turns;
             require(g.mode()==Phase::Review,"Risposta sfida");
             if(i==r.turns)require(check.units[0].hp==r.human&&check.units[1].hp==r.cpu,"Integrità sfida");
@@ -486,7 +580,7 @@ void exerciseChallenges(const Art& art,const fs::path& output,bool cape){
     k(SDLK_4);k(SDLK_RETURN);
     for(int t=1;t<=5;++t){
         if(t==1||t==5)k(SDLK_TAB);
-        if(t%2)k(SDLK_SPACE);else g.step(1.1);
+        if(t%2)k(SDLK_SPACE);else cpu();
         g.step(6.);
         if(t<5)k(SDLK_RETURN);
     }
@@ -927,14 +1021,18 @@ void exerciseStrata(const Art& art,const fs::path& output){
             m.wind==opening.wind&&m.units[0].shell==opening.units[0].shell,"Scambio sulla stessa vena");
 }
 
-void exerciseCorrector(const Art& art,const fs::path& output){
+void exerciseCorrector(const Art& art,const fs::path& output,CpuTime time=CpuTime::One){
     using duel::Intent;
     for(int test=0;test<4;++test){
         Game g(art);
         auto key=[&](SDL_Keycode k){g.key(k);};
         auto image=[&](std::string name){
             Frame f;g.draw(f);
-            if(!output.empty()&&!name.empty())f.save(output/("correttore-"+name+".png"),art.palette);
+            if(!output.empty()&&!name.empty()){
+                if(time==CpuTime::One)f.save(output/("correttore-"+name+".png"),art.palette);
+                else if(time==CpuTime::Manual&&((!test&&name=="aumento")||name=="ripara"))
+                    f.save(output/("tempo-"+name+".png"),art.palette);
+            }
             return f.data;
         };
         auto row=[&](int i,int x=696){
@@ -965,9 +1063,18 @@ void exerciseCorrector(const Art& art,const fs::path& output){
             require(g.mode()==Phase::Aim&&g.camera().z==.5,"Camera libera durante la mira");
             key(SDLK_1);
             require(image("")==pixels,"Mira conservata");
-            for(int n=0;n<49;++n)g.step(.02);
-            require(g.mode()==Phase::Aim,"Non anticipare la mira");
-            g.step(.02);require(g.mode()==Phase::Action,"Partenza dopo un secondo");
+            require(g.cpuTime()==time,"Tempo CPU conservato fra i turni");
+            if(time==CpuTime::Manual){
+                g.step(12.);
+                require(g.mode()==Phase::Aim,"Attesa di conferma della CPU");
+                key(SDLK_RETURN);
+            }else{
+                const int ticks=time==CpuTime::One?50:150;
+                for(int n=1;n<ticks;++n)g.step(.02);
+                require(g.mode()==Phase::Aim,"Non anticipare la mira");
+                g.step(.02);
+            }
+            require(g.mode()==Phase::Action,"Avvio della scelta della CPU");
             g.step(7.);key(SDLK_R);
             require(g.mode()==Phase::Review&&g.confirmedShots()==before,"Solo i tiri accettati entrano in memoria");
             key(SDLK_RETURN);if(g.mode()==Phase::Action)g.step(7.);
@@ -979,13 +1086,14 @@ void exerciseCorrector(const Art& art,const fs::path& output){
         const bool series=test==1,repair=test==2;
         if(!repair)row(Assist);
         if(series)row(Mode,412);
-        if(series||repair)key(SDLK_R);
+        if(series||repair||time==CpuTime::Manual)key(SDLK_R);
         row(Opponent);require(g.opponent()==Controller::Classic,"Prima opzione al computer");
         if(!test)image("classico");
         key(SDLK_RIGHT);require(g.opponent()==Controller::Corrector,"Secondo stile");
         key(SDLK_RIGHT);require(g.opponent()==Controller::Local,"Ciclo a tre");
         row(Opponent,412);
         require(g.opponent()==Controller::Corrector,"Scelta inversa col mouse");
+        for(int i=0;i<int(time);++i)key(SDLK_F3);
         if(!test)image("prepara");
         if(test==3){
             key(SDLK_ESCAPE);key(SDLK_S);key(SDLK_1);key(SDLK_RETURN);
@@ -1026,6 +1134,7 @@ void exerciseCorrector(const Art& art,const fs::path& output){
         key(SDLK_RETURN);
         require(g.cpuTurn()&&g.match().active==0&&g.secondLeg()==series&&
                 g.opponent()==Controller::Corrector&&!g.confirmedShots(),"Nuova manche dal lato opposto");
+        require(g.cpuTime()==time,"Tempo CPU dopo lo scambio dei lati");
         image(series?"ritorno":"rivincita");
     }
     std::cout<<"OK Correttore, memoria per vento, R, sfida, riparazione, rivincita e cambio lato.\n";
@@ -1047,6 +1156,10 @@ void exercise(const Art& art,const fs::path& output) {
     exerciseRepair(art,output);
     exerciseWinds(art,output);
     exerciseLandscapes(art,output);
+    if(!output.empty()){
+        exerciseCpuTime(art,output);
+        exerciseCorrector(art,output,CpuTime::Manual);
+    }
     exerciseHandoff(art);exerciseStarts(art);exerciseExamples(art,output);
     exerciseSeries(art,output);exercisePlayers(art,output);
     for(bool cape:{false,true})exerciseChallenges(art,output,cape);
@@ -1329,11 +1442,19 @@ void exercise(const Art& art,const fs::path& output) {
 int main(int argc,char** argv) try {
     const std::string option=argc>1?argv[1]:"";
     if(option=="--help"){
-        std::cout<<"Scorched Earth Advanced | --test | --smoke | --captures CARTELLA\n";return 0;
+        std::cout<<"Scorched Earth Advanced | --test | --test-cpu-time | --smoke | --captures CARTELLA\n";return 0;
     }
     auto base=SDL_GetBasePath();
     if(!base) throw std::runtime_error(SDL_GetError());
     const Art art(fs::path(base)/"assets");
+    if(option=="--test-cpu-time"){
+        exerciseCpuTime(art,{});
+        for(auto time:{CpuTime::Three,CpuTime::Manual}){
+            exerciseCorrector(art,{},time);
+            for(bool cape:{false,true}) exerciseChallenges(art,{},cape,time);
+        }
+        return 0;
+    }
     if(option=="--test" || option=="--captures"){
         if(option=="--captures" && argc!=3) throw std::runtime_error("Indicare una cartella per le catture");
         exercise(art,argc==3?fs::path(argv[2]):fs::path{});return 0;

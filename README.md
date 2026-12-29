@@ -17,6 +17,8 @@ Scorched Earth Advanced is an independent turn-based artillery game inspired by 
 
 **New in the ninth alpha** — Try [CPU Correttore](#which-shot-does-berto-remember). Berto can adjust an earlier miss or repeat a hit when the same winds return. Watch the sign beside his name as he aims.
 
+**CPU timing in the [source build](#build--compilazione)** — Press **F3** in [match setup](docs/images/tempo-prepara.png) or during play to cycle through one second, three seconds and **Manuale**. In [manual mode](docs/images/tempo-aumento.png), pan and zoom while the computer aims, then press **Enter** or click **Invio / Via** to let it act. The Linux alpha.9 download uses the original one-second delay.
+
 ![A duel at sunset beneath the lighthouse at Capo Rame.](docs/images/costa-duello.png)
 
 ### Get into the game
@@ -279,6 +281,8 @@ Scorched Earth Advanced è un gioco indipendente di artiglieria a turni ispirato
 **Alfa giocabile · v0.1.0-alpha.9** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
 
 **Novità della nona alfa** — Prova [CPU Correttore](#quale-tiro-ricorda-berto). Quando ritrova gli stessi venti, Berto può correggere un tiro corto o ripetere un centro. Durante la mira osserva il segno accanto al nome.
+
+**Tempo CPU nella [versione compilata dai sorgenti](#build--compilazione)** — Premi **F3** in [preparazione](docs/images/tempo-prepara.png) o in partita per scegliere un secondo, tre secondi o **Manuale**. In [modalità manuale](docs/images/tempo-aumento.png) puoi spostare e ingrandire la visuale mentre il computer mira. Premi **Invio** o fai clic su **Invio / Via** per farlo agire. Il pacchetto Linux della nona alfa conserva l’attesa di un secondo.
 
 ![Il faro di Capo Rame al tramonto e la scelta del paesaggio.](docs/images/costa-prepara.png)
 
@@ -552,6 +556,7 @@ La [sfida del settimo turno della seconda alfa](https://github.com/Indr1d-C0ld/S
 | Wheel · + / − | Zoom at pointer · Zoom at center | Zoom sul puntatore · Zoom al centro |
 | 0 · 1 · 2 · 3 | Valley · Duel · Left unit · Right unit | Valle · Duello · Pezzo sinistro · Pezzo destro |
 | H · F1 · F2 | Panels · Help · Sound effects | Pannelli · Guida · Effetti sonori |
+| F3 · Enter / Invio | Source build · Change CPU timing · Confirm in manual mode | Versione dai sorgenti · Cambia Tempo CPU · Conferma in Manuale |
 | F11 · Esc | Fullscreen · Pause or back | Schermo intero · Pausa o indietro |
 
 ## Build · Compilazione

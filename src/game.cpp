@@ -26,7 +26,7 @@ void Game::startLeg() {
     turn();
 }
 void Game::turn() {
-    descending=false;elapsed=0;phase=Phase::Aim;
+    descending=false;elapsed=0;aimTime=0;phase=Phase::Aim;
     outline=false;noticeTime=0;
     winch[state.active]=-1.;
     aim=state.units[state.active].aim;
@@ -244,6 +244,13 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
         if(!muted)sound::play(sound::Cue::Confirm);
         return;
     }
+    if(k==SDLK_F3 && ((dialog==Dialog::None&&hasComputer()&&(phase==Phase::Setup||inMatch()))||
+                      (dialog==Dialog::Guide&&!guideDetails))){
+        cpuDelay=cpuDelay==CpuTime::One?CpuTime::Three:cpuDelay==CpuTime::Three?CpuTime::Manual:CpuTime::One;
+        aimTime=0; // Restart only the reading time. Never recompute the decision.
+        sound::play(sound::Cue::Confirm);
+        return;
+    }
     if(dialog==Dialog::Guide) {
         if(k==SDLK_TAB||k==SDLK_LEFT||k==SDLK_RIGHT)guideDetails=!guideDetails;
         if(k==SDLK_F1||k==SDLK_ESCAPE||enter){dialog=fromGuide;guideDetails=false;}
@@ -335,7 +342,9 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
                 sound::play(sound::Cue::Confirm);
             }else accept();
         }
-    } else if(phase==Phase::Aim&&!cpuTurn()) {
+    } else if(phase==Phase::Aim&&cpuTurn()) {
+        if(cpuDelay==CpuTime::Manual&&(k==SDLK_RETURN||k==SDLK_KP_ENTER)) fire();
+    } else if(phase==Phase::Aim) {
         if(enter) fire();
         else aimKey(k,fast?5:1);
     }
@@ -343,13 +352,18 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
 
 void Game::tap(float x,float y) {
     if(x<0||x>=Width||y<0||y>=Height) return;
-    if(dialog==Dialog::Guide) {key(x<480?SDLK_TAB:SDLK_RETURN);return;}
+    if(dialog==Dialog::Guide) {
+        if(!guideDetails&&x>=166&&x<794&&y>=CpuGuideY-3&&y<CpuGuideY+17) key(SDLK_F3);
+        else key(x<480?SDLK_TAB:SDLK_RETURN);
+        return;
+    }
     if(phase==Phase::Challenges){challengeTap(x,y);return;}
     if(phase==Phase::Players) {playersTap(x,y);return;}
     if(phase==Phase::Catalog) {catalogTap(x,y);return;}
     if(phase==Phase::Seed) {seedTap(x,y);return;}
     if(count()) {
         const bool setup=phase==Phase::Setup;
+        if(setup&&hasComputer()&&CpuSetup.contains(x,y)){key(SDLK_F3);return;}
         if(setup&&x>=BadgeX+BadgeStep&&x<BadgeX+BadgeStep+BadgeW&&y>=WindButtonY&&y<WindButtonY+WindButtonH){
             key(SDLK_G);return;
         }
@@ -386,6 +400,11 @@ void Game::tap(float x,float y) {
     if(hud&&y>=465) {
         if(phase==Phase::Review) key(x<380?SDLK_TAB:practice()&&x<650?SDLK_R:SDLK_RETURN);
         else if(phase==Phase::Aim) {
+            if(cpuTurn()){
+                if(CpuClock.contains(x,y))key(SDLK_F3);
+                else if(cpuDelay==CpuTime::Manual&&CpuGo.contains(x,y))key(SDLK_RETURN);
+                return;
+            }
             if(x<176) key(x<88?SDLK_DOWN:SDLK_UP);
             else if(x<347) key(x<262?SDLK_LEFT:SDLK_RIGHT);
             else if(x<561) key(SDLK_TAB);
@@ -401,6 +420,7 @@ void Game::tap(float x,float y) {
 void Game::event(const SDL_Event& ev) {
     const bool click=ev.type==SDL_EVENT_MOUSE_BUTTON_DOWN&&ev.button.button==SDL_BUTTON_LEFT;
     const bool press=ev.type==SDL_EVENT_KEY_DOWN&&!ev.key.repeat;
+    const auto previousDelay=cpuDelay;
     const bool challengeActive=challenge.active;
     const bool selecting=phase==Phase::Players||phase==Phase::Challenges;
     const bool reviewing=phase==Phase::Review&&dialog==Dialog::None;
@@ -453,7 +473,9 @@ void Game::event(const SDL_Event& ev) {
     const bool enteredAim=!aiming&&phase==Phase::Aim&&dialog==Dialog::None&&
                           (!reviewing||state.turn!=oldTurn);
     const bool selectionChanged=challengeActive!=challenge.active||selecting!=(phase==Phase::Players||phase==Phase::Challenges);
-    if(input.active&&(enteredAim||(reviewing&&phase==Phase::Over)||selectionChanged)) handoff=input;
+    const bool manualGo=aiming&&cpuTurn()&&phase==Phase::Action;
+    if(input.active&&(enteredAim||manualGo||(click&&previousDelay!=cpuDelay)||
+                      (reviewing&&phase==Phase::Over)||selectionChanged)) handoff=input;
 }
 void Game::step(double dt,const bool* keys) {
     if(dialog!=Dialog::None) return;
@@ -470,7 +492,10 @@ void Game::step(double dt,const bool* keys) {
     noticeTime=std::max(0.,noticeTime-dt);
     double previous=elapsed;
     elapsed+=dt;
-    if(phase==Phase::Aim&&cpuTurn()&&elapsed>=1.)fire();
+    if(phase==Phase::Aim&&cpuTurn()&&cpuDelay!=CpuTime::Manual){
+        aimTime+=dt;
+        if(aimTime+1.e-9>=(cpuDelay==CpuTime::Three?3.:1.))fire();
+    }
     if(phase==Phase::Action){
         if(!descending&&stoneShot()&&previous<launchTime()&&elapsed>=launchTime())sound::play(sound::Cue::Launch);
         if(aim.move&&previous<moveTime()&&elapsed>=moveTime())

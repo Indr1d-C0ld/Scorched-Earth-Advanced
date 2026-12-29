@@ -14,7 +14,11 @@ Se un cratere toglie appoggio alla ruota, alla base o ai cingoli, il mezzo può 
 
 Nella riga **Avversario** di Prepara partita usa le frecce o fai clic sui due lati. Da **Locale** un passo a destra seleziona **CPU Classico**, il computer abituale. Un altro passo seleziona **CPU Correttore**. Da **CPU Classico** premi **←** per tornare a **Locale**. Le Sfide usano sempre **CPU Classico**. Il Duello rapido e l'Allenamento restano locali.
 
-Il Correttore ricorda i propri tiri confermati e il vento di ciascuno. Con Due venti può tornare alla mira di quattro turni prima. Una nuova manche o rivincita azzera i ricordi. Durante il secondo di mira un segno e una frase spiegano la scelta. **H** nasconde entrambi. In Arcade il Correttore confronta le anteprime di poche mire. In Tattica si regola sui tiri già visti e sul terreno, senza conoscere l'impatto di una mira nuova. Vedi soltanto i primi punti dell'arco.
+Il Correttore ricorda i propri tiri confermati e il vento di ciascuno. Con Due venti può tornare alla mira di quattro turni prima. Una nuova manche o rivincita azzera i ricordi. Durante la mira un segno e una frase spiegano la scelta. **H** nasconde entrambi. In Arcade il Correttore confronta le anteprime di poche mire. In Tattica si regola sui tiri già visti e sul terreno, senza conoscere l'impatto di una mira nuova. Vedi soltanto i primi punti dell'arco.
+
+**Tempo CPU.** Scegli un avversario automatico in **Prepara partita**. In basso a destra, sotto **Strati**, fai clic su **F3 Tempo CPU** o premi **F3**. Ogni pressione passa da **1 sec** a **3 sec**, poi a **Manuale** e di nuovo a **1 sec**. Puoi cambiare anche in partita con **F3**, dalla prima pagina di **F1** o con il pulsante a sinistra durante la mira della CPU. Se cambi durante la mira, il tempo riparte senza cambiare la scelta del computer. Pausa e guida fermano il conto.
+
+In **Manuale** osserva l'intenzione, sposta la visuale e usa lo zoom. Premi **Invio** o fai clic su **Invio / Via** a destra per dare il via alla mossa. Con i pannelli nascosti puoi ancora premere **Invio** oppure **H** per richiamarli. Attendi il riepilogo e confermalo normalmente. L'opzione vale per entrambi gli stili e per le sfide. Resta attiva anche dopo lo scambio dei lati. Al riavvio il tempo torna a un secondo.
 
 **La prova del sesto turno.** Scegli il seme **170343**, schieramento **Ravvicinato**, Due venti con alto → 3 e basso ← 3 (**V**), Strati spenti, mira Tattica, modalità Duello. Schiera un trabucco a sinistra e lo Hwangja di CPU Correttore a destra. Tira sempre un Masso. Accetta con Invio ogni riepilogo, compresi quelli del computer.
 
@@ -134,6 +138,7 @@ Le schede mostrano il danno massimo di un centro diretto e il raggio dello scavo
 | Muovi visuale | Trascina oppure WASD. Maiuscole sinistro accelera |
 | Zoom | Rotella intorno al puntatore, + e − al centro |
 | Vista | 0 panorama, 1 duello, 2 sinistra, 3 destra |
+| Tempo CPU | F3 cambia durata, Invio dà il via in Manuale |
 | Interfaccia e audio | H pannelli, F2 effetti sonori |
 | Guida | F1, poi Tab per le regole dei pezzi |
 | Finestra e pausa | F11 schermo intero, Esc pausa o ritorno |
@@ -150,7 +155,11 @@ Choose **Duello rapido** for a local two-player match. Open **Prepara partita** 
 
 On the **Avversario** row in Prepara partita, use the arrows or click either side. From **Locale**, move one step right for **CPU Classico**, the original computer opponent. Move one more step for **CPU Correttore**. From **CPU Classico** press **←** to return to **Locale**. Challenges always use **CPU Classico**. Quick duels and practice stay local.
 
-Correttore remembers its own confirmed shots and the wind for each one. With Due venti it may return to a shot from four turns ago. A new leg or rematch clears the memory. An icon and a short message explain the choice during the one second spent aiming. **H** hides both. In Arcade it compares previews of a few settings. In Tattica it relies on past shots and the landscape, without knowing where an untried shot will land. Only the first aiming dots are shown.
+Correttore remembers its own confirmed shots and the wind for each one. With Due venti it may return to a shot from four turns ago. A new leg or rematch clears the memory. An icon and a short message explain the choice while the computer aims. **H** hides both. In Arcade it compares previews of a few settings. In Tattica it relies on past shots and the landscape, without knowing where an untried shot will land. Only the first aiming dots are shown.
+
+**CPU timing.** In **Prepara partita**, choose either computer opponent. Click **F3 Tempo CPU** at the bottom right below **Strati**, or press **F3**. Each press cycles through **1 sec**, **3 sec** and **Manuale**, then back to **1 sec**. During a match you can press **F3**, click the timing row on the first **F1** help page or click the button on the left while the computer aims. Changing the delay during aiming restarts the timer and keeps the chosen action. Help and pause stop the timer.
+
+In **Manuale**, take your time to read the intention, pan and zoom. Press **Enter** or click **Invio / Via** on the right to let the computer act. With the panels hidden, **Enter** still works and **H** brings the panels back. Accept the result normally after the action. The preference applies to both computer styles and to challenges. It stays in effect when the players swap sides. Restarting the game restores the one-second delay.
 
 **The sixth turn.** Choose seed **170343**, **Ravvicinato** deployment, Due venti with upper → 3 and lower ← 3 (**V**), Strati off, Tattica aiming and Duello. Place the trebuchet on the left and CPU Correttore with the Hwangja on the right. Always fire a Masso. Press Enter at every review, including the computer's.
 
@@ -200,7 +209,7 @@ Only actions confirmed with Space, Enter or the action button at bottom right co
 
 **Players.** In Prepara partita press P or click a portrait to choose Ada Ferri, Berto Riva, Nora Sesti or Tito Bruni. Use Tab or click a top bar to switch players. Arrows and the mouse wheel cycle through available faces. Keys 1–4 or a click select a card. Choosing the other player’s face swaps the two seats. Enter confirms both choices and Esc cancels both. All characters play by the same rules. Duello rapido restores Ada and Berto.
 
-Use arrow keys for the menu, elevation and power. Tab cycles shots. M plans or cancels movement or a repair. In repair mode, ← and → switch gaps. Space, Enter or the action button commits. After the shot, Tab compares the previous terrain, R retries in practice and Enter accepts the result. Drag or use WASD to pan. Zoom with the wheel or +/−. Keys 0–3 jump to the wide view, the duel and the two machines. H hides the interface. F1 opens help, F2 toggles sound effects, F11 toggles fullscreen and Esc opens pause.
+Use arrow keys for the menu, elevation and power. Tab cycles shots. M plans or cancels movement or a repair. In repair mode, ← and → switch gaps. Space, Enter or the action button commits. After the shot, Tab compares the previous terrain, R retries in practice and Enter accepts the result. Drag or use WASD to pan. Zoom with the wheel or +/−. Keys 0–3 jump to the wide view, the duel and the two machines. H hides the interface. F1 opens help, F2 toggles sound effects, F3 cycles CPU timing, F11 toggles fullscreen and Esc opens pause.
 
 **Two-leg match.** In Prepara partita, select Modalità and press ← from Duello to choose Andata e ritorno. Pick one machine for each position, choose local play or the computer and select Inizia serie. The player on the left goes first. At half-time the players swap seats, leaving both machines in place. The player previously on the right opens the return leg even when controlled by the computer. The game restores the original terrain, wind sequence, supplies and starting positions.
 
