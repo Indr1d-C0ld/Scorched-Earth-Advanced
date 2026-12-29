@@ -6,11 +6,10 @@
 // Coordinate mondo in pixel nativi, origine in alto a sinistra.
 // I numeri sono unicamente unità ludiche. Nessuna dipendenza da SDL o dal renderer.
 namespace duel {
-constexpr int W=1920,H=1080;
-constexpr int projectileRadius=4;
+constexpr int W=1920,H=1080, projectileRadius=4;
 using Profile=std::array<int,W>; // riga del primo pixel solido per colonna, H se vuota
-enum class Piece { Ballista, Napoleon, Paladin };
-enum class Shot { Stone, Ball, Shell, Low, High };
+enum class Piece { Ballista, Napoleon, Paladin, Trebuchet };
+enum class Shot { Stone, Ball, Shell, Low, High, Boulder, Delayed };
 enum class Wind { Calm, Left, Right, Gusts };
 enum class Field { Ridge, Pass, Summit, Twin, Saddle };
 enum class Deployment { Standard, Close, LeftForward, RightForward };
@@ -34,30 +33,39 @@ struct Unit {
     int x=0,y=0;   // origine locale alla base del mezzo
     int pitch=0;   // gradi, positivi se il muso scende verso l’avversario
     int hp=4;
-    bool cover=false, moved=false, shell=true, highReady=true;
+    bool charge=true, cover=false, moved=false, shell=true, highReady=true;
     Aim aim{}; // memoria individuale, sempre valida al ritorno del turno
 };
+enum class Hit { Invalid, Moved, Ground, LeftField, Unit, Launched };
+struct Event {
+    Hit kind=Hit::Invalid;
+    std::vector<Point> path;     // dal punto di uscita compreso fino al punto di impatto compreso
+    Point contact{};
+    Point marker() const { return (kind==Hit::Ground||kind==Hit::Unit)?contact:path.back(); }
+    double seconds=0;           // durata del volo visualizzato; campioni equispaziati in tempo
+    int target=-1, damage=0;    // lato del bersaglio se colpito, punti realmente persi
+    int radius=0;               // raggio visivo dell'effetto all'impatto, in pixel di mondo
+};
+struct Pending {
+    int due=0,wind=0,marked=-1,platform=0;
+    Point top{}, contact{};
+    double vx=0.,vy=0.;
+    std::size_t sample=0;
+};
 struct Match {
+    std::array<Pending,2> pending{};
+    Event falling{};
     Settings options;
     Profile ground{};
     std::array<Unit,2> units;
     int active=0, turn=1, wind=0; // lato 0 sinistra (+x), 1 destra (-x). Vento verso dx se >0
     int winner=-1;               // -1 partita in corso, 0/1 vincitore, 2 pari
 };
-enum class Hit { Invalid, Moved, Ground, LeftField, Unit };
-struct Event {
-    Hit kind=Hit::Invalid;
-    std::vector<Point> path;     // dal punto di uscita compreso fino al punto di impatto compreso
-    Point contact{};           // pixel opaco al primo contatto con un mezzo
-    Point marker() const { return kind==Hit::Unit?contact:path.back(); }
-    double seconds=0;           // durata del volo visualizzato; campioni equispaziati in tempo
-    int target=-1, damage=0;    // lato del bersaglio se colpito, punti realmente persi
-    int radius=0;               // raggio visivo dell'effetto all'impatto, in pixel di mondo
-};
 struct Barrel { int pivotX,pivotY,length; }; // pivot relativo all'appoggio, +x verso l'avversario
 // Perni e distanze desunti dagli sprite originali.
 constexpr Barrel barrel(Piece p) {
     switch(p){
+    case Piece::Trebuchet: return {0,-74,0};
     case Piece::Ballista: return {7,-47,61};
     case Piece::Napoleon: return {10,-50,62};
     case Piece::Paladin: return {-1,-60,111};
@@ -76,5 +84,13 @@ void settle(Unit&,int side,const Profile& ground);
 bool supported(const Unit&,int side,const Profile& ground);
 Point pivot(const Unit& unit,int side);
 Point muzzle(const Unit& unit,int side,int angle);
-Event play(Match& match,Aim command); // modifica atomica, Invalid => lascia tutto invariato
+Event predictFall(const Match&,int owner,bool move,int replyAngle=-1);
+// An initial estimate has no reply yet. Once the defender can choose, resolve
+// that command on a copy, including cover consumed by a returning shot.
+struct Reply {
+    Event response,impact;
+    bool covered=false,spent=false,cancelled=false;
+};
+Reply predictReply(const Match& state,int owner,Aim aim);
+Event play(Match& match,Aim command,Match* beforeFall=nullptr); // modifica atomica, Invalid => lascia tutto invariato
 }

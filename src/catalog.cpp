@@ -38,10 +38,18 @@ constexpr Card cards[]={
      "DOPO UN TIRO PESANTE DEVI","FARE UN TIRO NORMALE.",
      "UN SOLO CAMBIO DI PIAZZOLA.",
      "OTTIENI UN RIPARO E TIRI",
-     "SUBITO UN COLPO NORMALE."}
+     "SUBITO UN COLPO NORMALE."},
+    {"TRABUCCO","TRABUCCO DI WARWICK","REPLICA MODERNA",
+     "IL MODELLO RIPRENDE DISEGNI DEI",
+     "SECOLI XIII E XIV.",
+     Shot::Boulder,Shot::Delayed,
+     "UN MACIGNO ENTRO IL TURNO 10.", "CADE DOPO LA RISPOSTA.",
+     "FERMO. MASSO A OGNI TURNO.",
+     "TRE DANNI SUL SEGNO. DUE SE",
+     "COLPISCE FUORI DAL SEGNO."}
 };
-constexpr const char* shots[]={"PIETRA","PALLA PIENA","GRANATA","NORMALE","PESANTE"};
-constexpr int firstTab=220,tabWidth=240;
+constexpr const char* shots[]={"PIETRA","PALLA PIENA","GRANATA","NORMALE","PESANTE","MASSO","MACIGNO"};
+constexpr int firstTab=220,tabWidth=180;
 constexpr int bottom=479;
 
 void keycap(Frame& f,int x,int y,int w,const string& label,bool selected=false) {
@@ -104,7 +112,7 @@ void rules(Frame& f,const Card& c,bool locked) {
         const auto stats=duel::stats(shot);
         f.rect(527,y-6,409,26,Navy);
         f.text(535,y,shots[int(shot)],Ivory);
-        f.centered(754,y,std::to_string(stats.damage),Gold);
+        f.centered(754,y,shot==Shot::Delayed?"2 / 3":std::to_string(stats.damage),Gold);
         f.centered(876,y,std::to_string(stats.radius)+" PX",Teal);
     };
     shotRow(c.primary,152);
@@ -116,7 +124,7 @@ void rules(Frame& f,const Card& c,bool locked) {
     f.text(535,293,c.cost2,Ivory);
     f.rect(529,318,405,1,Steel);
     f.text(535,330,"MOVIMENTO",Gold);
-    const bool mobile=c.primary!=Shot::Stone;
+    const bool mobile=c.primary!=Shot::Stone&&c.primary!=Shot::Boulder;
     f.text(691,330,locked?"DISATTIVATO":mobile?"ATTIVO":"POSTAZIONE FISSA",locked?Orange:Teal);
     if(locked&&mobile){
         f.text(535,354,"RESTI SULLA STESSA PIAZZOLA.",Ivory);
@@ -127,8 +135,8 @@ void rules(Frame& f,const Card& c,bool locked) {
         f.text(535,396,c.move3,Ivory);
     }
     f.rect(527,423,409,40,Navy);
-    f.centered(731,427,"IL RIPARO ASSORBE UN PUNTO",Silver);
-    f.centered(731,445,"AL PROSSIMO CENTRO.",Silver);
+    f.centered(731,427,c.primary==Shot::Boulder?"NESSUN RIPARO INIZIALE.":"IL RIPARO ASSORBE UN PUNTO",Silver);
+    f.centered(731,445,c.primary==Shot::Boulder?"TAB   MASSO O MACIGNO":"AL PROSSIMO CENTRO.",Silver);
 }
 }
 
@@ -141,9 +149,9 @@ void Game::openCatalog(){
 void Game::catalogKey(SDL_Keycode k,bool enter){
     if(k==SDLK_ESCAPE)phase=catalogOrigin;
     else if(k==SDLK_TAB)catalogSide^=1;
-    else if(k==SDLK_LEFT||k==SDLK_UP)catalogItem=(catalogItem+2)%3;
-    else if(k==SDLK_RIGHT||k==SDLK_DOWN)catalogItem=(catalogItem+1)%3;
-    else if(k>=SDLK_1&&k<=SDLK_3)catalogItem=int(k-SDLK_1);
+    else if(k==SDLK_LEFT||k==SDLK_UP)catalogItem=(catalogItem+3)%4;
+    else if(k==SDLK_RIGHT||k==SDLK_DOWN)catalogItem=(catalogItem+1)%4;
+    else if(k>=SDLK_1&&k<=SDLK_4)catalogItem=int(k-SDLK_1);
     else if(enter) {
         options.pieces[catalogSide^int(swapped&&!series())]=Piece(catalogItem);
         prepare(catalogSide);
@@ -151,7 +159,7 @@ void Game::catalogKey(SDL_Keycode k,bool enter){
     }
 }
 void Game::catalogTap(float x,float y){
-    if(y>=18&&y<52&&x>=firstTab&&x<firstTab+3*tabWidth)
+    if(y>=18&&y<52&&x>=firstTab&&x<firstTab+4*tabWidth)
         catalogItem=int(x-firstTab)/tabWidth;
     if(y<bottom+10||y>=bottom+44)return;
     if(x>=18&&x<210) key(SDLK_ESCAPE);
@@ -164,10 +172,11 @@ void Game::drawCatalog(Frame& f) const {
     f.panel(8,8,944,54);
     f.centered(112,26,"CATALOGO",Bronze,3);
     f.centered(111,24,"CATALOGO",Gold,3);
-    for(int i=0;i<3;++i)
+    for(int i=0;i<4;++i)
         keycap(f,firstTab+i*tabWidth,18,tabWidth-6,std::to_string(i+1)+"  "+cards[i].tab,i==catalogItem);
     const Card& c=cards[catalogItem];
-    displayCase(f,art.units[catalogItem],c,catalogItem==int(Piece::Paladin)?2:3);
+    if(catalogItem==int(Piece::Trebuchet))displayCase(f,art.trebuchet,c,2);
+    else displayCase(f,art.units[catalogItem],c,catalogItem==int(Piece::Paladin)?2:3);
     rules(f,c,!options.movement);
     f.panel(8,bottom,944,54);
     keycap(f,18,bottom+10,192,"ESC  INDIETRO");

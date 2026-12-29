@@ -429,7 +429,7 @@ void exerciseChallenges(const Art& art,const fs::path& output,bool cape){
     k(SDLK_DOWN);k(SDLK_RETURN);if(cape)k(SDLK_R);k(SDLK_P);k(SDLK_3);k(SDLK_TAB);k(SDLK_1);k(SDLK_RETURN);
     k(SDLK_S);for(char c:std::string("111111"))k(SDLK_0+c-'0');k(SDLK_RETURN);
     option(Weather);option(Intensity);option(Weather,260);option(Mode,260);option(Opponent);
-    option(Ada);option(Berto);option(Move);option(Assist);option(Deploy);
+    option(Ada);option(Berto);option(Berto);option(Move);option(Assist);option(Deploy);
     while(g.selection()!=Ada)k(SDLK_UP);
     const auto personal=image("prima");k(SDLK_ESCAPE);
     click(461,TitleY+ChallengesRow*36+12);click(461,TitleY+ChallengesRow*36+12,2);
@@ -724,6 +724,8 @@ void exercise(const Art& art,const fs::path& output) {
     g.key(SDLK_C);require(g.mode()==Phase::Catalog,"Apertura catalogo");
     capture("catalogo-napoleon");
     g.key(SDLK_LEFT);capture("catalogo-ballista");
+    g.key(SDLK_LEFT);capture("catalogo-trabucco");
+    g.key(SDLK_TAB);capture("catalogo-trabucco-dx");g.key(SDLK_TAB);
     g.key(SDLK_LEFT);g.key(SDLK_TAB);capture("catalogo-paladin");
     click(120,500);
     require(g.mode()==Phase::Title&&g.selection()==0&&g.settings().pieces==duel::Settings{}.pieces,

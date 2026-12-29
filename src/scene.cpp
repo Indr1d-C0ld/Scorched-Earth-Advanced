@@ -32,7 +32,60 @@ Art::Art(const fs::path& path) {
         if(units[n].w!=mini[n].w*2||units[n].h!=mini[n].h*2)
             throw std::runtime_error("Scale discordanti per "+file);
     }
+    atlas=palette.load(path/"warwick.png");
+    smallAtlas=palette.load(path/"warwick-small.png");
+    stone=palette.load(path/"warwick-pietra.png");
+    stoneSmall=palette.load(path/"warwick-small-pietra.png");
+    if(atlas.w!=2816||atlas.h!=2880||smallAtlas.w!=1408||smallAtlas.h!=1440)
+        throw std::runtime_error("Atlanti del trabucco non validi");
+    trebuchet=Image(352,240);
+    for(int y=0;y<240;++y)std::copy_n(&atlas.data[y*atlas.w],352,&trebuchet.data[y*352]);
 }
+void Art::machine(Frame& frame,const Camera& cam,const duel::Unit& u,int side,int pose) const {
+        auto tile=[&](const Image& sheet){
+            int w=sheet.w/8,h=sheet.h/12;
+            Image cell(w,h);
+            for(int y=0;y<h;++y)std::copy_n(&sheet.data[(pose/8*h+y)*sheet.w+pose%8*w],w,&cell.data[y*w]);
+            return cell;
+        };
+        const int pitch=side?-u.pitch:u.pitch;
+        auto native=tile(atlas);
+        if(cam.z==1.) {frame.sprite(native,cam,u.x,u.y,side,false,pitch);return;}
+        Camera centre{double(u.x),u.y-90.,1.};
+        Frame source;
+        source.sprite(native,centre,u.x,u.y,side,false,pitch);
+        if(cam.z>1.) {
+            for(int y=std::max(0,cam.screenY(u.y-300));y<std::min(Height,cam.screenY(u.y+150));++y){
+                int iy=int(std::lround(cam.worldY(y)-centre.top()));
+                for(int x=std::max(0,cam.screenX(u.x-300));x<std::min(Width,cam.screenX(u.x+300));++x){
+                    int ix=int(std::lround(cam.worldX(x)-centre.left()));
+                    if(Index color=source.at(ix,iy))frame.put(x,y,color);
+                }
+            }
+        } else {
+            for(int y=u.y-300;y<=u.y+150;++y)for(int x=u.x-300;x<=u.x+300;++x) {
+                if(Index c=source.at(centre.screenX(x),centre.screenY(y)))frame.put(cam.screenX(x),cam.screenY(y),c);
+            }
+            frame.sprite(cam.z<.74?tile(smallAtlas):native,cam,u.x,u.y,side,cam.z<.74,pitch);
+        }
+    }
+
+void Art::rock(Frame& frame,const Camera& cam,duel::Point p) const {
+    auto& img=cam.z<.74?stoneSmall:stone;
+    double zoom=cam.z*(cam.z<.74?2.:1.);
+    int cx=cam.screenX(int(p.x)),cy=cam.screenY(int(p.y));
+    int radius=int(std::ceil((img.w/2+.5)*zoom));
+    for(int y=-radius;y<=radius;++y) {
+        int row=img.h/2+int(std::floor((y+.5)/zoom));
+        if(row<0||row>=img.h)continue;
+        for(int x=-radius;x<=radius;++x){
+            int col=img.w/2+int(std::floor((x+.5)/zoom));
+            if(col<0||col>=img.w)continue;
+            if(Index c=img.at(col,row))frame.put(cx+x,cy+y,c);
+        }
+    }
+}
+
 void Art::land(Frame& f,const Camera& cam,const duel::Profile& ground,const duel::Profile& initial,bool coast) const {
     const Image& backdrop=coast?coastSky:sky;
     // All coordinates sample pixel centres. The sky is independent of the height map.
@@ -63,6 +116,7 @@ void Art::land(Frame& f,const Camera& cam,const duel::Profile& ground,const duel
     }
 }
 void Art::piece(Frame& f,const Camera& cam,const duel::Unit& u,int side) const {
+    if(u.piece==duel::Piece::Trebuchet)return machine(f,cam,u,side,0);
     bool small=cam.z<.74;
     int n=int(u.piece);
     const auto& sprite=small?mini[n]:units[n];
@@ -91,6 +145,7 @@ void Art::preview(Frame& f,const duel::Match& match,int x0,int y0,bool coast) co
 }
 
 void Art::armed(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angle,double recoil) const {
+    if(u.piece==duel::Piece::Trebuchet)return machine(f,cam,u,side,0);
     if(cam.z==1.)return layers(f,cam,u,side,angle,recoil);
     // Rotate once in the native grid. A zoomed view must show exactly the
     // texel that took the hit, even at a fractional camera position.

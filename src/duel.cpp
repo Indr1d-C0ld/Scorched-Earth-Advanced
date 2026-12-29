@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "duel.hpp"
+#include <utility>
 #include "contact.hpp"
 
 #include <algorithm>
@@ -18,6 +19,7 @@ struct Flight {
 };
 constexpr Flight flight(Shot shot) {
     switch (shot) {
+    case Shot::Boulder: case Shot::Delayed: return {7.7,.14,32,2};
     case Shot::Stone: return {7.7, .14, 29, 2};
     case Shot::Ball:  return {8.6, .05, 24, 2};
     case Shot::Shell: return {8.4, .11, 112, 1};
@@ -29,6 +31,7 @@ constexpr Flight flight(Shot shot) {
 
 constexpr Aim opening(Piece piece) {
     switch (piece) {
+    case Piece::Trebuchet: return {40,87,Shot::Boulder};
     case Piece::Ballista: return {18, 83, Shot::Stone};
     case Piece::Napoleon: return {15, 75, Shot::Shell};
     case Piece::Paladin:  return {9, 92, Shot::Low};
@@ -92,6 +95,7 @@ constexpr Point frame[]={{-35,0},{52,0}};
 constexpr Point carriage[]={{-70,-1},{-65,0},{-46,0},{-36,-5},{-10,-20},
     {-6,-13},{-3,-9},{0,-6},{6,-2},{13,0},{22,0},{28,-2},{34,-5},
     {39,-10},{43,-16},{45,-24}};
+constexpr Point sled[]={{-89,0},{74,0}};
 constexpr Point tracks[]={{-105,-15},{-89,0},{37,0},{55,-14}};
 constexpr int limit=45;
 struct Footprint {
@@ -117,11 +121,12 @@ struct Footprint {
 };
 const Footprint& sole(Piece piece,int pitch) {
     static const auto shapes=[] {
-        std::array<std::array<Footprint,2*limit+1>,3> table{};
+        std::array<std::array<Footprint,2*limit+1>,4> table{};
         for(int p=-limit;p<=limit;++p) {
             table[0][p+limit].trace(frame,p);
             table[1][p+limit].trace(carriage,p);
             table[2][p+limit].trace(tracks,p);
+            table[3][p+limit].trace(sled,p);
         }
         return table;
     }();
@@ -138,48 +143,70 @@ void excavate(Match& m, Point p, int radius) {
     for (int side : {0,1}) settle(m.units[side], side, m.ground);
 }
 
-struct FlightContacts {
-    contact::Shape units[2];
+struct Contacts {
+    bool large,cleared,departing;
     Point previous;
-    bool cleared=false,departing=true;
-    FlightContacts(const Match& m,int angle):units{
-        {m.units[0],0,m.active==0?angle:m.units[0].aim.angle},
-        {m.units[1],1,m.active==1?angle:m.units[1].aim.angle}},previous(muzzle(m.units[m.active],m.active,angle)){}
+    int highest;
+    contact::Shape units[2];
+    Contacts(const Match& m,int angle,bool big,bool falling):
+        large(big),cleared(falling),departing(!falling),
+        previous(muzzle(m.units[m.active],m.active,angle)),highest(*std::min_element(m.ground.begin(),m.ground.end())),
+        units{{m.units[0],0,m.active==0?angle:m.units[0].aim.angle,big},
+              {m.units[1],1,m.active==1?angle:m.units[1].aim.angle,big}}{}
+    bool soil(const Profile& g,Point p,Point& hit) const {
+        // Preserve the centre-based ground contact of the original projectiles.
+        // The large, opaque stone has a separate, authored outline.
+        if(!large){
+            hit=p;
+            return p.y>=g[int(p.x)];
+        }
+        constexpr int r=10;
+        const int x=int(p.x),y=int(p.y);
+        if(y+r<highest)return false;
+        int deepest=-1;
+        for(int i=std::max(-r,-x);i<=std::min(r,W-1-x);i++){
+            int depth=y+masks::stone[i+10]-g[x+i];
+            if(depth>deepest) {
+                hit={double(x+i),double(g[x+i])};
+                deepest=depth;
+            }
+        }
+        return deepest>=0;
+    }
 };
-
-bool collide(Match& m, Event& e, Point p, Flight f,FlightContacts& masks) {
+bool collide(Match& m, Event& e, Point p, Flight f,const Pending* falling,Contacts& masks) {
     if (p.x < 0 || p.x >= W || p.y < 0 || p.y >= H) {
         e.kind = Hit::LeftField;
         return true;
     }
-    if (p.y >= m.ground[int(p.x)]) {
+    if (masks.soil(m.ground,p,e.contact)) {
         e.kind = Hit::Ground;
         e.radius = f.radius;
-        excavate(m, p, f.radius);
+        excavate(m,e.contact,f.radius);
         return true;
     }
     for (int side : {0, 1}) {
         auto& target = m.units[side];
         Point pixel;
-        const bool touch=masks.units[side].touch(p,pixel);
-        // A rasterised muzzle can have gaps smaller than a pixel along
-        // the launch ray. Crossing one while still climbing and moving
-        // forward does not arm a self-hit. Once the arc bends back down
-        // or the wind reverses the shot, allow re-entry after separation.
-        if(side==m.active) {
-            masks.departing=masks.departing && p.y<=masks.previous.y &&
+        bool hit=masks.units[side].touch(p,pixel);
+        // A subpixel gap inside a rasterised muzzle is not a departure.
+        // Re-entry after the apex or wind reversal is a genuine self-hit.
+        // A suspended stone resumes already detached from its launcher.
+        if(side==m.active){
+            masks.departing=masks.departing&&p.y<=masks.previous.y&&
                             (p.x-masks.previous.x)*direction(side)>=0;
             masks.previous=p;
-            if(masks.departing||!masks.cleared) {
-                masks.cleared=!touch;
+            if(masks.departing||!masks.cleared){
+                masks.cleared=!hit;
                 continue;
             }
         }
-        if(!touch)continue;
+        if(!hit)continue;
         e.contact=pixel;
         e.kind = Hit::Unit;
         e.target = side;
-        e.damage = std::min(target.hp, f.damage - int(target.cover));
+        const bool marked=falling && falling->marked==side && target.x==falling->platform;
+        e.damage = std::min(target.hp, f.damage + int(marked) - int(target.cover));
         target.hp -= e.damage;
         target.cover = false;
         e.radius = 36;
@@ -188,25 +215,26 @@ bool collide(Match& m, Event& e, Point p, Flight f,FlightContacts& masks) {
     return false;
 }
 
-Event shoot(Match& m, Aim aim) {
-    constexpr double dt = 1./120;
-    constexpr double fall = 540.;
-    const Flight f = flight(aim.shot);
-    const auto& u = m.units[m.active];
-    Point p = muzzle(u, m.active, aim.angle);
-    const double speed = aim.power * f.speed;
-    double vx = direction(m.active) * speed * std::cos(rad(aim.angle));
-    double vy = -speed * std::sin(rad(aim.angle));
-
-    FlightContacts masks(m,aim.angle);
+// Save the highest unblocked simulation sample, including horizontal releases.
+// Resume from its exact state. Ignore the launcher's later pose and the new wind.
+Event travel(Match& m,Shot shot,int wind,Point p,double vx,double vy,
+             int angle,Pending* forecast=nullptr,const Pending* falling=nullptr) {
+    constexpr double dt=1./120;
+    constexpr double fall=540.;
+    const Flight f=flight(shot);
+    Contacts masks(m,angle,shot==Shot::Boulder||shot==Shot::Delayed,falling!=nullptr);
     Event e;
     e.path.reserve(256);
     e.path.push_back(p);
-    if (collide(m, e, p, f,masks)) return e;
+    if (forecast) {
+        forecast->top=p; forecast->vx=vx; forecast->vy=vy;
+        forecast->sample=0; forecast->wind=wind;
+    }
+    if (collide(m, e, p, f,falling,masks)) return e;
     // Keep samples uniformly spaced for the animator. Probe the intervening
     // segment at sub-pixel intervals so narrow ridges cannot be skipped.
     for (;;) {
-        const double ax = 18. * m.wind - f.drag*vx;
+        const double ax = 18. * wind - f.drag*vx;
         const double ay = fall - f.drag*vy;
         const double dx = dt*(vx + ax*.5*dt);
         const double dy = dt*(vy + ay*.5*dt);
@@ -214,7 +242,7 @@ Event shoot(Match& m, Aim aim) {
         for (int i = 1; i <= probes; ++i) {
             double t = double(i) / probes;
             Point q{p.x + t*dx, p.y + t*dy};
-            if (collide(m, e, q, f,masks)) {
+            if (collide(m, e, q, f,falling,masks)) {
                 e.path.push_back(q);
                 e.seconds += dt*t;
                 return e;
@@ -224,18 +252,63 @@ Event shoot(Match& m, Aim aim) {
         p.y += dy;
         vx += ax*dt;
         vy += ay*dt;
+        if(forecast && p.y<forecast->top.y) {
+            forecast->top=p; forecast->vx=vx; forecast->vy=vy;
+            forecast->sample=e.path.size();
+        }
         e.path.push_back(p);
         e.seconds += dt;
     }
 }
 
+Event shoot(Match& m,Aim aim) {
+    Point origin=muzzle(m.units[m.active],m.active,aim.angle);
+    const double speed=aim.power*flight(aim.shot).speed;
+    const double vx=direction(m.active)*speed*std::cos(rad(aim.angle));
+    const double vy=-speed*std::sin(rad(aim.angle));
+    if(aim.shot!=Shot::Delayed) return travel(m,aim.shot,m.wind,origin,vx,vy,aim.angle);
+
+    // Prediction affects a copy only, so neither the terrain nor cover changes.
+    Match preview=m;
+    Pending mark;
+    Event e=travel(preview,aim.shot,m.wind,origin,vx,vy,aim.angle,&mark);
+    m.units[m.active].charge=false;
+    if(e.kind==Hit::LeftField) return e;
+    mark.due=m.turn+2;
+    mark.contact=e.marker();
+    if(e.target==1-m.active) {
+        mark.marked=e.target;
+        mark.platform=m.units[e.target].x;
+    }
+    m.pending[m.active]=mark;
+    e.path.resize(mark.sample+1);
+    e.seconds=double(mark.sample)/120.;
+    e.kind=Hit::Launched; e.target=-1; e.damage=0; e.radius=0;
+    return e;
+}
+
+Event fall(Match& m,Pending mark) {
+    return travel(m,Shot::Delayed,mark.wind,mark.top,mark.vx,mark.vy,0,nullptr,&mark);
+}
+
+bool finish(Match& m,bool checkLimit) {
+    const int left=m.units[0].hp,right=m.units[1].hp;
+    if(left&&right&&(!checkLimit||m.turn<12)) return false;
+    m.winner=left==right?2:left>right?0:1;
+    m.pending={};
+    return true;
+}
+
 void endTurn(Match& m) {
-    int left = m.units[0].hp, right = m.units[1].hp;
-    if (left == 0 || right == 0 || m.turn >= 12) {
-        m.winner = left == right ? 2 : left > right ? 0 : 1;
-    } else {
-        m.active ^= 1;
-        m.wind = windAt(m.options, ++m.turn);
+    m.falling={};
+    if(finish(m,true)) return;
+    m.active^=1;
+    m.wind=windAt(m.options,++m.turn);
+    if(m.pending[m.active].due==m.turn) {
+        const auto mark=m.pending[m.active];
+        m.pending[m.active]={};
+        m.falling=fall(m,mark);
+        finish(m,false);
     }
 }
 
@@ -312,7 +385,7 @@ Match start(const Settings& options, const Profile& base) {
 
 bool canMove(const Match& m) {
     const Unit& u = m.units[m.active];
-    return m.winner < 0 && m.options.movement && !u.moved && u.piece != Piece::Ballista;
+    return m.winner < 0 && m.options.movement && !u.moved && u.piece != Piece::Ballista && u.piece!=Piece::Trebuchet;
 }
 
 int moveTarget(const Match& m) {
@@ -323,6 +396,8 @@ bool available(const Match& m, Shot shot, bool move) {
     if (m.winner >= 0 || (move && !canMove(m))) return false;
     const auto& u = m.units[m.active];
     switch (u.piece) {
+    case Piece::Trebuchet: return shot==Shot::Boulder ||
+        (shot==Shot::Delayed && u.charge && m.turn<=10);
     case Piece::Ballista: return shot == Shot::Stone;
     case Piece::Napoleon: return !move && (shot == Shot::Ball || (shot == Shot::Shell && u.shell));
     case Piece::Paladin:  return shot == Shot::Low || (shot == Shot::High && !move && u.highReady);
@@ -339,12 +414,43 @@ Point pivot(const Unit& u,int side) {
 
 Point muzzle(const Unit& u, int side, int angle) {
     const auto p=pivot(u,side);
+    if(u.piece==Piece::Trebuchet) {
+        // F14 at 880 ms, (-60,-125) relative to its pivot.
+        const double cs=std::cos(rad(u.pitch)),sn=std::sin(rad(u.pitch));
+        return {p.x+direction(side)*(-60*cs+125*sn),p.y-60*sn-125*cs};
+    }
     const double length=barrel(u.piece).length;
     return {p.x + direction(side)*length*std::cos(rad(angle)),
             p.y - length*std::sin(rad(angle))};
 }
 
-Event play(Match& m, Aim aim) {
+Event predictFall(const Match& state,int owner,bool move,int replyAngle) {
+    if(owner<0||owner>1||!state.pending[owner].due || (move && !canMove(state))) return {};
+    auto copy=state;
+    if(replyAngle>=0&&replyAngle<=85)copy.units[copy.active].aim.angle=replyAngle;
+    if(move) {
+        auto& u=copy.units[copy.active];
+        u.x=moveTarget(copy); u.cover=u.moved=true;
+        settle(u,copy.active,copy.ground);
+    }
+    copy.active=owner;
+    return fall(copy,copy.pending[owner]);
+}
+
+Reply predictReply(const Match& state,int owner,Aim aim) {
+    Reply forecast;
+    if(owner!=1-state.active||state.pending[owner].due!=state.turn+1)return forecast;
+    Match result=state, before;
+    forecast.response=play(result,aim,&before);
+    if(forecast.response.kind==Hit::Invalid)return forecast;
+    forecast.impact=std::move(result.falling);
+    forecast.cancelled=forecast.impact.kind==Hit::Invalid;
+    forecast.covered=before.units[state.active].cover;
+    forecast.spent=(state.units[state.active].cover||aim.move)&&!forecast.covered;
+    return forecast;
+}
+
+Event play(Match& m, Aim aim, Match* beforeFall) {
     if (m.winner >= 0 || (aim.move && !canMove(m))) return {};
     Unit& u = m.units[m.active];
     const bool moveOnly = aim.move && u.piece == Piece::Napoleon;
@@ -363,6 +469,7 @@ Event play(Match& m, Aim aim) {
         e = shoot(m, aim);
         u.aim = aim;
         u.aim.move = false;
+        if(aim.shot==Shot::Delayed) u.aim.shot=Shot::Boulder;
         if (aim.shot == Shot::Shell) {
             u.shell = false;
             u.aim.shot = Shot::Ball;
@@ -372,6 +479,7 @@ Event play(Match& m, Aim aim) {
             if (!u.highReady) u.aim.shot = Shot::Low;
         }
     }
+    if(beforeFall)*beforeFall=m;
     endTurn(m);
     return e;
 }

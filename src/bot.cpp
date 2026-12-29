@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <tuple>
 
 namespace duel {
 namespace {
@@ -75,11 +76,77 @@ double score(const Match& seen, Aim a, bool cautious) {
     return weight;
 }
 
+// Only used when one of the players brought a trebuchet. Compare a
+// small number of gestures on the same visible field as a human player.
+// No search for single-pixel evasions and no simulation of a future command.
+Aim siegeChoice(const Match& m) {
+    const int me=m.active,other=me^1;
+    const auto& self=m.units[me];
+    const auto& rival=m.units[other];
+    const bool threatened=m.pending[other].due!=0;
+    using Rank=std::tuple<int,int,int,int,int,int>;
+    Rank best{-2,0,0,0,0,0};
+    Aim choice=self.aim;
+    auto compare=[&](Aim a){
+        auto result=m;
+        const auto event=play(result,a);
+        if(event.kind==Hit::Invalid)return;
+        const auto& mine=result.units[me];
+        const auto& theirs=result.units[other];
+        const int victory=result.winner==me?(result.falling.kind==Hit::Invalid?2:1):
+                          result.winner==other?-1:0;
+        const int cost=int(a.move)+int(a.shot==Shot::High||a.shot==Shot::Shell);
+        const int opening=event.kind==Hit::Ground?
+            -std::abs(int(event.contact.x)-rival.x):event.target==other?0:-W;
+        const Rank rank{victory,mine.hp-theirs.hp,mine.hp,int(mine.cover),-cost,opening};
+        if(rank>best){best=rank;choice=a;}
+    };
+    auto test=[&](Shot shot,int angle,int power){
+        if(!available(m,shot,false))return;
+        compare({angle,power,shot});
+        if(self.piece==Piece::Paladin&&available(m,shot,true))compare({angle,power,shot,true});
+    };
+    auto saved=[&](Shot shot){test(shot,self.aim.angle,self.aim.power);};
+    switch(self.piece){
+    case Piece::Ballista:
+        saved(Shot::Stone);test(Shot::Stone,71,100);test(Shot::Stone,65,95);
+        break;
+    case Piece::Napoleon:
+        for(auto shot:{Shot::Ball,Shot::Shell}){
+            saved(shot);test(shot,70,95);test(shot,75,100);
+        }
+        if(canMove(m)){auto step=self.aim;step.move=true;compare(step);}
+        break;
+    case Piece::Paladin:
+        for(auto shot:{Shot::Low,Shot::High}){
+            saved(shot);test(shot,75,97);test(shot,75,87);
+        }
+        break;
+    case Piece::Trebuchet:
+        saved(Shot::Boulder);test(Shot::Boulder,67,100);
+        test(Shot::Boulder,63,100);test(Shot::Boulder,70,99);test(Shot::Boulder,18,100);
+        break;
+    }
+    if(self.piece==Piece::Trebuchet&&!threatened&&available(m,Shot::Delayed,false)){
+        const bool stationary=!m.options.movement||rival.moved||
+            rival.piece==Piece::Ballista||rival.piece==Piece::Trebuchet;
+        const int points=rival.hp+int(rival.cover);
+        const bool fewer=1+(std::max(0,points-3)+1)/2 < (points+1)/2;
+        // A two-point reply must leave time for the stone to arrive.
+        if(stationary&&fewer&&self.hp>2&&std::get<0>(best)==0){
+            auto immediate=m;
+            if(play(immediate,choice).target==other)choice.shot=Shot::Delayed;
+        }
+    }
+    return choice;
+}
 } // namespace
 
 Aim chooseBot(const Match& match) {
     const Unit& self = match.units[match.active];
     if (match.winner >= 0) return self.aim;
+    if(self.piece==Piece::Trebuchet||match.units[match.active^1].piece==Piece::Trebuchet)
+        return siegeChoice(match);
     Dice dice(match);
     const Match seen = survey(match,dice);
     Aim choice = self.aim;

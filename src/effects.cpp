@@ -25,7 +25,7 @@ Point sample(const Event& e,double t) {
 }
 
 void Game::drawEffect(Frame& f,double t) const {
-    if(t<0||prediction.path.empty()||prediction.kind==Hit::LeftField) return;
+    if(t<0||prediction.kind==Hit::Launched||prediction.path.empty()||prediction.kind==Hit::LeftField) return;
     Point c=prediction.marker();
     const double radius=std::clamp(1.05*prediction.radius,24.,99.);
     const int column=std::clamp(int(c.x),0,W-1);
@@ -33,7 +33,7 @@ void Game::drawEffect(Frame& f,double t) const {
     auto x=[&](double dx){return view.screenX(c.x+dx*radius);};
     auto y=[&](double dy){return view.screenY(c.y+drop*.52+dy*radius);};
     auto size=[&](double scale){return std::max(1,int(std::round(radius*view.z*scale)));};
-    const bool burst=aim.shot!=Shot::Stone&&aim.shot!=Shot::Ball;
+    const bool burst=!stoneShot()&&aim.shot!=Shot::Stone&&aim.shot!=Shot::Ball;
     // Layer each cloud from shadow to rim light. Flight and impact run on the game clock.
     for(int i=0;i<39;++i){
         double age=t-.009*(i%15);
@@ -118,7 +118,7 @@ void Game::drawField(Frame& f) const {
             f.rect(l,y-1,r-l,3,Black);f.rect(l,y,r-l,1,Cream);
         }
     }
-    double launch=elapsed-moveTime();
+    double launch=elapsed-launchTime();
     for(int i=0;i<2;++i){
         Unit u=shown.units[i];
         double kick=0;
@@ -128,11 +128,12 @@ void Game::drawField(Frame& f) const {
             settle(u,i,state.ground);
         }
         if(digging)settle(u,i,surface);
-        if(shot&&active&&!movedOnly()&&launch>=0&&launch<.21)
+        if(shot&&!stoneShot()&&active&&!movedOnly()&&launch>=0&&launch<.21)
             kick=std::sin(launch/.21*3.14159265)*6.;
         if(shot&&after&&prediction.target==i)
             u.x+=int(4*std::sin(since*78)*std::max(0.,1.-since*3.));
-        if(u.hp>0) art.armed(f,view,u,i,active?aim.angle:u.aim.angle,kick);
+        if(u.hp>0&&u.piece==Piece::Trebuchet)art.machine(f,view,u,i,animation::poseAt(winch[i]));
+        else if(u.hp>0) art.armed(f,view,u,i,active?aim.angle:u.aim.angle,kick);
         else {
             int x=view.screenX(u.x),y=view.screenY(u.y);
             int r=int(25*view.z);
@@ -140,7 +141,7 @@ void Game::drawField(Frame& f) const {
             for(int j=0;j<7;++j) f.disc(x-r+2*r*j/6,y-3,std::max(1,r/5),Soot);
         }
         if(before&&active&&hud) {
-            int x=view.screenX(u.x),y=view.screenY(u.y-(u.piece==Piece::Paladin?137:110));
+            int x=view.screenX(u.x),y=view.screenY(u.y-(u.piece==Piece::Trebuchet?226:u.piece==Piece::Paladin?137:110));
             for(int row=0;row<8;++row)f.rect(x-8+row,y+row,17-2*row,1,Black);
             for(int row=0;row<6;++row)f.rect(x-6+row,y+1+row,13-2*row,1,i==0?Teal:Orange);
             if(aim.move) {
@@ -150,18 +151,21 @@ void Game::drawField(Frame& f) const {
             }
         }
     }
+    if(incoming())art.rock(f,view,state.pending[1-state.active].top);
+    if(after&&prediction.kind==Hit::Launched)art.rock(f,view,prediction.path.back());
     if(prediction.path.empty()) return;
+    const auto& line=before&&!lineOfFire.path.empty()?lineOfFire:prediction;
     auto xy=[&](double t) {
-        Point p=sample(prediction,t);
+        Point p=sample(line,t);
         return std::pair(view.screenX(p.x),view.screenY(p.y));
     };
     auto marker=[&] {
-        auto p=prediction.marker();
+        auto p=line.marker();
         return std::pair(view.screenX(p.x),view.screenY(p.y));
     };
     if(shot&&launch>=0) {
         auto [x,y]=xy(0);
-        if(launch<.26&&aim.shot!=Shot::Stone) {
+        if(launch<.26&&!stoneShot()&&aim.shot!=Shot::Stone) {
             int r=std::max(2,int(14.*view.z*(1.-launch/.26)));
             f.disc(x,y,r,Orange);f.disc(x,y,r*3/4,Glow);
             for(int j=0;j<4;++j) f.disc(x+(j-2)*r/3,y-int(120*launch)*j/4,r/2,j%2?Silver:Smoke);
@@ -169,11 +173,17 @@ void Game::drawField(Frame& f) const {
         if(!after) {
             double t=launch/std::max(.001,prediction.seconds);
             auto [px,py]=xy(t);
-            for(int n=0;n<13;++n) {
+            // Rim the filament at display resolution, even at the overview scale.
+            // Draw the whole rim first so that bends never overwrite a lit pixel.
+            for(bool rim:{true,false}) for(int n=0;n<13;++n) {
                 auto [a,b]=xy(t-.004*n);
                 auto [c,d]=xy(t-.004*(n+1));
-                f.line(a,b,c,d,n<3?Cream:n<8?Copper:Smoke);
+                if(rim) {
+                    f.line(a-1,b,c-1,d,Midnight);f.line(a+1,b,c+1,d,Midnight);
+                    f.line(a,b-1,c,d-1,Midnight);f.line(a,b+1,c,d+1,Midnight);
+                } else f.line(a,b,c,d,n<3?Ivory:n<8?Gold:Pearl);
             }
+            if(stoneShot()){art.rock(f,view,sample(prediction,t));return;}
             int r=std::max(2,int(projectileRadius*view.z));
             f.disc(px,py,r+1,Ivory);f.disc(px,py,r,Black);f.disc(px-1,py-1,r/2,Orange);
         } else drawEffect(f,since);
@@ -182,7 +192,7 @@ void Game::drawField(Frame& f) const {
         double arc=0.;
         auto [px,py]=xy(0);
         int dots=0;
-        for(const auto& p:prediction.path){
+        for(const auto& p:line.path){
             int x=view.screenX(p.x),y=view.screenY(p.y);
             arc+=std::hypot(x-px,y-py);px=x;py=y;
             if(arc<13.)continue;

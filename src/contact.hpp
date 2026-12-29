@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 #include "duel.hpp"
-#include "masks.hpp"
+#include "warwick.hpp"
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -9,12 +9,12 @@
 
 namespace duel::contact {
 // Encode a displacement inside the projectile disk. Zero means no contact.
-constexpr int r=projectileRadius, d=2*r+1;
-constexpr int code(int x,int y){return 1+(y+r)*d+x+r;}
-constexpr int dx(int n){return (n-1)%d-r;}
-constexpr int dy(int n){return (n-1)/d-r;}
+constexpr int radius=10, d=2*radius+1;
+constexpr int code(int x,int y){return 1+(y+radius)*d+x+radius;}
+constexpr int dx(int n){return (n-1)%d-radius;}
+constexpr int dy(int n){return (n-1)/d-radius;}
 constexpr int distance2(int n){return n?dx(n)*dx(n)+dy(n)*dy(n):1000;}
-static_assert(d*d<256);
+static_assert(d*d<65536);
 inline bool opaque(const masks::Source& s,bool barrel,int x,int y) {
     if(unsigned(x)>=unsigned(s.w)||unsigned(y)>=unsigned(s.h))return false;
     const int index=y*s.w+x;
@@ -26,14 +26,15 @@ inline bool opaque(const masks::Source& s,bool barrel,int x,int y) {
 // The fixed and rotating parts have independent caches, never one per pair.
 struct Layer {
     int left,top,width,height;
-    std::vector<unsigned char> data;
+    std::vector<std::uint16_t> data;
     int sample(int x,int y) const {
         x-=left;y-=top;
         if(unsigned(x)>=unsigned(width)||unsigned(y)>=unsigned(height))return 0;
         return data[y*width+x];
     }
-    Layer(Piece piece,int side,bool tube,int angle,bool flat) {
-        const auto& s=masks::sources[int(piece)];
+    Layer(Piece piece,int side,bool tube,int angle,bool flat,bool large) {
+        const int r=large?radius:projectileRadius;
+        const auto& s=piece==Piece::Trebuchet?masks::warwick:masks::sources[int(piece)];
         const auto b=barrel(piece);
         const int west=piece==Piece::Paladin?-1:1,sign=side?-1:1;
         const double original[]={std::atan2(19.,58.),std::atan2(20.,59.),std::atan2(35.,105.)};
@@ -83,9 +84,9 @@ struct Layer {
                data[pos-stride]==code(0,0)&&data[pos+stride]==code(0,0))continue;
             for(int j=-r;j<=r;++j)for(int i=-r;i<=r;++i) {
                 const int sq=i*i+j*j;
-                if(sq>r*r)continue;
+                if(large?std::abs(j)>masks::stone[i+10]:sq>r*r)continue;
                 auto& n=data[pos-j*stride-i];
-                if(sq<distance2(n))n=static_cast<unsigned char>(code(i,j));
+                if(sq<distance2(n))n=static_cast<std::uint16_t>(code(i,j));
             }
         }
     }
@@ -94,11 +95,11 @@ struct Layer {
 // Retain only the three most recently used piece families on each thread.
 // A live shot owns its two layers even if another query evicts its bank.
 using Handle=std::shared_ptr<const Layer>;
-inline Handle layer(Piece piece,int side,bool tube,int angle,bool flat=false) {
+inline Handle layer(Piece piece,int side,bool tube,int angle,bool flat,bool large) {
     struct Bank {
         int type=-1;
         std::uint64_t used=0;
-        Handle map[2][3][91]{};
+        Handle map[2][2][3][91]{};
     };
     static thread_local std::array<Bank,3> banks;
     static thread_local std::uint64_t clock=0;
@@ -109,23 +110,24 @@ inline Handle layer(Piece piece,int side,bool tube,int angle,bool flat=false) {
     }
     if(entry->type!=int(piece)){*entry=Bank{};entry->type=int(piece);}
     entry->used=++clock;
-    auto& p=entry->map[side][tube?1+int(flat):0][tube?angle:angle+45];
-    if(!p)p=std::make_shared<Layer>(piece,side,tube,angle,flat);
+    auto& p=entry->map[large][side][tube?1+int(flat):0][tube?angle:angle+45];
+    if(!p)p=std::make_shared<Layer>(piece,side,tube,angle,flat,large);
     return p;
 }
 
 struct Shape {
     Handle base,tube;
     int ox,oy,px,py;
-    Shape(const Unit& u,int side,int angle)
-        :base(layer(u.piece,side,false,u.pitch)),tube(layer(u.piece,side,true,angle,u.pitch==0)),
+    Shape(const Unit& u,int side,int angle,bool large=false)
+        :base(layer(u.piece,side,false,u.pitch,false,large)),
+         tube(u.piece==Piece::Trebuchet?Handle{}:layer(u.piece,side,true,angle,u.pitch==0,large)),
          ox(u.x),oy(u.y) {
         const auto p=pivot(u,side);
         px=ox+int(std::lround(p.x-ox));py=oy+int(std::lround(p.y-oy));
     }
     bool touch(Point centre,Point& pixel) const {
         const int x=int(centre.x),y=int(centre.y);
-        const int a=base->sample(x-ox,y-oy),b=tube->sample(x-px,y-py);
+        const int a=base->sample(x-ox,y-oy),b=tube?tube->sample(x-px,y-py):0;
         if(!a&&!b)return false;
         int n=distance2(a)<=distance2(b)?a:b;
         pixel={double(x+dx(n)),double(y+dy(n))};

@@ -18,22 +18,46 @@ void Game::start() {
     startLeg();
 }
 void Game::startLeg() {
-    drag=false;
+    drag=false;winch={-1.,-1.};rate={1.,1.};
     resetField();
     cursor=0;dialog=Dialog::None;view=Camera{};hud=true;
     turn();
 }
 void Game::turn() {
-    elapsed=0;phase=Phase::Aim;
+    descending=false;elapsed=0;phase=Phase::Aim;
     outline=false;noticeTime=0;
+    winch[state.active]=-1.;
     aim=state.units[state.active].aim;
     aim.move=false;
     if(cpuTurn()) aim=duel::chooseBot(state);
     preview();
 }
 void Game::preview() {
-    next=state;
-    prediction=play(next,aim);
+    resolved=state;
+    Match before;
+    prediction=play(resolved,aim,incoming()?&before:nullptr);
+    if(willFall()){
+        next=std::move(before);
+        next.active=resolved.active;
+    }else next=resolved;
+    lineOfFire={};estimate={};
+    if(prediction.kind==Hit::Launched){
+        auto copy=state;
+        Aim instant=aim;instant.shot=Shot::Boulder;
+        lineOfFire=play(copy,instant);
+        estimate=predictFall(next,state.active,false);
+    }
+}
+void Game::accept(){
+    if(next.winner>=0) {
+        if(series())score.record(swapped,next);
+        phase=Phase::Over;cursor=0;view=Camera{};drag=false;
+        sound::play(sound::Cue::Victory);
+    } else {
+        const auto report=descending?fallResult(prediction):std::string{};
+        state=next;turn();sound::play(sound::Cue::Confirm);
+        if(!report.empty()){notice="MACIGNO / "+report;noticeTime=2.;}
+    }
 }
 void Game::fire() {
     if(prediction.kind==Hit::Invalid) {
@@ -42,14 +66,19 @@ void Game::fire() {
     }
     if(challenge.active&&!cpuTurn())recordChallenge();
     phase=Phase::Action;elapsed=0;noticeTime=0;outline=false;
-    if(!aim.move)sound::play(sound::Cue::Launch);
+    // Finish the other player's winch during this response. Its drawing
+    // never delays the incoming stone or disables the next command.
+    const int other=1-state.active;
+    if(winch[other]>=0.)rate[other]=std::max(1.,(animation::cycleEnd-winch[other])/duration());
+    if(stoneShot()){winch[state.active]=0.;rate[state.active]=1.;}
+    else if(!aim.move)sound::play(sound::Cue::Launch);
 }
 void Game::preset(int n) {
     if(n==0) view.set(W*.5,H*.5,.5);
     if(n==1) view=Camera{};
     if(n==2||n==3) {
         auto& u=(landed()?next:state).units[n-2];
-        view.set(u.x,u.y-55,u.piece==Piece::Paladin?2:3);
+        view.set(u.x,u.y-(u.piece==Piece::Trebuchet?98:55),u.piece==Piece::Trebuchet?1.5:u.piece==Piece::Paladin?2:3);
     }
 }
 int Game::count() const {
@@ -68,7 +97,7 @@ void Game::setupOption(int row,int direction) {
         value=Type((int(value)+size+direction)%size);
     };
     switch(row){
-    case Ada:case Berto:cycle(options.pieces[row],3);break;
+    case Ada:case Berto:cycle(options.pieces[row],4);break;
     case Terrain:{
         const int fields=int(Field::Saddle)+1;
         int selected=generated?fields:int(options.field);
@@ -167,11 +196,12 @@ void Game::aimKey(SDL_Keycode k,int unit) {
     else if(k==SDLK_UP||k==SDLK_DOWN) aim.angle=std::clamp(aim.angle+(k==SDLK_UP?unit:-unit),0,85);
     else if(k==SDLK_RIGHT||k==SDLK_LEFT) aim.power=std::clamp(aim.power+(k==SDLK_RIGHT?unit:-unit),1,100);
     else if(k==SDLK_TAB) {
-        for(int i=1;i<=5;++i) {
-            const Shot choice=Shot((int(aim.shot)+i)%5);
+        for(int i=1;i<=7;++i) {
+            const Shot choice=Shot((int(aim.shot)+i)%7);
             if(!available(state,choice,aim.move)) continue;
             if(choice==aim.shot) {
-                notice=aim.move?"IN MANOVRA SOLO TIRO NORMALE":
+                notice=u.piece==Piece::Trebuchet?
+                       (!u.charge?"MACIGNO ESAURITO":"MANCA IL TURNO DI ARRIVO"):aim.move?"IN MANOVRA SOLO TIRO NORMALE":
                        u.piece==Piece::Paladin?"DOPO IL PESANTE SERVE UN TIRO NORMALE":
                        u.piece==Piece::Napoleon?"GRANATA ESAURITA":"UNICO TIRO DISPONIBILE";
                 noticeTime=2.;
@@ -246,14 +276,20 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
     if(phase==Phase::Review){
         if(k==SDLK_TAB) outline=!outline;
         if(k==SDLK_R&&practice()){
-            elapsed=0;phase=Phase::Aim;outline=false;noticeTime=0;preview();return;
+            winch[state.active]=-1.;elapsed=0;phase=Phase::Aim;outline=false;noticeTime=0;preview();return;
         }
         if(enter){
-            if(next.winner>=0) {
-                if(series())score.record(swapped,next);
-                phase=Phase::Over;cursor=0;view=Camera{};drag=false;
-                sound::play(sound::Cue::Victory);
-            } else {state=next;turn();sound::play(sound::Cue::Confirm);}
+            if(willFall()){
+                state=next;
+                next=resolved;
+                state.turn=next.turn;
+                state.wind=state.pending[state.active].wind;
+                prediction=next.falling;
+                aim=state.units[state.active].aim;
+                aim.shot=Shot::Delayed;aim.move=false;
+                descending=true;elapsed=0.;phase=Phase::Action;outline=false;
+                sound::play(sound::Cue::Confirm);
+            }else accept();
         }
     } else if(phase==Phase::Aim&&!cpuTurn()) {
         if(enter) fire();
@@ -377,17 +413,23 @@ void Game::step(double dt,const bool* keys) {
         const int dy=keys[SDL_SCANCODE_S]-keys[SDL_SCANCODE_W];
         if(dx||dy) view.pan(dx*pace,dy*pace);
     }
+    if(inMatch())for(int i=0;i<2;++i)if(winch[i]>=0.) {
+        winch[i]+=dt*rate[i];
+        if(winch[i]>=animation::cycleEnd)winch[i]=-1.;
+    }
     noticeTime=std::max(0.,noticeTime-dt);
     double previous=elapsed;
     elapsed+=dt;
     if(phase==Phase::Aim&&cpuTurn()&&elapsed>=1.)fire();
     if(phase==Phase::Action){
+        if(!descending&&stoneShot()&&previous<launchTime()&&elapsed>=launchTime())sound::play(sound::Cue::Launch);
         if(aim.move&&previous<moveTime()&&elapsed>=moveTime())
             sound::play(movedOnly()?sound::Cue::Confirm:sound::Cue::Launch);
-        if(!movedOnly()&&prediction.kind!=Hit::LeftField&&previous<impact()&&elapsed>=impact())
+        if(!movedOnly()&&prediction.kind!=Hit::LeftField&&prediction.kind!=Hit::Launched&&previous<impact()&&elapsed>=impact())
             sound::play(sound::Cue::Strike);
     }
     if(phase==Phase::Action&&elapsed>=duration()){
+        if(descending){accept();return;}
         phase=Phase::Review;
         outline=true;
     }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 #include "scene.hpp"
+#include "timing.hpp"
 #include "terrain.hpp"
 #include <SDL3/SDL.h>
 
@@ -41,6 +42,7 @@ public:
     bool series() const { return format==Format::Series; }
     bool secondLeg() const { return series()&&swapped; }
     const SeriesScore& scores() const { return score; }
+    bool hasTrebuchet() const {return options.pieces[0]==duel::Piece::Trebuchet||options.pieces[1]==duel::Piece::Trebuchet;}
     bool cpuTurn() const { return cpu&&(state.active^int(swapped))==1; }
     int playerID(int side) const {return players[side^int(swapped)];}
     bool challengePassed() const;
@@ -84,7 +86,17 @@ private:
     void drawChallengeStatus(Frame&) const;
     bool coast=false;  // Session-only scenery preference, independent of the terrain seed.
     duel::Settings options{};
-    duel::Match state{}, next{};
+    duel::Match state{}, next{}, resolved{};
+    // `next` is the response as shown before confirmation. `resolved` also
+    // includes the falling stone and the next turn's wind.
+    bool descending=false;
+    duel::Event lineOfFire{},estimate{};
+    bool incoming() const {return !descending&&state.pending[1-state.active].due!=0;}
+    bool willFall() const {return incoming()&&resolved.falling.kind!=duel::Hit::Invalid;}
+    void accept();
+    void drawWarning(Frame&) const;
+    void drawMark(Frame&,const duel::Pending&) const;
+    std::string fallResult(const duel::Event&) const;
     duel::Profile initial{};
     duel::Aim aim{}, beforeMove{};
     duel::Event prediction{};
@@ -150,8 +162,11 @@ private:
     bool inMatch() const { return phase==Phase::Aim||phase==Phase::Action||phase==Phase::Review; }
     bool movedOnly() const {return aim.move&&state.units[state.active].piece==duel::Piece::Napoleon;}
     double moveTime() const {return aim.move?.48:0;}
-    double impact() const {return moveTime()+prediction.seconds;}
-    double duration() const {return impact()+(movedOnly()?.08:.84);}
+    bool stoneShot() const {return aim.shot==duel::Shot::Boulder||aim.shot==duel::Shot::Delayed;}
+    double launchTime() const {return descending?0.:stoneShot()?animation::release:moveTime();}
+    double impact() const {return launchTime()+prediction.seconds;}
+    std::array<double,2> winch{-1.,-1.},rate{1.,1.};
+    double duration() const {return impact()+(movedOnly()?.08:prediction.kind==duel::Hit::Launched?.28:.84);}
     bool landed() const {return (phase==Phase::Review||phase==Phase::Over)||(phase==Phase::Action&&elapsed>=impact());}
     const char* name(int side) const {return full(side^int(swapped));}
 };

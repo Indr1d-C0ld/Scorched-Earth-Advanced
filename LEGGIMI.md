@@ -1,4 +1,4 @@
-# Scorched Earth Advanced · v0.1.0-alpha.4
+# Scorched Earth Advanced · v0.1.0-alpha.5
 
 ## Avvio
 
@@ -17,7 +17,7 @@ Se un cratere toglie appoggio alla ruota, alla base o ai cingoli, il mezzo può 
 - **Nora · Una sola granata.** Vinci con almeno due tacche, senza avanzare. Mantieni la mira a 15/75.
 - **Tito · Una tacca di troppo.** Vinci senza avanzare. Mantieni 9/92 e lancia esattamente un Pesante.
 
-Contano le azioni confermate con Spazio. Prima di agire puoi provare un’altra mira, cambiare munizione o annullare una manovra. Il duello continua anche se fallisci l’obiettivo. Esc apre la pausa con le regole e il motivo di un eventuale insuccesso. Dalla pausa e dal risultato, **Riprova** ricrea il turno iniziale con gli stessi lati, **Sfide** riapre le schede e **Menu** riporta alla schermata principale. Le impostazioni della partita personale restano disponibili in Prepara partita.
+Contano le azioni confermate con Spazio, Invio o il pulsante di azione in basso a destra. Prima di agire puoi provare un’altra mira, cambiare munizione o annullare una manovra. Il duello continua anche se fallisci l’obiettivo. Esc apre la pausa con le regole e il motivo di un eventuale insuccesso. Dalla pausa e dal risultato, **Riprova** ricrea il turno iniziale con gli stessi lati, **Sfide** riapre le schede e **Menu** riporta alla schermata principale. Le impostazioni della partita personale restano disponibili in Prepara partita.
 
 **Paesaggio.** In Prepara partita premi D per le Dolomiti o R per Capo Rame. Puoi anche fare clic sulle due cartoline in alto. Il rombo dorato indica la scelta per entrambi i giocatori. La vista del campo si aggiorna subito. Terreno, seme, vento e regole restano invariati. La scelta vale per tutta la sessione, anche nelle sfide, nelle rivincite e nelle due manche. Al riavvio ritrovi le Dolomiti.
 
@@ -37,7 +37,13 @@ Quando inizi, riprendi la partita o confermi un riepilogo, ripetere lo stesso ta
 
 Prova 111111 per un passo aperto o 792021 per una guglia. Il seme 000631 è distinto dalla cresta fissa 631. Il codice resta visibile in partita, in pausa anche con i pannelli nascosti e sul risultato finale. La rivincita ricrea lo stesso terreno intatto e scambia i lati. R nel riepilogo di Allenamento ripristina lo stato di inizio turno. Il codice identifica solo il profilo centrale nella versione 1 del generatore. Per rigiocare dopo aver chiuso il gioco annota anche le opzioni, che restano in memoria solo durante la sessione.
 
-**Catalogo** è accessibile con C dal menu e dalla preparazione. Se evidenzi la seconda riga, il catalogo si apre sul concorrente di destra. Sfoglia le schede con le frecce o la rotella, premi 1, 2 o 3 per aprirne una direttamente. Tab cambia il destinatario. Con Invio assegni il pezzo e torni alla preparazione per controllare il campo o avviare il duello. Esc esce senza modifiche. Puoi usare anche il mouse sui pulsanti.
+**Trabucco.** Con C e 4 puoi assegnarlo a una o entrambe le piazzole. È fisso e senza riparo iniziale. Il Masso arriva subito e vale due danni sul centro. Tab seleziona il Macigno una volta entro il turno 10. Arriva dopo la risposta del rivale, con il vento di lancio. Sul bersaglio rimasto nella piazzola segnata infligge tre danni. Un altro centro ne infligge due. L'eventuale riparo assorbe un punto sul primo centro, compreso un tiro ricaduto sul proprio mezzo.
+
+Con due trabucchi il secondo può rispondere lanciando il proprio Macigno. Le due pietre restano in volo insieme e cadono nell'ordine dei lanci, ciascuna dopo la risposta del rivale. Se il duello finisce prima di una caduta, la pietra rimasta in aria viene annullata. Dopo il turno 10 resta disponibile il Masso.
+
+L'avviso iniziale è una stima. Durante la risposta ogni cambio di mira o manovra aggiorna il danno previsto dopo il tiro. Un colpo vincente annulla la caduta. In Allenamento premi R nel riepilogo del lancio o della risposta per riprovare, Invio per accettare. La ricarica animata non condiziona i turni. Nell'incontro con il trabucco il computer è in prova e confronta poche azioni visibili.
+
+**Catalogo** è accessibile con C dal menu e dalla preparazione. Se evidenzi la seconda riga, il catalogo si apre sul concorrente di destra. Sfoglia le schede con le frecce o la rotella, premi 1–4 per aprirne una direttamente. Tab cambia il destinatario. Con Invio assegni il pezzo e torni alla preparazione per controllare il campo o avviare il duello. Esc esce senza modifiche. Puoi usare anche il mouse sui pulsanti.
 
 Le schede mostrano il danno massimo di un centro diretto e il raggio dello scavo in pixel del mondo. La scala di visualizzazione non cambia questi valori. Il costo di un tiro si esprime in scorte o vincoli al turno successivo. La granata è consumata anche quando manca il bersaglio. I ritmi di tiro del Paladin sono regole di gioco.
 
@@ -47,7 +53,7 @@ Le schede mostrano il danno massimo di un centro diretto e il raggio dello scavo
 | Mira e forza | Su/giù e sinistra/destra. Maiuscole modifica di 5 per volta |
 | Cambia tipo di tiro | Tab |
 | Prepara o annulla la manovra | M |
-| Conferma azione | Spazio |
+| Conferma azione | Spazio, Invio o pulsante in basso a destra |
 | Profilo precedente nel riepilogo | Tab |
 | Riprova in Allenamento | R nel riepilogo |
 | Accetta e passa la mano | Invio nel riepilogo |
@@ -73,13 +79,13 @@ Choose **Duello rapido** for a local two-player match. Open **Prepara partita** 
 - **Nora · Una sola granata.** Win with at least two integrity points. Stay in place and keep 15/75.
 - **Tito · Una tacca di troppo.** Win without moving. Keep 9/92 and fire exactly one Pesante.
 
-Only committed actions count. You may adjust aim, switch ammunition or cancel a move before pressing Space. If you miss a goal the duel continues and you can still win the match. Esc opens the pause screen with the rules and any failure reason. On pause or at the end, **Riprova** restores the original first turn and sides, **Sfide** returns to the cards and **Menu** returns to the main menu. Your personal settings remain available in Prepara partita.
+Only actions confirmed with Space, Enter or the action button at bottom right count. You can adjust aim, switch ammunition or cancel a move before committing. If you miss a goal the duel continues and you can still win the match. Esc opens the pause screen with the rules and any failure reason. On pause or at the end, **Riprova** restores the original first turn and sides, **Sfide** returns to the cards and **Menu** returns to the main menu. Your personal settings remain available in Prepara partita.
 
 **Scenery.** In Prepara partita press D for the Dolomites or R for Capo Rame, or click either postcard at the top. The gold diamond marks the shared backdrop. The field preview updates immediately. Terrain, seed, wind and rules stay the same. Your choice lasts for the session, including challenges, rematches and both legs of a series. Restarting restores the Dolomites.
 
 **Players.** In Prepara partita press P or click a portrait to choose Ada Ferri, Berto Riva, Nora Sesti or Tito Bruni. Use Tab or click a top bar to switch players. Arrows and the mouse wheel cycle through available faces. Keys 1–4 or a click select a card. Choosing the other player’s face swaps the two seats. Enter confirms both choices and Esc cancels both. All characters play by the same rules. Duello rapido restores Ada and Berto.
 
-Use arrow keys for the menu, elevation and power. Tab cycles shots. M plans or cancels a move. Space commits. After the shot, Tab compares the previous terrain, R retries in practice and Enter accepts the result. Drag or use WASD to pan. Zoom with the wheel or +/−. Keys 0–3 jump to the wide view, the duel and the two machines. H hides the interface. F1 opens help, F2 toggles sound effects, F11 toggles fullscreen and Esc opens pause.
+Use arrow keys for the menu, elevation and power. Tab cycles shots. M plans or cancels a move. Space, Enter or the action button commits. After the shot, Tab compares the previous terrain, R retries in practice and Enter accepts the result. Drag or use WASD to pan. Zoom with the wheel or +/−. Keys 0–3 jump to the wide view, the duel and the two machines. H hides the interface. F1 opens help, F2 toggles sound effects, F11 toggles fullscreen and Esc opens pause.
 
 **Two-leg match.** In Prepara partita, select Modalità and press ← from Duello to choose Andata e ritorno. Pick one machine for each position, choose local play or the computer and select Inizia serie. The player on the left goes first. At half-time the players swap seats, leaving both machines in place. The player previously on the right opens the return leg even when controlled by the computer. The game restores the original terrain, wind sequence, supplies and starting positions.
 
@@ -89,7 +95,13 @@ Press Enter or click Gioca il ritorno to start the return leg. Esc pauses and sh
 
 After starting or resuming play or accepting a shot report, pressing the same key again within a quarter of a second counts as one confirmation. Double-clicking the same spot also confirms only once. You can adjust your aim immediately or press Space after Enter to fire.
 
-Open **Catalogo** with C at the main menu or in setup. Arrows, the mouse wheel and 1–3 browse the three exhibits. Tab switches the recipient. Enter assigns the current piece and opens setup with the remaining settings intact. Esc cancels. All buttons are clickable. The table shows maximum direct damage and excavation radius in world pixels. A missed grenade still uses the only round. The Paladin firing modes are gameplay conventions.
+**Trebuchet.** Press C and 4 to equip one or both sides. The machine is fixed and starts without cover. A Masso lands immediately and deals two points on a direct hit. Tab selects a single Macigno through turn 10. It falls after the opponent replies, retaining the launch wind. A hit on the opponent still at the marked position deals three points. Other direct hits deal two. Cover absorbs one point on the first hit, even from a returning shot.
+
+With two trebuchets the second player can reply with another Macigno. Both stones remain airborne together. Each falls after its own opponent's reply, in launch order. If the duel ends before a stone can land, that flight is cancelled. Only the Masso is available after turn 10.
+
+The first warning is an estimate. During the reply, changing aim or planning a move updates the damage forecast after the shot. The warning tells you if your shot will use up cover before the stone lands. In practice press R at launch review to recover the Macigno or at reply review to try another defence. Enter accepts the reply and starts the descent. Retrying the next shot keeps the damage already taken. The winch animation never delays a turn. In matches with a trebuchet the experimental computer player compares a small set of visible actions.
+
+Open **Catalogo** with C at the main menu or in setup. Arrows, the mouse wheel and 1–4 browse the four exhibits. Tab switches the recipient. Enter assigns the current piece and opens setup with the remaining settings intact. Esc cancels. All buttons are clickable. The table shows maximum direct damage and excavation radius in world pixels. A missed grenade still uses the only round. The Paladin firing modes are gameplay conventions.
 
 If a crater undermines a wheel, base or track, the unit can sink and tilt up to 45°. The pivot follows the chassis. Aim angles stay relative to the horizon. Check your aim after each impact.
 
@@ -103,8 +115,10 @@ The code stays visible during play, on the pause screen even with the HUD hidden
 - **Napoleon modello 1857**. National Park Service, [Artillery at Kennesaw Mountain](https://www.nps.gov/kemo/learn/historyculture/upload/Artillery-at-Kennesaw-Mountain_A.pdf#page=1) e [Civil War Weapons in the Shenandoah Valley](https://www.nps.gov/articles/000/civil-war-weapons-in-the-shenandoah-valley.htm).
 - **M109A6 Paladin**. Jason Cook, [«M109A6 Paladin: The Changing Face of DOD Acquisition»](https://asc.army.mil/docs/pubs/alt/2003/1_JanFeb/articles/34_M109A6_Paladin-Changing_Face_Of_DOD_Acquisition_200301.pdf#page=1), *Army AL&T*, gennaio–febbraio 2003, pp. 34–36. PB 70-03-1, ISSN 0892-8657. [Fascicolo completo · Full issue](https://asc.army.mil/docs/pubs/alt/archives/2003/Jan-Feb_2003.pdf#page=38).
 
+- **Trabucco di Warwick · Warwick trebuchet**. [Warwick Castle, *Trebuchet Activity Pack*, p. 2](https://www.warwick-castle.com/media/eg1dorjy/trebuchet-activity-pack-activity-pack.pdf#page=2). Replica moderna basata su disegni dei secoli XIII e XIV. Modern replica based on 13th and 14th century drawings. Danni, tempi e traiettorie sono regole di fantasia. Damage, timing and trajectories are fictional game rules.
+
 ## Licenza · License
 
 [GNU GPL versione 3 / GNU GPL version 3](LICENSE) · GPL-3.0-only
 
-[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.4`
+[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.5`

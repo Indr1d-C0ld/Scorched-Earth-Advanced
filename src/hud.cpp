@@ -8,12 +8,12 @@ namespace sea {
 namespace {
 using namespace duel;
 using std::string;
-const char* pieces[]={"BALLISTA","NAPOLEON","PALADIN"};
+const char* pieces[]={"BALLISTA","NAPOLEON","PALADIN","TRABUCCO"};
 const char* fields[]={"CRESTA 631","VALICO","VETTA","DUE CRINALI","SELLA LATERALE"};
 const char* positions[]={"CLASSICO","RAVVICINATO","AVANTI A SIN.","AVANTI A DES."};
 const char* strengths[]={"DEBOLE","MEDIA","FORTE"};
 const char* winds[]={"CALMO","VERSO SINISTRA","VERSO DESTRA","RAFFICHE"};
-const char* shots[]={"PIETRA","PALLA PIENA","GRANATA","NORMALE","PESANTE"};
+const char* shots[]={"PIETRA","PALLA PIENA","GRANATA","NORMALE","PESANTE","MASSO","MACIGNO"};
 void hint(Frame& f,int y,const std::string& str){
     f.centered(481,y+2,str,Black);
     f.centered(480,y,str,Ivory);
@@ -188,7 +188,8 @@ void Game::drawMenu(Frame& f) const {
         for(int i=0;i<4;++i)option(f,310,213+36*i,340,labels[i],cursor==i);
     }
     f.panel(146,493,668,36);
-    hint(f,504,phase==Phase::Setup&&cursor==Terrain?"< >  PROFILO    S  SCEGLI IL SEME    ESC  INDIETRO":
+    hint(f,504,phase==Phase::Setup&&hasTrebuchet()&&cpu?"COMPUTER IN PROVA  /  CONFRONTA POCHE MIRE":
+              phase==Phase::Setup&&cursor==Terrain?"< >  PROFILO    S  SCEGLI IL SEME    ESC  INDIETRO":
               phase==Phase::Setup&&cursor==Intensity&&options.wind==Wind::Calm?"VENTO CALMO    SCEGLI UNA DIREZIONE O RAFFICHE":
               phase==Phase::Setup&&series()?"AL RITORNO SCAMBIATE I POSTI. I PEZZI RESTANO.":
               phase==Phase::Setup?"FRECCE  CAMBIA    INVIO  CONFERMA    ESC  INDIETRO":
@@ -197,18 +198,19 @@ void Game::drawMenu(Frame& f) const {
 
 void Game::drawGuide(Frame& f) const {
     f.panel(142,42,676,456);
-    f.centered(480,64,guideDetails?"I TRE PEZZI":"COME SI GIOCA",Cream,3);
+    f.centered(480,64,guideDetails?"I QUATTRO PEZZI":"COME SI GIOCA",Cream,3);
     if(guideDetails){
         struct Section { const char *title,*a,*b; };
         const Section rows[]={
           {"BALLISTA","TIRA OGNI TURNO E RESTA FERMA.","IL RIPARO ASSORBE UN PUNTO AL PRIMO CENTRO."},
           {"NAPOLEON","UNA GRANATA PER SCAVARE O PALLA PER COLPIRE.","LA MANOVRA DÀ RIPARO MA CONSUMA IL TURNO."},
           {"PALADIN","DOPO IL PESANTE SERVE UN TIRO NORMALE.","IN MANOVRA SOLO NORMALE. OTTIENI UN RIPARO."},
+          {"TRABUCCO","MASSO A OGNI TURNO O UN MACIGNO ENTRO IL 10.","IL MACIGNO CADE DOPO LA RISPOSTA DEL RIVALE."},
           series()?Section{"ANDATA E RITORNO","SCAMBIATE I POSTI. I PEZZI RESTANO.","SOMMATE LE INTEGRITÀ DELLE DUE MANCHE."}:
                    Section{"ALLENAMENTO","R NEL RIEPILOGO RIPRISTINA IL TURNO.","INVIO CONFERMA. CONTROLLI ENTRAMBI I LATI."},
           {"MIRA","ARCADE ANTICIPA IL PUNTO DI IMPATTO.","TATTICA MOSTRA SOLO LA PARTENZA DEL TIRO."}};
-        for(int i=0;i<5;++i){
-            int y=101+67*i;
+        for(int i=0;i<6;++i){
+            int y=96+57*i;
             f.text(170,y,rows[i].title,Gold);
             f.text(170,y+19,rows[i].a,Ivory);
             f.text(170,y+37,rows[i].b,Silver);
@@ -229,7 +231,7 @@ void Game::drawGuide(Frame& f) const {
     }
     }
     f.rect(170,438,620,1,Steel);
-    f.centered(330,458,guideDetails?"TAB  COMANDI":"TAB  I TRE PEZZI",Gold);
+    f.centered(330,458,guideDetails?"TAB  COMANDI":"TAB  I QUATTRO PEZZI",Gold);
     f.centered(635,458,"F1 O INVIO  INDIETRO",Teal);
 }
 
@@ -271,11 +273,13 @@ void Game::drawHUD(Frame& f) const {
         f.centered(480,58,string(swapped?"RITORNO 2/2":"ANDATA 1/2")+"    F1   /   ZOOM "+std::to_string(int(std::lround(view.z*100)))+"%",Gold,1);
     } else f.centered(480,58,string(practice()?"ALLENAMENTO   /   ":"")+"F1  AIUTO   /   ZOOM "+std::to_string(int(std::lround(view.z*100)))+"%",practice()?Gold:Silver,1);
 
+    drawWarning(f);
     if(phase==Phase::Action) return;
     f.panel(8,465,944,66);
     if(phase==Phase::Review) {
         string msg;
         switch(prediction.kind){
+        case Hit::Launched:msg="MACIGNO IN VOLO";break;
         case Hit::Unit:msg=string(name(prediction.target))+(prediction.damage?"   -"+std::to_string(prediction.damage):"   RIPARO");break;
         case Hit::Ground:msg="TERRENO SCAVATO";break;
         case Hit::LeftField:msg="FUORI CAMPO";break;
@@ -289,13 +293,20 @@ void Game::drawHUD(Frame& f) const {
         f.text(33,479,msg,Cream);
         f.text(33,502,outline?"TAB  NASCONDI VECCHIO PROFILO":"TAB  MOSTRA VECCHIO PROFILO",Silver);
         f.centered(519,479,practice()?"R  RIPROVA IL TURNO":next.winner>=0?(series()?"FINE MANCHE":"DUELLO CONCLUSO"):"PROSSIMO TURNO",practice()?Gold:Silver);
-        f.centered(519,502,next.winner>=0?"CLASSIFICA":name(next.active),Ivory);
+        f.centered(519,502,willFall()?"CADUTA MACIGNO":next.winner>=0?"CLASSIFICA":name(next.active),Ivory);
         f.rect(663,476,271,43,Steel);f.centered(799,490,practice()?"INVIO  ACCETTA":"INVIO  CONTINUA",Cream);
         return;
     }
     const Unit& u=state.units[state.active];
     if(cpuTurn()) {
-        f.centered(480,490,string(full(1))+"   /   IL COMPUTER PRENDE LA MIRA",Cream);
+        if(hasTrebuchet()){
+            f.centered(480,478,string(full(1))+"  /  CPU  /  "+(movedOnly()?"MANOVRA":shots[int(aim.shot)]),Cream);
+            const string why=next.winner==state.active?"PROVO A CHIUDERE SUBITO":
+                movedOnly()?"RINUNCIO AL TIRO PER METTERMI AL RIPARO":
+                aim.move?"AVANZO E CERCO RIPARO":aim.shot==Shot::Delayed?"È FERMO. POSSO RISCHIARE IL MACIGNO":
+                incoming()?"RISPONDO PRIMA DELLA CADUTA":"PROVO IL CENTRO DIRETTO";
+            f.centered(480,501,why,Silver);
+        }else f.centered(480,490,string(full(1))+"   /   IL COMPUTER PRENDE LA MIRA",Cream);
         return;
     }
     for(int x:{177,348,562,757})f.rect(x,476,1,44,Steel);

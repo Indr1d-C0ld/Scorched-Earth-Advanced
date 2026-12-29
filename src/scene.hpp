@@ -6,6 +6,9 @@ namespace sea {
 struct Art {
     Palette palette;
     Image sky,soil,coastSky;
+    Image atlas,smallAtlas,stone,stoneSmall,trebuchet;
+    void machine(Frame&,const Camera&,const duel::Unit&,int side,int pose) const;
+    void rock(Frame&,const Camera&,duel::Point) const;
     std::array<Image,3> units,mini,chassis,tubes,front;
     std::array<Image,3> miniChassis,miniTubes,miniFront;
     duel::Profile base{};

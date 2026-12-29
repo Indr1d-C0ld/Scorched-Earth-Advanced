@@ -24,7 +24,7 @@ Image Palette::load(const fs::path& path,bool world) {
     png.version=PNG_IMAGE_VERSION;
     if(!png_image_begin_read_from_file(&png,path.string().c_str()))
         throw std::runtime_error(path.string()+": "+png.message);
-    if(png.width>duel::W||png.height>duel::H) {
+    if(png.width>2816||png.height>2880) {
         png_image_free(&png);
         throw std::runtime_error("Dimensioni non valide: "+path.string());
     }

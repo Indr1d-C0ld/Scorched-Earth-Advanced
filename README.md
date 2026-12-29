@@ -1,11 +1,11 @@
 # Scorched Earth Advanced
 
-**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.4) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
+**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.5) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
 
-![Ada opens a gap in the ridge. Berto moves forward and fires back through it.](docs/images/il-secondo-colpo.gif)
+![Ada's boulder hangs by the lighthouse while Berto fires back. Both players start turn three on two points.](docs/images/turno-di-risposta.gif)
 
-*Two turns on Ridge 631, recorded in the first Linux alpha. [Still image of the first impact](docs/images/impatto.png).*<br>
-*Due turni sulla cresta 631, registrati nella prima alfa per Linux. [Fotogramma del primo impatto](docs/images/impatto.png).*
+*Capo Rame, fifth alpha. Ada launches at 24/85. Berto replies at 47/73 before the boulder falls. [Watch the first alpha on Ridge 631](docs/images/il-secondo-colpo.gif).*<br>
+*Capo Rame, quinta alfa. Ada lancia a 24/85. Berto risponde a 47/73 prima che il Macigno cada. [Rivedi la prima alfa sulla cresta 631](docs/images/il-secondo-colpo.gif).*
 
 ## English
 
@@ -13,15 +13,15 @@
 
 Scorched Earth Advanced is an independent turn-based artillery game inspired by the pick-up-and-play duels of the MS-DOS era. Choose a machine, read the landscape and pass the controls to a friend or play against the computer. Every crater stays on the field for the rest of the duel.
 
-**Playable alpha · v0.1.0-alpha.4** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
+**Playable alpha · v0.1.0-alpha.5** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
 
-**New in the fourth alpha** — [Choose your players](#choose-the-players), try [four solo challenges](#four-solo-challenges) or take a familiar ridge to the coast at [Capo Rame](#explore-the-valley).
+**New in the fifth alpha** — The [Warwick trebuchet](#one-turn-to-respond) can leave a boulder hanging over the battlefield. Your opponent gets one move before it falls. A brighter [projectile trail](docs/images/scia-costa.png) with a dark outline makes shots easier to follow over the sea.
 
 ![A duel at sunset beneath the lighthouse at Capo Rame.](docs/images/costa-duello.png)
 
 ### Get into the game
 
-1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.4). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
+1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.5). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
 2. Run `./ScorchedEarthAdvanced` from that directory. You need a graphical desktop, SDL 3.2 or newer, libpng 1.6 and the standard C++ runtime. The reference build uses Debian 13. Audio is optional.
 3. Pick **Duello rapido** for a local two-player match. Leave the first aim alone and press **Space**. After the explosion, press **Tab** to compare the old ridge with the new one. **Enter** passes the turn.
 4. For a solo match, open **Prepara partita** and set **Avversario** to **Computer**. The computer controls the second player even after a change of sides.
@@ -45,8 +45,29 @@ Ada has one shell that can dig deeply into the ridge. If she fires it now, Berto
 | Roman ballista | Starts in cover and can keep up a steady pace | Cannot leave its chosen position |
 | Model 1857 Napoleon | Choose between a solid ball and a single shell that digs deeper | Repositioning spends the turn |
 | M109A6 Paladin | Can reposition and fire a normal shot on the same turn | After a heavy shot it must use a normal shot before firing heavy again |
+| [Warwick trebuchet](docs/images/catalogo-trabucco.png) | One delayed boulder can deal three damage | Fixed position, no starting cover, opponent can respond |
 
 Each side starts with four points of integrity. Cover absorbs one point on the next hit. Bring your opponent to zero, or keep more integrity at the end of twelve individual turns. Equal scores at the limit give a draw.
+
+### One turn to respond
+
+The fourth catalog card shows the modern Warwick replica. Its animation follows the counterweight, throwing arm and sling through release and reloading. You can play while the crew winds the arm back.
+
+| [Launch](docs/images/trabucco-lancio.png) | [The defender's decision](docs/images/trabucco-risposta.png) |
+|---|---|
+| ![The sling releases a stone over Capo Rame.](docs/images/trabucco-lancio.png) | ![The Paladin can move before the boulder falls.](docs/images/trabucco-risposta.png) |
+
+**Masso** lands on your turn and deals two damage on a direct hit. **Tab** selects **Macigno**, available once through turn ten. The stone pauses in flight. A ring marks the threatened position. After the opponent acts, the stone continues with the original wind. It deals three damage if it hits the opponent on the mark, two on any other direct hit. Remaining cover absorbs one point.
+
+Watch the forecast as you plan your reply. Moving away from the mark can reduce the damage or avoid it entirely. Win before the stone lands and the duel ends there. Two trebuchets can have stones in the air together. The first one launched falls first.
+
+**Try the same aim twice.** From a fresh start, press **C**, **4**, **Enter** to give the left player the trebuchet. Select the right player and press **C**, **1**, **Enter** for the ballista. Keep **Cresta 631**, calm wind and the standard positions. In a local duel, set the trebuchet to 67/100 and the ballista to 71/100. Keep both settings for the rest of the match. Repeat the duel, changing only the first throw to **Macigno**.
+
+<details><summary>Compare the two results</summary>
+
+The ballista starts with cover. [Opening with Masso](docs/images/trabucco-masso.png) leaves it enough integrity to win 1–0 on turn four. [Opening with Macigno](docs/images/trabucco-annuncio.png) costs the ballista two points after cover. A regular throw on turn three gives the trebuchet a 2–0 win.
+
+</details>
 
 ### Choose the players
 
@@ -129,9 +150,9 @@ The world spans **1920 × 1080 pixels**. The game draws a **960 × 540 frame wit
 
 ### What is still in development
 
-The three historical machines use fictional game values. Work continues on balance, new landscapes, weather, materials and catalog entries. Play is local only.
+All four machines use fictional game values. The computer's choices in matches with a trebuchet are experimental. Work continues on balance, weather, terrain materials and catalog entries. Play is local only.
 
-**Known limits.** Units settle without sliding or tipping over. A projectile has a visible radius, so its edge can make contact before its center reaches a machine. In the [wide view](docs/images/seme-contatto.png) the smaller sprites follow the same aiming angle. A series lasts only for the current session. At Capo Rame the pale trail can be hard to see over the brightest reflection on the water.
+**Known limits.** Units settle without sliding or tipping over. A projectile has a visible radius, so its edge can make contact before its center reaches a machine. In the [wide view](docs/images/seme-contatto.png) the smaller sprites follow the same aiming angle. The trebuchet's fixed structure counts for collisions. Its swinging arm and rope do not. A series lasts only for the current session.
 
 The [second alpha's turn seven challenge](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/blob/v0.1.0-alpha.2/README.md#the-turn-seven-challenge) uses the earlier collision rules. The same inputs can give different results in this build.
 
@@ -141,22 +162,22 @@ The [second alpha's turn seven challenge](https://github.com/Indr1d-C0ld/Scorche
 
 Scorched Earth Advanced è un gioco indipendente di artiglieria a turni ispirato all'immediatezza dei duelli per MS-DOS. Scegli il pezzo, osserva il paesaggio e passa i comandi a un amico oppure affronta il computer. Ogni cratere rimane sul campo per tutto il duello.
 
-**Alfa giocabile · v0.1.0-alpha.4** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
+**Alfa giocabile · v0.1.0-alpha.5** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
 
-**Novità della quarta alfa** — [Scegli i concorrenti](#scegli-i-concorrenti), affronta [quattro sfide in solitaria](#quattro-sfide-in-solitaria) o porta una cresta che conosci già sulla costa di [Capo Rame](#esplora-la-valle).
+**Novità della quinta alfa** — Con il [trabucco di Warwick](#un-turno-per-rispondere) puoi lasciare un Macigno sospeso sul campo. Il rivale ha un turno per reagire prima della caduta. Il nuovo [filo di luce con bordo scuro](docs/images/scia-costa.png) rende più leggibile il volo anche sul riflesso del mare.
 
 ![Il faro di Capo Rame al tramonto e la scelta del paesaggio.](docs/images/costa-prepara.png)
 
 ### Prima partita
 
-1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.4). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
+1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.5). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
 2. Avvia `./ScorchedEarthAdvanced` dalla cartella estratta. Occorrono un desktop grafico, SDL 3.2 o successiva, libpng 1.6 e il runtime C++ di sistema. Il sistema di riferimento è Debian 13. L'audio è facoltativo.
 3. Seleziona **Duello rapido** per giocare in due sullo stesso computer. Lascia la mira iniziale e premi **Spazio**. Dopo l'esplosione confronta la cresta con il vecchio profilo usando **Tab**. Con **Invio** passi la mano.
 4. Per giocare da solo apri **Prepara partita** e scegli **Avversario → Computer**. Il computer guida il secondo concorrente anche nella rivincita a lati invertiti.
 
 ### La prima scelta
 
-Premi **C** nel menu principale o in preparazione per aprire il **Catalogo**. Sfoglia le schede con la rotella o le frecce. Confronta danni, raggio dello scavo e costo della manovra per [ballista](docs/images/catalogo-ballista.png), [Napoleon](docs/images/catalogo-napoleon.png) e [Paladin](docs/images/catalogo-paladin.png). **Tab** cambia il destinatario, **Invio** assegna il pezzo ed **Esc** torna indietro senza modificare lo schieramento.
+Premi **C** nel menu principale o in preparazione per aprire il **Catalogo**. Sfoglia le schede con la rotella o le frecce. Confronta danni, raggio dello scavo e costo della manovra per [ballista](docs/images/catalogo-ballista.png), [Napoleon](docs/images/catalogo-napoleon.png), [Paladin](docs/images/catalogo-paladin.png) e [trabucco](docs/images/catalogo-trabucco.png). **Tab** cambia il destinatario, **Invio** assegna il pezzo ed **Esc** torna indietro senza modificare lo schieramento.
 
 Ada ha una sola granata capace di scavare a fondo. Se la usa subito, il primo a sfruttare il passaggio potrebbe essere Berto. Con la palla piena conserva la granata per dopo. Uno spostamento può vanificare la mira precedente dell'avversario, ma ogni mezzo paga un prezzo diverso.
 
@@ -165,8 +186,29 @@ Ada ha una sola granata capace di scavare a fondo. Se la usa subito, il primo a 
 | Ballista romana | Inizia al riparo e mantiene un ritmo costante | Rimane sulla piazzola scelta |
 | Napoleon modello 1857 | Sceglie fra la palla piena e un'unica granata che scava più a fondo | Per cambiare posizione rinuncia al tiro |
 | M109A6 Paladin | Può muoversi e usare il tiro normale nello stesso turno | Dopo il tiro pesante deve effettuare un tiro normale prima di poterlo ripetere |
+| Trabucco di Warwick | Il Macigno può infliggere tre danni | Rimane fermo, parte senza riparo e lascia al rivale un turno di risposta |
 
 Ogni lato parte con quattro punti d'integrità. Il riparo assorbe un punto al prossimo centro. Vince chi azzera l'avversario o conserva più integrità al termine di dodici turni individuali. A parità si pareggia.
+
+### Un turno per rispondere
+
+La quarta scheda del catalogo presenta la replica moderna di Warwick. Segui il contrappeso, il braccio e la fionda fino al distacco della pietra. Durante la ricarica dell'argano la partita prosegue.
+
+| La scelta del lanciatore | Il turno della caduta |
+|---|---|
+| ![Il primo avviso sul campo costiero.](docs/images/trabucco-annuncio.png) | ![La pietra ricade sul campo delle Dolomiti.](docs/images/trabucco-caduta.png) |
+
+Il **Masso** arriva nel turno di lancio e vale due danni sul centro. Con **Tab** scegli il **Macigno**, disponibile una volta entro il turno dieci. La pietra rimane sospesa e un anello indica la piazzola minacciata. Dopo la risposta del rivale riprende il volo col vento del lancio. Infligge tre danni se colpisce il rivale rimasto sul segno, due su ogni altro centro. Il riparo ancora disponibile assorbe un punto.
+
+Osserva come cambia la previsione mentre prepari la risposta. Spostarti può ridurre il danno o evitare del tutto il colpo. Se vinci prima della caduta, la partita finisce lì. [Due trabucchi](docs/images/trabucco-serie.png) possono avere entrambi una pietra in volo. Cade per prima quella lanciata per prima.
+
+**Prova due volte con la stessa mira.** Da un nuovo avvio premi **C**, **4**, **Invio** per il trabucco a sinistra. Seleziona il concorrente di destra e premi **C**, **1**, **Invio** per la ballista. Mantieni **Cresta 631**, calma e schieramento classico. In duello locale imposta 67/100 sul trabucco e 71/100 sulla ballista. Conserva la mira dei due pezzi fino alla fine. Ripeti la partita cambiando soltanto il primo tiro in **Macigno**.
+
+<details><summary>Confronta i due risultati</summary>
+
+La ballista parte al riparo. [Aprendo col Masso](docs/images/trabucco-masso.png) le rimane abbastanza integrità per vincere 1–0 al quarto turno. [Aprendo col Macigno](docs/images/trabucco-annuncio.png) le togli due punti anche dopo il riparo. Al turno tre il Masso basta al trabucco per vincere 2–0.
+
+</details>
 
 ### Scegli i concorrenti
 
@@ -254,9 +296,9 @@ Il mondo misura **1920 × 1080 pixel**. Il gioco disegna un fotogramma di **960 
 
 ### Sviluppi in corso
 
-I tre mezzi storici usano valori di fantasia. Prosegue il lavoro su bilanciamento, nuovi paesaggi, meteo, materiali e schede del catalogo. Si gioca in locale.
+I quattro mezzi usano valori di fantasia. Le scelte del computer nelle partite con il trabucco sono sperimentali. Prosegue il lavoro su bilanciamento, meteo, materiali del terreno e schede del catalogo. Si gioca in locale.
 
-**Limiti noti.** I pezzi si assestano senza scivolare o ribaltarsi. Il bordo del proiettile può toccare il mezzo prima del suo centro. In [panoramica](docs/images/seme-contatto.png) le miniature seguono lo stesso alzo. La serie rimane in memoria solo durante la sessione. A Capo Rame la scia chiara del proiettile perde contrasto sul riflesso più luminoso del mare.
+**Limiti noti.** I pezzi si assestano senza scivolare o ribaltarsi. Il bordo del proiettile può toccare il mezzo prima del suo centro. In [panoramica](docs/images/seme-contatto.png) le miniature seguono lo stesso alzo. Per il trabucco conta la struttura fissa. Il braccio oscillante e la corda sono esclusi dalle collisioni. La serie rimane in memoria solo durante la sessione.
 
 La [sfida del settimo turno della seconda alfa](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/blob/v0.1.0-alpha.2/README.md#la-sfida-del-settimo-turno) usa le regole di collisione precedenti. In questa versione gli stessi comandi possono dare esiti diversi.
 
@@ -264,7 +306,7 @@ La [sfida del settimo turno della seconda alfa](https://github.com/Indr1d-C0ld/S
 
 | Keys / Tasti | English | Italiano |
 |---|---|---|
-| C · 1 / 2 / 3 · Tab | Open catalog · Pick a card · Switch player | Apri catalogo · Scegli scheda · Cambia giocatore |
+| C · 1–4 · Tab | Open catalog · Pick a card · Switch player | Apri catalogo · Scegli scheda · Cambia giocatore |
 | S · 1–4 · Tab · Enter | Main menu, challenges · Pick player · Hint · Start | Menu principale, sfide · Scegli concorrente · Indizio · Inizia |
 | P · 1–4 · Tab · Enter | Setup, portraits · Pick player · Switch seat · Confirm | Preparazione, ritratti · Scegli concorrente · Cambia lato · Conferma |
 | D / R | Setup, Dolomites / Capo Rame | Preparazione, Dolomiti / Capo Rame |
@@ -297,6 +339,8 @@ ctest --test-dir build --output-on-failure
 [Quick start · Avvio](LEGGIMI.md) · [Sprite sources · Sorgenti degli sprite](tools/sprite/README.md) · [Landscape generator · Generatore del paesaggio](tools/paesaggi/README.md) · [Title screen · Schermata iniziale](docs/images/menu.png)
 
 ## Art and sound · Grafica e suono
+
+[Trebuchet animation and sprite sources · Animazione e sorgenti del trabucco](tools/warwick/README.md)
 
 [Portraits · Ritratti](tools/portraits/README.md) · [Capo Rame](tools/capo-rame/) · [Ada's result · Risultato di Ada](docs/images/sfide-ada-vinta.png)
 
