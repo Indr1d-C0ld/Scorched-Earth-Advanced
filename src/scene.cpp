@@ -59,7 +59,7 @@ void Art::piece(Frame& f,const Camera& cam,const duel::Unit& u,int side) const {
     int n=int(u.piece);
     const auto& sprite=small?mini[n]:units[n];
     const bool mirrored=(side==1)!=(u.piece==duel::Piece::Paladin);
-    f.sprite(sprite,cam,u.x,u.y,mirrored,small);
+    f.sprite(sprite,cam,u.x,u.y,mirrored,small,side?-u.pitch:u.pitch);
 }
 void Art::preview(Frame& f,const duel::Match& match) const {
     // At 3:1 this strip covers both deployment zones as well as the new contours.
@@ -94,11 +94,12 @@ void Art::armed(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angl
     const double pose[]={std::atan2(19.,58.),std::atan2(20.,59.),std::atan2(35.,105.)};
     const double theta=angle*3.141592653589793/180.0;
     const double cs=std::cos(theta-pose[n]),sn=std::sin(theta-pose[n]);
-    const int cx=cam.screenX(u.x)+sign*int(std::lround((axis.pivotX-recoil*std::cos(theta))*cam.z));
-    const int bottom=cam.screenY(u.y);
-    const int cy=bottom+int(std::lround((axis.pivotY+recoil*std::sin(theta))*cam.z));
+    const auto p=duel::pivot(u,side);
+    const int cx=cam.screenX(u.x)+int(std::lround((p.x-u.x-sign*recoil*std::cos(theta))*cam.z));
+    const int cy=cam.screenY(u.y)+int(std::lround((p.y-u.y+recoil*std::sin(theta))*cam.z));
+    const int bottom=u.pitch?Height:cam.screenY(u.y);
     const int r=int(std::ceil((axis.length+16)*cam.z));
-    f.sprite(chassis[n],cam,u.x,u.y,mirrored,false);
+    f.sprite(chassis[n],cam,u.x,u.y,mirrored,false,sign*u.pitch);
     // Map destination pixels back into the original pixel grid. Never blend palette entries.
     for(int y=std::max(0,cy-r);y<std::min({Height,bottom,cy+r});++y){
         for(int x=std::max(0,cx-r);x<std::min(Width,cx+r);++x){
@@ -109,6 +110,6 @@ void Art::armed(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angl
             if(Index color=image.at(ix,iy)) f.put(x,y,color);
         }
     }
-    f.sprite(front[n],cam,u.x,u.y,mirrored,false);
+    f.sprite(front[n],cam,u.x,u.y,mirrored,false,sign*u.pitch);
 }
 }

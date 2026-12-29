@@ -113,18 +113,22 @@ void Game::drawMenu(Frame& f) const {
     for(int i=0;i<2;++i) art.piece(f,view,state.units[i],i);
     if(phase==Phase::Title){
         logo(f);
-        f.panel(295,163,370,180);
-        constexpr const char* labels[]={"DUELLO RAPIDO","PREPARA PARTITA","COME SI GIOCA","ESCI"};
-        for(int i=0;i<4;++i)option(f,310,183+36*i,340,labels[i],cursor==i);
+        f.panel(295,TitleY-13,370,201);
+        constexpr const char* labels[]={"DUELLO RAPIDO","PREPARA PARTITA","CATALOGO","COME SI GIOCA","ESCI"};
+        for(int i=0;i<count();++i)option(f,310,TitleY+36*i,340,labels[i],cursor==i);
     } else if(phase==Phase::Setup) {
         f.panel(224,6,512,480);
-        f.centered(480,17,"PREPARA PARTITA",Cream);
+        f.text(253,17,"PREPARA PARTITA",Cream);
+        f.rect(449,11,108,26,Steel);
+        f.centered(503,17,"S  SEME",Ice);
+        f.rect(563,11,161,26,Bronze);
+        f.centered(643,17,"C  CATALOGO",Ivory);
         art.preview(f,state);
         constexpr const char* labels[]={"ADA FERRI","BERTO RIVA","TERRENO","SCHIERAMENTO",
             "VENTO","INTENSITÀ","MOVIMENTO","MIRA","MODALITÀ","AVVERSARIO"};
         const bool calm=options.wind==Wind::Calm;
-        const char* values[]={pieces[int(options.pieces[0])],pieces[int(options.pieces[1])],
-             fields[int(options.field)],positions[int(options.deployment)],winds[int(options.wind)],
+        const string values[]={pieces[int(options.pieces[0])],pieces[int(options.pieces[1])],
+             generated?"SEME "+mapCode():fields[int(options.field)],positions[int(options.deployment)],winds[int(options.wind)],
              calm?"NON ATTIVA":strengths[options.strength-1],
              options.movement?"ATTIVO":"DISATTIVO",assisted?"ARCADE":"TATTICA",
              training?"ALLENAMENTO":"DUELLO",cpu?"COMPUTER":"LOCALE"};
@@ -144,14 +148,16 @@ void Game::drawMenu(Frame& f) const {
     } else {
         art.land(f,view,next.ground,initial);
         for(int i=0;i<2;++i) if(next.units[i].hp) art.piece(f,view,next.units[i],i);
-        f.panel(290,122,380,252);
+        f.panel(290,generated?104:122,380,generated?270:252);
+        if(generated) f.centered(480,118,"SEME "+mapCode(),Teal);
         f.centered(480,147,next.winner==2?"PAREGGIO":string("VINCE ")+name(next.winner),Cream,3);
         f.centered(480,182,"INTEGRITÀ   "+std::to_string(next.units[0].hp)+" - "+std::to_string(next.units[1].hp),Silver);
         const char* labels[]={"RIVINCITA CAMBIA LATO","RIPETI IDENTICA","PREPARA PARTITA","MENU"};
         for(int i=0;i<4;++i)option(f,310,213+36*i,340,labels[i],cursor==i);
     }
     f.panel(146,493,668,36);
-    hint(f,504,phase==Phase::Setup&&cursor==Intensity&&options.wind==Wind::Calm?"VENTO CALMO    SCEGLI UNA DIREZIONE O RAFFICHE":phase==Phase::Setup?"FRECCE  CAMBIA    INVIO  CONFERMA    ESC  INDIETRO":
+    hint(f,504,phase==Phase::Setup&&cursor==Terrain?"< >  PROFILO    S  SCEGLI IL SEME    ESC  INDIETRO":
+              phase==Phase::Setup&&cursor==Intensity&&options.wind==Wind::Calm?"VENTO CALMO    SCEGLI UNA DIREZIONE O RAFFICHE":phase==Phase::Setup?"FRECCE  CAMBIA    INVIO  CONFERMA    ESC  INDIETRO":
                                   "FRECCE  SCEGLI    INVIO  CONFERMA    F1  AIUTO");
 }
 
@@ -215,8 +221,14 @@ void Game::drawHUD(Frame& f) const {
             f.rect(x+10,71,220,2,ink);crest(f,tx+144,25,ink);
         }
     }
-    f.panel(342,8,276,66);
-    f.centered(480,18,"TURNO "+std::to_string(state.turn)+" / 12",Cream);
+    if(generated){
+        f.panel(306,8,348,66);
+        f.text(326,18,"TURNO "+std::to_string(state.turn)+"/12",Cream);
+        f.text(502,18,"SEME "+mapCode(),Teal);
+    }else{
+        f.panel(342,8,276,66);
+        f.centered(480,18,"TURNO "+std::to_string(state.turn)+" / 12",Cream);
+    }
     string wind=state.wind==0?"CALMO":(state.wind>0?"> ":"< ")+std::to_string(std::abs(state.wind));
     f.centered(480,38,"VENTO "+wind,Ivory);
     f.centered(480,58,string(training?"ALLENAMENTO   /   ":"")+"F1  AIUTO   /   ZOOM "+std::to_string(int(std::lround(view.z*100)))+"%",training?Gold:Silver,1);
@@ -264,6 +276,8 @@ void Game::drawHUD(Frame& f) const {
 }
 void Game::draw(Frame& f) const {
     if(dialog==Dialog::Guide&&!inMatch()) art.land(f,view,state.ground,initial);
+    else if(phase==Phase::Catalog) drawCatalog(f);
+    else if(phase==Phase::Seed) drawSeed(f);
     else if(!inMatch()) drawMenu(f);
     else {
         drawField(f);
@@ -271,7 +285,8 @@ void Game::draw(Frame& f) const {
     }
     if(dialog==Dialog::Guide) drawGuide(f);
     if(dialog==Dialog::Pause){
-        f.panel(295,152,370,232);
+        f.panel(295,152,370,generated?257:232);
+        if(generated) f.centered(480,378,"SEME "+mapCode(),Teal);
         f.centered(480,177,"PAUSA",Cream,3);
         constexpr const char* labels[]={"RIPRENDI","COME SI GIOCA","ABBANDONA E TORNA AL MENU","ESCI DAL GIOCO"};
         for(int i=0;i<4;++i)option(f,310,218+36*i,340,labels[i],pauseChoice==i);

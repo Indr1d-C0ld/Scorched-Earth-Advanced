@@ -104,8 +104,9 @@ void Game::drawField(Frame& f) const {
     bool after=landed();
     double since=elapsed-impact();
     const auto& shown=after?next:state;
-    if(shot&&after&&prediction.kind==Hit::Ground&&since<.28) {
-        Profile surface;
+    Profile surface;
+    const bool digging=shot&&after&&prediction.kind==Hit::Ground&&since<.28;
+    if(digging) {
         double k=ease(since/.275);
         for(int i=0;i<W;++i)surface[i]=mix(state.ground[i],next.ground[i],k);
         art.land(f,view,surface,initial);
@@ -124,8 +125,9 @@ void Game::drawField(Frame& f) const {
         bool active=i==state.active;
         if(shot&&aim.move&&active&&!after) {
             u.x=mix(u.x,next.units[i].x,ease(elapsed/moveTime()));
-            u.y=state.ground[std::clamp(u.x,0,W-1)];
+            settle(u,i,state.ground);
         }
+        if(digging)settle(u,i,surface);
         if(shot&&active&&!movedOnly()&&launch>=0&&launch<.21)
             kick=std::sin(launch/.21*3.14159265)*6.;
         if(shot&&after&&prediction.target==i)

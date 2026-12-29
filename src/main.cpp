@@ -65,6 +65,87 @@ void exercise(const Art& art,const fs::path& output) {
         if(!output.empty()) f.save(output/(path+".png"),art.palette);
     };
     capture("menu");
+    Game duelTest(art);
+    duelTest.key(SDLK_DOWN);duelTest.key(SDLK_RETURN);duelTest.key(SDLK_S);
+    for(char ch:std::string("792021"))duelTest.key(SDLK_0+ch-'0');
+    duelTest.key(SDLK_RETURN);
+    for(int i=Terrain;i<Opponent;++i)duelTest.key(SDLK_DOWN);
+    duelTest.key(SDLK_RIGHT);duelTest.key(SDLK_DOWN);duelTest.key(SDLK_RETURN);
+    for(int i=0;i<6;++i) {
+        if(duelTest.cpuTurn())duelTest.step(1.2);
+        else duelTest.key(SDLK_SPACE);
+        duelTest.step(6.);duelTest.key(SDLK_RETURN);
+    }
+    const auto& match=duelTest.match();
+    const auto& gun=match.units[0];
+    require(match.turn==7&&gun.pitch>0&&gun.y>694&&duel::supported(gun,0,match.ground),
+            "Ruota del Napoleon dopo il sesto tiro");
+    auto detail=[&](const char* path){
+        duelTest.draw(f);
+        if(!output.empty())f.save(output/(std::string(path)+".png"),art.palette);
+    };
+    detail("seme-appoggio");
+    duelTest.preset(2);duelTest.key(SDLK_H);detail("seme-ruota");
+    duelTest.preset(0);detail("seme-ruota-panorama");
+    duelTest.preset(1);duelTest.key(SDLK_H);
+    require(duelTest.trajectory().kind==duel::Hit::Ground,"Traiettoria dopo lo scavo");
+    Game practice(art);
+    practice.key(SDLK_DOWN);practice.key(SDLK_RETURN);practice.key(SDLK_S);
+    for(char ch:std::string("792021"))practice.key(SDLK_0+ch-'0');
+    practice.key(SDLK_RETURN);
+    for(int i=Terrain;i<Mode;++i)practice.key(SDLK_DOWN);
+    practice.key(SDLK_RIGHT);practice.key(SDLK_DOWN);practice.key(SDLK_DOWN);practice.key(SDLK_RETURN);
+    require(practice.practice(),"Allenamento del Napoleon");
+    for(int turn=1;turn<=6;++turn) {
+        auto aimAt=[&](int angle,int power) {
+            const int a=angle-practice.controls().angle,b=power-practice.controls().power;
+            for(int i=0;i<std::abs(a);++i)practice.key(a>0?SDLK_UP:SDLK_DOWN);
+            for(int i=0;i<std::abs(b);++i)practice.key(b>0?SDLK_RIGHT:SDLK_LEFT);
+        };
+        if(turn==2){practice.key(SDLK_TAB);aimAt(6,84);}
+        if(turn==4){practice.key(SDLK_M);aimAt(29,64);}
+        if(turn==6){practice.key(SDLK_TAB);aimAt(42,50);}
+        const auto before=practice.match();
+        practice.key(SDLK_SPACE);practice.step(6.);
+        if(turn==6) {
+            practice.preset(0);practice.key(SDLK_R);
+            require(practice.mode()==Phase::Aim&&practice.match().ground==before.ground&&
+                    practice.match().units[0].pitch==before.units[0].pitch&&
+                    practice.match().units[0].y==before.units[0].y,"Ripristino appoggio");
+            practice.preset(2);practice.key(SDLK_SPACE);practice.step(6.);
+        }
+        practice.key(SDLK_RETURN);
+    }
+    require(practice.match().ground==match.ground&&practice.match().units[0].pitch==gun.pitch&&
+            practice.match().units[0].y==gun.y,"Appoggio identico dopo R e cambio visuale");
+    auto click=[&](float x,float y) {
+        SDL_Event event{};
+        event.type=SDL_EVENT_MOUSE_BUTTON_DOWN;event.button.button=SDL_BUTTON_LEFT;
+        event.button.x=x;event.button.y=y;g.event(event);
+    };
+    g.key(SDLK_C);require(g.mode()==Phase::Catalog,"Apertura catalogo");
+    capture("catalogo-napoleon");
+    g.key(SDLK_LEFT);capture("catalogo-ballista");
+    g.key(SDLK_LEFT);g.key(SDLK_TAB);capture("catalogo-paladin");
+    click(120,500);
+    require(g.mode()==Phase::Title&&g.selection()==0&&g.settings().pieces==duel::Settings{}.pieces,
+            "Annullamento del catalogo");
+    click(480,TitleY+80);click(350,28);click(811,503);
+    require(g.mode()==Phase::Setup&&g.selection()==Ada&&g.match().units[0].piece==duel::Piece::Ballista,
+            "Selezione per Ada dal menu");
+    g.key(SDLK_DOWN);
+    click(619,24);g.key(SDLK_2);g.key(SDLK_ESCAPE);
+    require(g.mode()==Phase::Setup&&g.selection()==Berto&&g.settings().pieces[1]==duel::Piece::Paladin,
+            "Rientro in preparazione");
+    for(int i=Berto;i<Move;++i)g.key(SDLK_DOWN);
+    g.key(SDLK_RIGHT);g.key(SDLK_C);g.key(SDLK_2);g.key(SDLK_TAB);
+    capture("catalogo-fermo");
+    g.key(SDLK_RETURN);
+    require(g.mode()==Phase::Setup&&g.selection()==Berto&&!g.settings().movement&&
+        g.settings().pieces[0]==duel::Piece::Ballista&&g.settings().pieces[1]==duel::Piece::Napoleon,
+        "Schieramento del secondo pezzo senza manovra");
+    capture("catalogo-schiera");
+    g.key(SDLK_ESCAPE);
     g.key(SDLK_F1);capture("guida");g.key(SDLK_TAB);capture("guida-pezzi");g.key(SDLK_ESCAPE);
     g.key(SDLK_RETURN);
     require(!g.practice()&&g.mode()==Phase::Aim,"Avvio rapido");
@@ -111,8 +192,9 @@ void exercise(const Art& art,const fs::path& output) {
     g.key(SDLK_RETURN);
     require(g.match().units[0].piece==duel::Piece::Paladin&&g.match().turn==1,"Rivincita");
     g.key(SDLK_ESCAPE);g.key(SDLK_DOWN);g.key(SDLK_DOWN);g.key(SDLK_RETURN);
-    g.key(SDLK_DOWN);g.key(SDLK_RETURN);
-    require(g.mode()==Phase::Setup,"Preparazione");
+    g.key(SDLK_C);g.key(SDLK_RETURN);
+    require(g.mode()==Phase::Setup&&g.settings().pieces==duel::Settings{}.pieces,
+            "Ripristino dei lati dal catalogo dopo una rivincita");
     g.key(SDLK_LEFT);capture("prepara");g.key(SDLK_RIGHT);
     for(int i=0;i<Mode;++i)g.key(SDLK_DOWN);
     g.key(SDLK_RIGHT);g.key(SDLK_DOWN);g.key(SDLK_DOWN);g.key(SDLK_RETURN);
@@ -151,10 +233,15 @@ void exercise(const Art& art,const fs::path& output) {
     g.key(SDLK_ESCAPE);g.key(SDLK_DOWN);g.key(SDLK_DOWN);g.key(SDLK_RETURN);
     g.key(SDLK_DOWN);g.key(SDLK_RETURN);
     g.key(SDLK_DOWN);g.key(SDLK_DOWN);
+    g.key(SDLK_LEFT);require(!g.mapCode().empty(),"Accesso al terreno generato");
     g.key(SDLK_LEFT);capture("sella-menu");g.key(SDLK_LEFT);
     g.key(SDLK_DOWN);g.key(SDLK_RIGHT);
     g.key(SDLK_DOWN);g.key(SDLK_LEFT);
     g.key(SDLK_DOWN);g.key(SDLK_RIGHT);
+    g.key(SDLK_C);g.key(SDLK_F1);g.key(SDLK_ESCAPE);
+    require(g.mode()==Phase::Catalog,"La guida torna alla scheda");
+    g.key(SDLK_ESCAPE);
+    require(g.mode()==Phase::Setup&&g.selection()==Intensity,"Preparazione conservata");
     require(g.settings().field==duel::Field::Twin&&g.settings().strength==3&&
         g.settings().deployment==duel::Deployment::Close&&g.settings().wind==duel::Wind::Gusts,
         "Preparazione personalizzata");
@@ -163,7 +250,81 @@ void exercise(const Art& art,const fs::path& output) {
     g.key(SDLK_RETURN);capture("crinali");
     require(g.match().units[0].x>620&&g.match().units[1].x<1280&&g.match().ground!=art.base,
         "Schieramento e profilo");
-    std::cout<<"OK camera, tiro, ripristino, rivincita, allenamento. Colori mondo "
+    auto prepareAgain=[&]{
+        g.key(SDLK_ESCAPE);g.key(SDLK_DOWN);g.key(SDLK_DOWN);g.key(SDLK_RETURN);
+        g.key(SDLK_DOWN);g.key(SDLK_RETURN);
+        require(g.mode()==Phase::Setup,"Ritorno alla preparazione");
+    };
+    auto setupRow=[&](int row){
+        require(g.mode()==Phase::Setup,"Selezione in preparazione");
+        int delta=row-g.selection();
+        for(int i=0;i<std::abs(delta);++i)g.key(delta<0?SDLK_UP:SDLK_DOWN);
+        require(g.selection()==row,"Selezione opzione");
+    };
+    auto digits=[&](std::string code){
+        require(g.mode()==Phase::Seed,"Editor del seme");
+        for(char d:code)g.key(SDLK_0+d-'0');
+    };
+    prepareAgain();
+    const auto fixed=g.match().ground;
+    click(503,22);digits("317450");capture("seme-317450");
+    g.key(SDLK_R);click(210,500);
+    require(g.mode()==Phase::Setup&&g.selection()==Ada&&g.match().ground==fixed&&
+            g.settings().field==duel::Field::Twin&&g.mapCode().empty(),"Annullamento del seme");
+    g.key(SDLK_S);digits("999999");g.key(SDLK_BACKSPACE);g.key(SDLK_RETURN);
+    require(g.mapCode()=="999990","Cancellazione sesta cifra");
+    g.key(SDLK_S);digits("123456");g.key(SDLK_BACKSPACE);g.key(SDLK_BACKSPACE);
+    g.key(SDLK_HOME);g.key(SDLK_BACKSPACE);g.key(SDLK_RIGHT);g.key(SDLK_DELETE);
+    g.key(SDLK_RETURN);
+    require(g.mapCode()=="003400","Cancellazione senza rotazione sulla prima cifra");
+    g.key(SDLK_S);digits("123456");click(340,90);g.key(SDLK_BACKSPACE);
+    g.key(SDLK_END);g.key(SDLK_DELETE);g.key(SDLK_KP_9);g.key(SDLK_RETURN);
+    require(g.mapCode()=="023459","Cursore del mouse e riscrittura su Canc");
+    g.key(SDLK_S);g.key(SDLK_END);g.key(SDLK_BACKSPACE);g.key(SDLK_ESCAPE);
+    require(g.mapCode()=="023459","Annullamento della cancellazione");
+    g.key(SDLK_S);digits("000000");g.key(SDLK_MINUS);g.key(SDLK_RETURN);
+    require(g.mapCode()=="999999","Rotazione del seme dal minimo");
+    g.key(SDLK_RETURN);g.key(SDLK_PLUS);g.key(SDLK_RETURN);
+    require(g.mapCode()=="000000","Rotazione del seme dal massimo");
+    g.key(SDLK_RETURN);click(338,65);g.key(SDLK_RIGHT);g.key(SDLK_UP);g.key(SDLK_RIGHT);
+    g.key(SDLK_KP_1);g.key(SDLK_1);g.key(SDLK_KP_1);g.key(SDLK_1);
+    capture("seme-111111");click(723,501);
+    require(g.mapCode()=="111111","Inserimento con tastiera, mouse e tastierino");
+    click(584,SetupY+Terrain*SetupStep+10);digits("000631");g.key(SDLK_RETURN);
+    require(g.mapCode()=="000631"&&g.match().ground!=art.base,"Distinzione dalla cresta 631");
+    g.key(SDLK_RIGHT);
+    require(g.mapCode().empty()&&g.match().ground==art.base,"Cresta 631 fissa");
+    g.key(SDLK_LEFT);require(g.mapCode()=="000631","Seme ricordato");
+    g.key(SDLK_S);digits("792021");capture("seme-792021");
+    g.key(SDLK_RETURN);capture("seme-prepara");
+    g.key(SDLK_C);g.key(SDLK_RETURN);
+    const auto spire=duel::generateTerrain(art.base,792021);
+    require(g.mapCode()=="792021"&&g.match().ground==spire,"Profilo conservato dal catalogo");
+    setupRow(Begin);g.key(SDLK_RETURN);
+    require(!g.cpuTurn()&&g.match().ground==spire,"Partita su anteprima");
+    capture("seme-duello");
+    g.key(SDLK_H);g.key(SDLK_ESCAPE);capture("seme-pausa");g.key(SDLK_ESCAPE);g.key(SDLK_H);
+    g.key(SDLK_SPACE);g.step(6);g.key(SDLK_RETURN);
+    require(g.cpuTurn()&&g.mapCode()=="792021","Turno del computer sul seme");
+    for(int i=0;i<12&&g.mode()!=Phase::Over;++i){
+        if(g.cpuTurn())g.step(1.2);
+        else g.key(SDLK_SPACE);
+        g.step(6.);g.key(SDLK_RETURN);
+    }
+    require(g.mode()==Phase::Over&&g.mapCode()=="792021","Fine partita su seme");
+    capture("seme-fine");g.key(SDLK_RETURN);
+    require(g.cpuTurn()&&g.mapCode()=="792021"&&g.match().ground==spire,"Rivincita sul profilo integro");
+    capture("seme-rivincita");
+    prepareAgain();g.key(SDLK_S);digits("162950");capture("seme-162950");g.key(SDLK_RETURN);
+    setupRow(Mode);g.key(SDLK_RIGHT);setupRow(Begin);g.key(SDLK_RETURN);
+    const auto twin=duel::generateTerrain(art.base,162950);
+    require(g.practice()&&g.mapCode()=="162950"&&g.match().ground==twin,"Allenamento su seme");
+    g.key(SDLK_SPACE);g.step(6.);capture("seme-allenamento");g.key(SDLK_R);
+    require(g.mode()==Phase::Aim&&g.match().ground==twin&&g.mapCode()=="162950"&&
+        g.match().units[0].shell,"Profilo e scorta dopo R");
+    g.key(SDLK_ESCAPE);g.key(SDLK_DOWN);g.key(SDLK_DOWN);g.key(SDLK_RETURN);g.key(SDLK_RETURN);
+    require(g.match().ground==art.base&&g.mapCode().empty()&&!g.practice(),"Ripristino duello rapido");
+    std::cout<<"OK camera, catalogo, terreni, tiro, ripristino, rivincita, allenamento. Colori mondo "
              <<art.palette.nWorld<<", mezzi "<<art.palette.nUnits<<", HUD 32.\n";
 }
 }

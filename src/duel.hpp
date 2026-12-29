@@ -30,7 +30,8 @@ struct Aim {
 struct Point { double x=0,y=0; };
 struct Unit {
     Piece piece=Piece::Napoleon;
-    int x=0,y=0;   // centro orizzontale, y del primo pixel di terreno sotto l'appoggio
+    int x=0,y=0;   // origine locale alla base del mezzo
+    int pitch=0;   // gradi, positivi se il muso scende verso l’avversario
     int hp=4;
     bool cover=false, moved=false, shell=true, highReady=true;
     Aim aim{}; // memoria individuale, sempre valida al ritorno del turno
@@ -62,10 +63,15 @@ constexpr Barrel barrel(Piece p) {
 }
 
 // Operazioni pure di preparazione, anteprima e risoluzione.
+struct ShotStats { int radius,damage; };
+ShotStats stats(Shot shot);
 Match start(const Settings& options,const Profile& base);
 bool available(const Match&,Shot shot,bool move);
 bool canMove(const Match&);
 int moveTarget(const Match&);  // x nuova piazzola
+void settle(Unit&,int side,const Profile& ground);
+bool supported(const Unit&,int side,const Profile& ground);
+Point pivot(const Unit& unit,int side);
 Point muzzle(const Unit& unit,int side,int angle);
 Event play(Match& match,Aim command); // modifica atomica, Invalid => lascia tutto invariato
 }

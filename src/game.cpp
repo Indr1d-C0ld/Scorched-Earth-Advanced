@@ -8,13 +8,13 @@
 namespace sea {
 using namespace duel;
 
-Game::Game(const Art& resources):art(resources) {
-    state=duel::start(options,art.base);
+Game::Game(const Art& resources):art(resources) {resetField();}
+void Game::resetField() {
+    state=duel::start(options,generated?generateTerrain(art.base,seed):art.base);
     initial=state.ground;
 }
 void Game::start() {
-    state=duel::start(options,art.base);
-    initial=state.ground;
+    resetField();
     cursor=0;dialog=Dialog::None;view=Camera{};hud=true;
     turn();
 }
@@ -48,7 +48,8 @@ void Game::preset(int n) {
 }
 int Game::count() const {
     if(dialog==Dialog::Pause) return 4;
-    if(phase==Phase::Title||phase==Phase::Over) return 4;
+    if(phase==Phase::Title) return 5;
+    if(phase==Phase::Over) return 4;
     if(phase==Phase::Setup) return NumRows;
     return 0;
 }
@@ -59,7 +60,14 @@ void Game::setupOption(int row,int direction) {
     };
     switch(row){
     case Ada:case Berto:cycle(options.pieces[row],3);break;
-    case Terrain:cycle(options.field,5);break;
+    case Terrain:{
+        const int fields=int(Field::Saddle)+1;
+        int selected=generated?fields:int(options.field);
+        cycle(selected,fields+1);
+        generated=selected==fields;
+        options.field=generated?Field::Ridge:Field(selected);
+        break;
+    }
     case Deploy:cycle(options.deployment,4);break;
     case Weather:cycle(options.wind,4);break;
     case Intensity:
@@ -70,15 +78,14 @@ void Game::setupOption(int row,int direction) {
     case Mode:training=!training;if(training)cpu=false;break;
     case Opponent:cpu=!cpu;if(cpu)training=false;break;
     }
-    state=duel::start(options,art.base);
-    initial=state.ground;
+    resetField();
+}
+void Game::prepare(int row) {
+    if(swapped)std::swap(options.pieces[0],options.pieces[1]);
+    swapped=false;phase=Phase::Setup;cursor=row;view=Camera{};setupOption(-1,0);
 }
 void Game::choose(int row) {
     sound::play(sound::Cue::Confirm);
-    auto prepare=[this]{
-        if(swapped)std::swap(options.pieces[0],options.pieces[1]);
-        swapped=false;phase=Phase::Setup;cursor=0;view=Camera{};setupOption(-1,0);
-    };
     if(dialog==Dialog::Pause) {
         if(row==0) dialog=Dialog::None;
         if(row==1) {fromGuide=dialog;dialog=Dialog::Guide;}
@@ -86,13 +93,15 @@ void Game::choose(int row) {
         if(row==3) running=false;
     } else if(phase==Phase::Title) {
         switch(row) {
-        case 0:options=Settings{};cpu=training=false;assisted=true;swapped=false;start();break;
+        case 0:options=Settings{};cpu=training=generated=false;assisted=true;swapped=false;start();break;
         case 1:prepare();break;
-        case 2:fromGuide=dialog;dialog=Dialog::Guide;break;
-        case 3:running=false;break;
+        case 2:openCatalog();break;
+        case 3:fromGuide=dialog;dialog=Dialog::Guide;break;
+        case 4:running=false;break;
         }
     } else if(phase==Phase::Setup) {
         if(row==Begin) start();
+        else if(row==Terrain&&generated) openSeed();
         else if(row==Back) {phase=Phase::Title;cursor=1;}
         else setupOption(row,1);
     } else if(phase==Phase::Over) {
@@ -154,6 +163,10 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
         return;
     }
     if(k==SDLK_F1){fromGuide=dialog;dialog=Dialog::Guide;drag=false;return;}
+    if(phase==Phase::Catalog) {catalogKey(k,enter);return;}
+    if(phase==Phase::Seed) {seedKey(k,enter);return;}
+    if(phase==Phase::Setup&&k==SDLK_S){openSeed();return;}
+    if((phase==Phase::Setup||phase==Phase::Title)&&k==SDLK_C) {openCatalog();return;}
     if(k==SDLK_ESCAPE) {
         if(dialog==Dialog::Pause) dialog=Dialog::None;
         else if(phase==Phase::Title) running=false;
@@ -198,15 +211,20 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
 void Game::tap(float x,float y) {
     if(x<0||x>=Width||y<0||y>=Height) return;
     if(dialog==Dialog::Guide) {key(x<480?SDLK_TAB:SDLK_RETURN);return;}
+    if(phase==Phase::Catalog) {catalogTap(x,y);return;}
+    if(phase==Phase::Seed) {seedTap(x,y);return;}
     if(count()) {
         const bool setup=phase==Phase::Setup;
-        int top=dialog==Dialog::Pause?218:setup?SetupY:phase==Phase::Over?213:183;
+        if(setup&&x>=449&&x<557&&y>=11&&y<37){openSeed();return;}
+        if(setup&&x>=563&&x<724&&y>=11&&y<37){openCatalog();return;}
+        int top=dialog==Dialog::Pause?218:setup?SetupY:phase==Phase::Over?213:TitleY;
         int step=setup?SetupStep:36;
         if(y>=top && x>=(setup?236:310)&&x<(setup?724:650)) {
             int row=int(y-top)/step;
             if(row<count()){
                 if(setup&&row<Begin){
                     cursor=row;
+                    if(row==Terrain&&generated&&x>438&&x<690){openSeed();return;}
                     setupOption(row,x<480?-1:1);
                 } else choose(row);
             }
@@ -242,6 +260,8 @@ void Game::event(const SDL_Event& ev) {
         mouseX=ev.motion.x;mouseY=ev.motion.y;
         break;
     case SDL_EVENT_MOUSE_WHEEL:
+        if(phase==Phase::Catalog&&dialog==Dialog::None&&ev.wheel.y!=0)
+            key((ev.wheel.y>0)^(ev.wheel.direction==SDL_MOUSEWHEEL_FLIPPED)?SDLK_LEFT:SDLK_RIGHT);
         if(inMatch()&&dialog==Dialog::None&&ev.wheel.mouse_x>=0&&ev.wheel.mouse_x<Width&&
            ev.wheel.mouse_y>=0&&ev.wheel.mouse_y<Height)
             view.scale(std::exp2(ev.wheel.y*(ev.wheel.direction==SDL_MOUSEWHEEL_FLIPPED?-1.:1.)/6.),

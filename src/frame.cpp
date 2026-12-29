@@ -3,6 +3,7 @@
 #include <png.h>
 #include <algorithm>
 #include <array>
+#include <numbers>
 #include <stdexcept>
 #include <unordered_map>
 
@@ -184,8 +185,24 @@ void Frame::centered(int x,int y,std::string_view s,Index color,int scale) {
     text(x-chars*3*scale+scale/2,y,s,color,scale);
 }
 
-void Frame::sprite(const Image& image,const Camera& cam,int x,int y,bool flipped,bool small) {
+void Frame::sprite(const Image& image,const Camera& cam,int x,int y,bool flipped,bool small,int tilt) {
     double scale=cam.z*(small?2:1);
+    if(tilt) {
+        const double a=tilt*std::numbers::pi/180.;
+        const double cs=std::cos(a)/scale,sn=std::sin(a)/scale;
+        const int radius=int(std::ceil(std::hypot(image.w*.5,image.h)*scale));
+        const int cx=cam.screenX(x),cy=cam.screenY(y);
+        for(int j=std::max(0,cy-radius);j<std::min(h,cy+radius);++j) {
+            for(int i=std::max(0,cx-radius);i<std::min(w,cx+radius);++i) {
+                const double dx=i-cx+.5,dy=j-cy+.5;
+                const int col=int(std::floor(cs*dx+sn*dy))+image.w/2;
+                const int row=int(std::floor(cs*dy-sn*dx))+image.h;
+                if(unsigned(col)>=unsigned(image.w)||unsigned(row)>=unsigned(image.h))continue;
+                if(Index c=image.at(flipped?image.w-1-col:col,row))data[j*w+i]=c;
+            }
+        }
+        return;
+    }
     int left=cam.screenX(x)-int(std::round(image.w*scale/2));
     int bottom=cam.screenY(y);
     int right=left+int(std::round(image.w*scale)),top=bottom-int(std::round(image.h*scale));

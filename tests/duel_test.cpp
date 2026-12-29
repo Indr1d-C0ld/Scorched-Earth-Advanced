@@ -23,7 +23,7 @@ bool same(const Match& a, const Match& b) {
     for (int i : {0, 1}) {
         const Unit& u = a.units[i];
         const Unit& v = b.units[i];
-        if (u.piece != v.piece || u.x != v.x || u.y != v.y || u.hp != v.hp ||
+        if (u.piece != v.piece || u.x != v.x || u.y != v.y || u.pitch != v.pitch || u.hp != v.hp ||
             u.cover != v.cover || u.moved != v.moved || u.shell != v.shell ||
             u.highReady != v.highReady || !same(u.aim, v.aim)) return false;
     }
@@ -94,6 +94,36 @@ void ridge(const Profile& field) {
     check(m.units[0].hp == 0 && m.units[1].hp == 1 && m.ground == crater, "unexpected match state");
     invalid(m,reply);
     check(same(initial,start({},field)), "restart did not restore original match");
+}
+
+void supports() {
+    for(auto piece:{Piece::Ballista,Piece::Napoleon,Piece::Paladin}) {
+        int reference=0;
+        for(int side:{0,1}) {
+            Profile pit;
+            pit.fill(694);
+            Unit u;
+            u.x=side?1280:620;
+            u.piece=piece;
+            const int sign=side?-1:1;
+            for(int i=-3;i<110;++i)pit[u.x-side+i*sign]=724;
+            settle(u,side,pit);
+            check(supported(u,side,pit)&&u.pitch>0&&u.y>694,"asymmetric support");
+            if(side)check(u.pitch==reference,"unmirrored support");
+            reference=u.pitch;
+            const auto tip=muzzle(u,side,0);
+            const auto mount=pivot(u,side);
+            check(mount.y==tip.y&&std::abs(sign*(tip.x-mount.x)-barrel(piece).length)<1e-6,
+                  "aim must stay relative to horizon");
+            std::fill(pit.begin()+u.x-120,pit.begin()+u.x+120,750);
+            settle(u,side,pit);
+            check(u.pitch==0&&u.y==750&&supported(u,side,pit),"large crater");
+            --u.y;
+            check(!supported(u,side,pit),"floating unit");
+            u.y+=2;
+            check(!supported(u,side,pit),"buried unit");
+        }
+    }
 }
 
 void movementAndBorders(const Profile& field) {
@@ -246,8 +276,12 @@ void matrix(const Profile& field) {
                 check(p.path[k].x == q.path[k].x && p.path[k].y == q.path[k].y, "path diverged");
             for (int x=0; x<W; ++x)
                 check(m.ground[x] >= prior[x] && m.ground[x] <= H, "terrain grew or escaped");
-            for (auto& u:m.units)
-                check(u.hp >= 0 && u.hp <= 4 && u.y <= m.ground[u.x], "unsupported unit");
+            // The centre may sit in a hollow of the silhouette, e.g. behind
+            // a wheel. Check all occupied columns and require actual contact.
+            for (int side : {0,1}) {
+                const auto& u=m.units[side];
+                check(u.hp >= 0 && u.hp <= 4 && supported(u,side,m.ground), "unsupported unit");
+            }
         }
         check(m.winner >= 0 && m.winner <= 2, "invalid winner");
         ++count;
@@ -262,6 +296,7 @@ int main(int argc, char** argv) try {
     duel::Profile p{};
     for (auto& v:p)
         check(bool(input >> v) && v >= 0 && v <= duel::H, "bad height profile");
+    supports();
     ridge(p);
     movementAndBorders(p);
     routes(p);

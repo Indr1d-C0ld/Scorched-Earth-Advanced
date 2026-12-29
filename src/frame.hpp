@@ -42,6 +42,6 @@ struct Frame : Image {
     void panel(int x,int y,int width,int height);
     void text(int x,int y,std::string_view message,Index color=Ivory,int scale=2);
     void centered(int x,int y,std::string_view message,Index color=Ivory,int scale=2);
-    void sprite(const Image& sprite,const Camera& cam,int x,int y,bool flipped,bool small);
+    void sprite(const Image& sprite,const Camera& cam,int x,int y,bool flipped,bool small,int tilt=0);
 };
 }

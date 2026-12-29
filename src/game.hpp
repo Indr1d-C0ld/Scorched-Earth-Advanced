@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 #include "scene.hpp"
+#include "terrain.hpp"
 #include <SDL3/SDL.h>
 
 namespace sea {
-enum class Phase { Title, Setup, Aim, Action, Review, Over };
+enum class Phase { Title, Setup, Catalog, Seed, Aim, Action, Review, Over };
 enum class Dialog { None, Pause, Guide };
 enum SetupRow { Ada, Berto, Terrain, Deploy, Weather, Intensity, Move, Assist,
                 Mode, Opponent, Begin, Back, NumRows };
-constexpr int SetupY=127, SetupStep=29;
+constexpr int SetupY=127, SetupStep=29, TitleY=159;
 class Game {
 public:
     explicit Game(const Art& resources);
@@ -28,6 +29,7 @@ public:
     const duel::Event& trajectory() const {return prediction;}
     const duel::Aim& controls() const {return aim;}
     const duel::Settings& settings() const {return options;}
+    std::string mapCode() const {return generated?duel::terrainCode(seed):"";}
 private:
     const Art& art;
     duel::Settings options{};
@@ -36,6 +38,12 @@ private:
     duel::Aim aim{}, beforeMove{};
     duel::Event prediction{};
     Phase phase=Phase::Title;
+    Phase catalogOrigin=Phase::Title;
+    int catalogItem=0,catalogSide=0;
+    bool generated=false;
+    std::uint32_t seed=162950,draftSeed=0;
+    int digit=0;
+    bool typedLast=false;
     Dialog dialog=Dialog::None,fromGuide=Dialog::None;
     int cursor=0,pauseChoice=0;
     bool training=false,assisted=true,swapped=false,hud=true,drag=false,outline=false;
@@ -46,6 +54,16 @@ private:
     float mouseX=-1,mouseY=-1;
     int count() const;
     void setupOption(int row,int direction);
+    void prepare(int row=Ada);
+    void openCatalog();
+    void catalogKey(SDL_Keycode k,bool enter);
+    void catalogTap(float x,float y);
+    void drawCatalog(Frame&) const;
+    void resetField();
+    void openSeed();
+    void seedKey(SDL_Keycode k,bool enter);
+    void seedTap(float x,float y);
+    void drawSeed(Frame&) const;
     void choose(int row);
     void fire();
     void turn();

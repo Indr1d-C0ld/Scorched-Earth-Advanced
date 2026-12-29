@@ -85,15 +85,55 @@ void reshape(Profile& ground, const Profile& base, Field field) {
     }
 }
 
-void settle(Unit& u, const Profile& ground) {
-    // Bridge small holes. A unit drops only after losing all support.
-    int span = u.piece == Piece::Paladin ? 55 : 18;
-    u.y = *std::min_element(ground.begin() + u.x - span, ground.begin() + u.x + span + 1);
+// Lower outlines in the native sprite grid. Positive x faces the enemy.
+// The trail and curved wheel can support a gun on opposite sides of a hole.
+constexpr Point frame[]={{-35,0},{52,0}};
+constexpr Point carriage[]={{-70,-1},{-65,0},{-46,0},{-36,-5},{-10,-20},
+    {-6,-13},{-3,-9},{0,-6},{6,-2},{13,0},{22,0},{28,-2},{34,-5},
+    {39,-10},{43,-16},{45,-24}};
+constexpr Point tracks[]={{-105,-15},{-89,0},{37,0},{55,-14}};
+constexpr int limit=45;
+struct Footprint {
+    int first=110,last=-110;
+    std::array<int,220> bottom{};
+    template<std::size_t N>
+    void trace(const Point (&line)[N],int pitch) {
+        const double cs=std::cos(rad(pitch)),sn=std::sin(rad(pitch));
+        bottom.fill(-H);
+        for(std::size_t i=1;i<N;++i) {
+            const Point a=line[i-1],b=line[i];
+            const int count=int(4*std::hypot(b.x-a.x,b.y-a.y))+1;
+            for(int j=0;j<=count;++j) {
+                double x=std::lerp(a.x,b.x,double(j)/count);
+                double y=std::lerp(a.y,b.y,double(j)/count);
+                const int col=int(std::floor(x*cs-y*sn));
+                first=std::min(first,col);last=std::max(last,col);
+                int& z=bottom[col+110];
+                z=std::max(z,int(std::round(x*sn+y*cs)));
+            }
+        }
+    }
+};
+const Footprint& sole(Piece piece,int pitch) {
+    static const auto shapes=[] {
+        std::array<std::array<Footprint,2*limit+1>,3> table{};
+        for(int p=-limit;p<=limit;++p) {
+            table[0][p+limit].trace(frame,p);
+            table[1][p+limit].trace(carriage,p);
+            table[2][p+limit].trace(tracks,p);
+        }
+        return table;
+    }();
+    return shapes[int(piece)][pitch+limit];
 }
 
 bool intersects(const Unit& u, int side, Point p) {
-    const double forward = direction(side) * (p.x - u.x);
-    const double height = u.y - p.y;
+    const double dx = direction(side) * (p.x - u.x);
+    const double dy = p.y - u.y;
+    if(std::abs(dx)>128 || std::abs(dy)>128)return false;
+    const double cs=std::cos(rad(u.pitch)),sn=std::sin(rad(u.pitch));
+    const double forward=dx*cs+dy*sn;
+    const double height=dx*sn-dy*cs;
     if (height <= 0.) return false;
     switch (u.piece) {
     case Piece::Ballista:
@@ -116,7 +156,7 @@ void excavate(Match& m, Point p, int radius) {
         int bottom = std::min(H-1, int(p.y + .68*arc));
         m.ground[x] = std::max(m.ground[x], bottom);
     }
-    for (auto& u : m.units) settle(u, m.ground);
+    for (int side : {0,1}) settle(m.units[side], side, m.ground);
 }
 
 bool collide(Match& m, Event& e, Point p, Flight f) {
@@ -196,6 +236,55 @@ void endTurn(Match& m) {
 
 } // namespace
 
+void settle(Unit& u,int side,const Profile& ground) {
+    // Maximise the supported drop at fixed horizontal deployment. Keep the
+    // most stable contact, then the smallest inclination, when heights tie.
+    const int origin=u.x-side, sign=direction(side);
+    u.pitch=0;
+    u.y=-H;
+    bool balanced=false;
+    auto trySlope=[&](int angle) {
+        const auto& s=sole(u.piece,angle);
+        int y=H,lo=s.last,hi=s.first;
+        for(int i=s.first;i<=s.last;++i) {
+            const int x=std::clamp(origin+sign*i,0,W-1);
+            const int contact=ground[x]-s.bottom[110+i];
+            if(contact<y){ y=contact;lo=hi=i; }
+            else if(contact==y)hi=i;
+            if(y<u.y || (y==u.y && balanced))return false;
+        }
+        const bool spans=lo<0 && hi>=0;
+        if(y>u.y || spans) {
+            u.y=y;u.pitch=angle;balanced=spans;
+        }
+        return spans;
+    };
+    if(trySlope(0))return;
+    for(int p=1;p<=limit;++p) {
+        trySlope(p);
+        trySlope(-p);
+    }
+}
+
+bool supported(const Unit& u,int side,const Profile& ground) {
+    if(std::abs(u.pitch)>limit)return false;
+    const auto& s=sole(u.piece,u.pitch);
+    bool touches=false;
+    for(int i=s.first;i<=s.last;++i) {
+        const int x=u.x-side+direction(side)*i;
+        if(x<0||x>=W)return false;
+        int gap=ground[x]-u.y-s.bottom[110+i];
+        if(gap<0)return false;
+        if(gap==0)touches=true;
+    }
+    return touches;
+}
+
+ShotStats stats(Shot shot) {
+    const Flight f=flight(shot);
+    return {f.radius,f.damage};
+}
+
 Match start(const Settings& options, const Profile& base) {
     Match m;
     m.options = options;
@@ -211,7 +300,7 @@ Match start(const Settings& options, const Profile& base) {
         u.aim = opening(u.piece);
         u.cover = u.piece == Piece::Ballista;
         u.shell = u.piece == Piece::Napoleon;
-        settle(u, m.ground);
+        settle(u,side,m.ground);
     }
     return m;
 }
@@ -236,10 +325,18 @@ bool available(const Match& m, Shot shot, bool move) {
     return false;
 }
 
+Point pivot(const Unit& u,int side) {
+    const Barrel b=barrel(u.piece);
+    const double cs=std::cos(rad(u.pitch)),sn=std::sin(rad(u.pitch));
+    return {u.x+direction(side)*(cs*b.pivotX-sn*b.pivotY),
+            u.y+sn*b.pivotX+cs*b.pivotY};
+}
+
 Point muzzle(const Unit& u, int side, int angle) {
-    const Barrel b = barrel(u.piece);
-    return {u.x + direction(side)*(b.pivotX + b.length*std::cos(rad(angle))),
-            u.y + b.pivotY - b.length*std::sin(rad(angle))};
+    const auto p=pivot(u,side);
+    const double length=barrel(u.piece).length;
+    return {p.x + direction(side)*length*std::cos(rad(angle)),
+            p.y - length*std::sin(rad(angle))};
 }
 
 Event play(Match& m, Aim aim) {
@@ -252,7 +349,7 @@ Event play(Match& m, Aim aim) {
     if (aim.move) {
         u.x = moveTarget(m);
         u.cover = u.moved = true;
-        settle(u, m.ground);
+        settle(u,m.active,m.ground);
     }
     Event e;
     if (moveOnly) {
