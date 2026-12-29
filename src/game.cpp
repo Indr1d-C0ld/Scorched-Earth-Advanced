@@ -10,6 +10,7 @@ using namespace duel;
 
 Game::Game(const Art& resources):art(resources) {resetField();}
 void Game::resetField() {
+    memory.reset();
     options.terrainSeed=generated?seed:0;
     state=duel::start(options,generated?generateTerrain(art.base,seed):art.base);
     initial=state.ground;
@@ -30,7 +31,13 @@ void Game::turn() {
     winch[state.active]=-1.;
     aim=state.units[state.active].aim;
     aim.move=false;
-    if(cpuTurn()) aim=duel::chooseBot(state);
+    if(cpuTurn()){
+        if(controller==Controller::Corrector){
+            const auto choice=memory.choose(state,assisted);
+            aim=choice.aim;
+            intent=choice.intent;
+        }else aim=duel::chooseBot(state);
+    }
     preview();
 }
 void Game::preview() {
@@ -50,6 +57,7 @@ void Game::preview() {
     }
 }
 void Game::accept(){
+    if(descending&&controller==Controller::Corrector&&cpuTurn())memory.land(prediction);
     if(next.winner>=0) {
         if(series())score.record(swapped,next);
         phase=Phase::Over;cursor=0;view=Camera{};drag=false;
@@ -127,8 +135,8 @@ void Game::setupOption(int row,int direction) {
         break;
     case Move:options.movement=!options.movement;break;
     case Assist:assisted=!assisted;break;
-    case Mode:cycle(format,3);if(practice())cpu=false;break;
-    case Opponent:cpu=!cpu;if(cpu&&practice())format=Format::Duel;break;
+    case Mode:cycle(format,3);if(practice())controller=Controller::Local;break;
+    case Opponent:cycle(controller,3);if(hasComputer()&&practice())format=Format::Duel;break;
     }
     resetField();
 }
@@ -160,7 +168,7 @@ void Game::choose(int row) {
         if(row==3) running=false;
     } else if(phase==Phase::Title) {
         switch(row) {
-        case 0:players={0,1};options=Settings{};cpu=generated=false;format=Format::Duel;assisted=true;swapped=false;start();break;
+        case 0:players={0,1};options=Settings{};controller=Controller::Local;generated=false;format=Format::Duel;assisted=true;swapped=false;start();break;
         case 1:prepare();break;
         case 2:openCatalog();break;
         case 3:fromGuide=dialog;dialog=Dialog::Guide;break;
@@ -307,6 +315,9 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
             winch[state.active]=-1.;elapsed=0;phase=Phase::Aim;outline=false;noticeTime=0;preview();return;
         }
         if(enter){
+            // Only a confirmed command can be remembered. R and previews
+            // never pass this point. A pending shot is completed on landing.
+            if(controller==Controller::Corrector&&cpuTurn())memory.confirm(state,aim,prediction);
             if(willFall()){
                 state=next;
                 next=resolved;

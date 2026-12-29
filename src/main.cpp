@@ -152,7 +152,7 @@ void exerciseSeries(const Art& art,const fs::path& output) {
     // Also cover a local series with a full four-point comeback.
     g.key(SDLK_ESCAPE);click(480,PauseButtonsY+79);click(480,ConfirmButtonsY+44);
     require(g.mode()==Phase::Title,"Abbandono confermato");
-    g.key(SDLK_DOWN);g.key(SDLK_RETURN);row(Opponent);row(Begin);play(false);
+    g.key(SDLK_DOWN);g.key(SDLK_RETURN);row(Opponent,412);row(Begin);play(false);
     require(g.scores().outward==Pair{0,4},"Massimo scarto all'andata");
     shot("quattro");g.key(SDLK_RETURN);play(false);
     require(g.scores().returning==Pair{4,0}&&g.scores().winner()==2,"Rimonta e pari");
@@ -363,7 +363,7 @@ void exercisePlayers(const Art& art,const fs::path& output) {
     g.key(SDLK_SPACE);g.step(6.);g.key(SDLK_RETURN);
     require(g.cpuTurn()&&g.playerID(g.match().active)==0,"Ada al computer");shot("ada-cpu");
     g.key(SDLK_ESCAPE);g.key(SDLK_DOWN);g.key(SDLK_DOWN);g.key(SDLK_RETURN);
-    g.key(SDLK_DOWN);g.key(SDLK_RETURN);row(Opponent);
+    g.key(SDLK_DOWN);g.key(SDLK_RETURN);row(Opponent,260);
     row(Deploy);row(Weather);row(Intensity);row(Move);row(Assist);row(Mode);
     const auto custom=g.settings();
     g.key(SDLK_P);g.key(SDLK_LEFT);g.key(SDLK_TAB);g.key(SDLK_3);g.key(SDLK_RETURN);
@@ -392,7 +392,7 @@ void exercisePlayers(const Art& art,const fs::path& output) {
     play(false);shot("risultato");
     require(g.scores().returning==std::array<int,2>{0,4}&&g.scores().winner()==1,
             "Tito vince 4-1 con le regole originali");
-    g.key(SDLK_DOWN);g.key(SDLK_RETURN);row(Opponent);
+    g.key(SDLK_DOWN);g.key(SDLK_RETURN);row(Opponent,260);
     g.key(SDLK_P);g.key(SDLK_4);g.key(SDLK_RETURN);pair(3,2);
     row(Begin);play(false);g.key(SDLK_RETURN);
     pair(2,3);require(!g.cpuTurn(),"Nora apre localmente il ritorno");
@@ -927,6 +927,110 @@ void exerciseStrata(const Art& art,const fs::path& output){
             m.wind==opening.wind&&m.units[0].shell==opening.units[0].shell,"Scambio sulla stessa vena");
 }
 
+void exerciseCorrector(const Art& art,const fs::path& output){
+    using duel::Intent;
+    for(int test=0;test<4;++test){
+        Game g(art);
+        auto key=[&](SDL_Keycode k){g.key(k);};
+        auto image=[&](std::string name){
+            Frame f;g.draw(f);
+            if(!output.empty()&&!name.empty())f.save(output/("correttore-"+name+".png"),art.palette);
+            return f.data;
+        };
+        auto row=[&](int i,int x=696){
+            SDL_Event e{};e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;e.button.button=SDL_BUTTON_LEFT;
+            e.button.x=x;e.button.y=SetupY+SetupStep*i+10;g.event(e);
+        };
+        auto accept=[&]{
+            g.step(7.);require(g.mode()==Phase::Review,"Riepilogo del Correttore");
+            key(SDLK_RETURN);
+            if(g.mode()==Phase::Action)g.step(7.);
+        };
+        auto human=[&](int angle,int power,bool stone=false){
+            require(g.mode()==Phase::Aim&&!g.cpuTurn(),"Mira locale");
+            for(int i=0;i<100&&g.controls().angle!=angle;i++)key(g.controls().angle<angle?SDLK_UP:SDLK_DOWN);
+            for(int i=0;i<100&&g.controls().power!=power;i++)key(g.controls().power<power?SDLK_RIGHT:SDLK_LEFT);
+            if(stone)key(SDLK_TAB);
+            require(g.controls().angle==angle&&g.controls().power==power,"Mira di prova");
+            key(SDLK_SPACE);accept();
+        };
+        auto autoAim=[&](int angle,int power,Intent expected,std::string shot){
+            require(g.mode()==Phase::Aim&&g.cpuTurn()&&g.intention()==expected,"Intenzione del Correttore");
+            if(angle>=0)require(g.controls().angle==angle&&g.controls().power==power,"Mira del Correttore");
+            const auto before=g.confirmedShots();
+            const auto pixels=image(shot);
+            key(SDLK_H);
+            require(image(shot=="aumento"?"senza-aiuti":"")!=pixels,"H nasconde la decisione");
+            key(SDLK_H);key(SDLK_0);key(SDLK_UP);key(SDLK_TAB);key(SDLK_SPACE);
+            require(g.mode()==Phase::Aim&&g.camera().z==.5,"Camera libera durante la mira");
+            key(SDLK_1);
+            require(image("")==pixels,"Mira conservata");
+            for(int n=0;n<49;++n)g.step(.02);
+            require(g.mode()==Phase::Aim,"Non anticipare la mira");
+            g.step(.02);require(g.mode()==Phase::Action,"Partenza dopo un secondo");
+            g.step(7.);key(SDLK_R);
+            require(g.mode()==Phase::Review&&g.confirmedShots()==before,"Solo i tiri accettati entrano in memoria");
+            key(SDLK_RETURN);if(g.mode()==Phase::Action)g.step(7.);
+        };
+        key(SDLK_C);key(SDLK_4);key(SDLK_RETURN);
+        key(SDLK_C);key(SDLK_TAB);key(SDLK_5);key(SDLK_RETURN);
+        key(SDLK_S);for(char c:std::string("170343"))key(SDLK_0+c-'0');key(SDLK_RETURN);
+        key(SDLK_V);row(Deploy);
+        const bool series=test==1,repair=test==2;
+        if(!repair)row(Assist);
+        if(series)row(Mode,412);
+        if(series||repair)key(SDLK_R);
+        row(Opponent);require(g.opponent()==Controller::Classic,"Prima opzione al computer");
+        if(!test)image("classico");
+        key(SDLK_RIGHT);require(g.opponent()==Controller::Corrector,"Secondo stile");
+        key(SDLK_RIGHT);require(g.opponent()==Controller::Local,"Ciclo a tre");
+        row(Opponent,412);
+        require(g.opponent()==Controller::Corrector,"Scelta inversa col mouse");
+        if(!test)image("prepara");
+        if(test==3){
+            key(SDLK_ESCAPE);key(SDLK_S);key(SDLK_1);key(SDLK_RETURN);
+            require(g.opponent()==Controller::Classic&&!g.confirmedShots(),"Classico nelle sfide");
+            key(SDLK_ESCAPE);key(SDLK_DOWN);key(SDLK_DOWN);key(SDLK_RETURN);
+            require(g.opponent()==Controller::Corrector,"Ripristina stile personale");
+            key(SDLK_ESCAPE);key(SDLK_UP);key(SDLK_UP);key(SDLK_UP);key(SDLK_RETURN);
+            row(Mode);
+            require(g.practice()&&g.opponent()==Controller::Local,"Allenamento solo locale");
+            row(Begin);key(SDLK_SPACE);g.step(7.);key(SDLK_R);
+            require(g.mode()==Phase::Aim&&g.match().turn==1&&!g.confirmedShots(),"R non crea ricordi");
+            continue;
+        }
+        row(Begin);
+        if(repair){
+            human(69,94);
+            autoAim(23,74,Intent::LowArc,"basso");
+            human(7,100,true);
+            require(g.controls().gap>=0,"Risposta alla pietra");
+            autoAim(-1,0,Intent::Repair,"ripara");
+            require(g.match().turn==5&&!g.match().units[1].charge&&g.confirmedShots()==1,"Ripara non insegna un tiro");
+            continue;
+        }
+        human(67,95);autoAim(65,70,Intent::HighArc,series?"andata":"apertura");
+        require(g.confirmedShots()==1,"Memoria della prima coppia");
+        human(5,100);autoAim(65,70,Intent::Ready,series?"":"inversione");
+        human(67,90);autoAim(65,75,Intent::More,series?"":"aumento");
+        human(67,95);autoAim(65,70,Intent::Repeat,series?"":"ripeti");
+        require(g.mode()==Phase::Over&&g.confirmedShots()==4,"Quattro tiri confermati");
+        if(!series){
+            key(SDLK_DOWN);key(SDLK_RETURN);
+            require(!g.cpuTurn()&&!g.confirmedShots()&&g.match().turn==1,"Ripeti identica senza memoria");
+            human(67,95);autoAim(65,70,Intent::HighArc,"");
+            human(5,100);autoAim(65,70,Intent::Ready,"");
+            human(67,90);autoAim(65,75,Intent::More,"");
+            human(67,95);autoAim(65,70,Intent::Repeat,"");
+        }
+        key(SDLK_RETURN);
+        require(g.cpuTurn()&&g.match().active==0&&g.secondLeg()==series&&
+                g.opponent()==Controller::Corrector&&!g.confirmedShots(),"Nuova manche dal lato opposto");
+        image(series?"ritorno":"rivincita");
+    }
+    std::cout<<"OK Correttore, memoria per vento, R, sfida, riparazione, rivincita e cambio lato.\n";
+}
+
 void exercise(const Art& art,const fs::path& output) {
     Game g(art);
     Frame f;
@@ -937,6 +1041,7 @@ void exercise(const Art& art,const fs::path& output) {
         if(!output.empty()) f.save(output/(path+".png"),art.palette);
     };
     capture("menu");
+    exerciseCorrector(art,output);
     exerciseStrata(art,output);
     exerciseHwangja(art,output);
     exerciseRepair(art,output);

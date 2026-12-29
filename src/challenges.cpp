@@ -86,17 +86,17 @@ void Game::challengeTap(float x,float y){
     else if(x>=600&&x<912)key(SDLK_RETURN);
 }
 void Game::startChallenge(){
-    if(!challenge.active)personal={options,players,seed,format,generated,assisted,cpu,swapped,hud};
+    if(!challenge.active)personal={options,players,seed,format,generated,assisted,swapped,hud,controller};
     challenge.active=true;challenge.heavy=challenge.shots=0;challenge.violation.clear();
     const auto& card=cards[challenge.id];
     options=setup(card);seed=card.seed;
     players={challenge.id,card.rival};format=Format::Duel;
-    assisted=generated=cpu=true;swapped=false;
+    assisted=generated=true;controller=Controller::Classic;swapped=false;
     pauseChoice=0;start();
 }
 void Game::leaveChallenge(bool returnToCards){
     options=personal.options;players=personal.players;seed=personal.seed;format=personal.format;
-    generated=personal.generated;assisted=personal.assisted;cpu=personal.cpu;
+    generated=personal.generated;assisted=personal.assisted;controller=personal.controller;
     swapped=personal.swapped;hud=personal.hud;
     challenge.active=false;dialog=Dialog::None;pauseChoice=0;cursor=ChallengesRow;
     view=Camera{};drag=false;noticeTime=0;resetField();

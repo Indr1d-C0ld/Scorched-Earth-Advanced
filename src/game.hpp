@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 #include "scene.hpp"
+#include "corrector.hpp"
 #include "timing.hpp"
 #include "terrain.hpp"
 #include <SDL3/SDL.h>
@@ -8,6 +9,7 @@
 namespace sea {
 enum class Phase { Title, Challenges, Setup, Players, Catalog, Seed, Aim, Action, Review, Over };
 enum class Dialog { None, Pause, Guide, Abandon };
+enum class Controller { Local, Classic, Corrector };
 enum class Format { Duel, Practice, Series };
 
 // Columns always identify the two players. Guns and terrain stay on their side.
@@ -44,7 +46,11 @@ public:
     bool secondLeg() const { return series()&&swapped; }
     const SeriesScore& scores() const { return score; }
     bool hasTrebuchet() const {return options.pieces[0]==duel::Piece::Trebuchet||options.pieces[1]==duel::Piece::Trebuchet;}
-    bool cpuTurn() const { return cpu&&(state.active^int(swapped))==1; }
+    Controller opponent() const {return controller;}
+    bool hasComputer() const {return controller!=Controller::Local;}
+    std::size_t confirmedShots() const {return memory.count();}
+    duel::Intent intention() const {return intent;}
+    bool cpuTurn() const { return hasComputer()&&(state.active^int(swapped))==1; }
     int playerID(int side) const {return players[side^int(swapped)];}
     bool challengePassed() const;
     std::string challengeIssue() const;
@@ -68,7 +74,8 @@ private:
         std::array<int,2> players;
         std::uint32_t seed;
         Format format;
-        bool generated,assisted,cpu,swapped,hud;
+        bool generated,assisted,swapped,hud;
+        Controller controller;
     } personal{};
     struct Challenge {
         int id=0,shots=0,heavy=0;
@@ -123,7 +130,10 @@ private:
     Format format=Format::Duel;
     SeriesScore score;
     bool assisted=true,swapped=false,hud=true,drag=false,outline=false;
-    bool cpu=false,guideDetails=false,muted=false;
+    bool guideDetails=false,muted=false;
+    Controller controller=Controller::Local;
+    duel::Corrector memory;
+    duel::Intent intent=duel::Intent::Ready;
     double elapsed=0,noticeTime=0;
     std::string notice;
     Camera view;

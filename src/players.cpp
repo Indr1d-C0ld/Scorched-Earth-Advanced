@@ -88,7 +88,7 @@ void Game::drawBadges(Frame& f) const {
     for(int i=0;i<2;++i){
         int x=BadgeX+i*BadgeStep,cx=x+BadgeW/2;
         f.panel(x,BadgeY,BadgeW,BadgeH);
-        f.centered(cx,BadgeY+13,i&&cpu?"DX / CPU":i?"DX / LOCALE":"SX / LOCALE",colors[i]);
+        f.centered(cx,BadgeY+13,i&&hasComputer()?"DX / CPU":i?"DX / LOCALE":"SX / LOCALE",colors[i]);
         card(f,cx,BadgeY+37,players[i],i);
         f.centered(cx,BadgeY+176,full(i),Ivory);
         f.rect(x+10,BadgeY+197,BadgeW-20,22,Steel);
@@ -101,7 +101,7 @@ void Game::drawPausePair(Frame& f) const {
         const int x=267+i*221;
         portrait(f,x,174,players[player],i,0,1);
         std::string label=series()?std::string(first(player))+"  "+std::to_string(score.outward[player])+" PT":full(player);
-        if(cpu&&player==1)label+=" CPU";
+        if(hasComputer()&&player==1)label+=" CPU";
         f.text(x+33,179,label,colors[i]);
     }
 }
@@ -110,7 +110,7 @@ void Game::drawPlayers(Frame& f) const {
     f.panel(28,14,904,508);
     f.centered(480,34,"SCEGLI I CONCORRENTI",Cream,3);
     for(int i=0;i<2;++i){
-        std::string label=i?(cpu?"DX / CPU":"DX / LOCALE"):"SX / LOCALE";
+        std::string label=i?(hasComputer()?"DX / CPU":"DX / LOCALE"):"SX / LOCALE";
         label+="   ";label+=roster[draftPlayers[i]].name;
         button(f,X+440*i,TabY,428,(editing==i?"> ":"  ")+label,editing==i);
     }

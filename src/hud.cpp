@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "game.hpp"
 #include "venti.hpp"
+#include "intenzioni.hpp"
 #include <algorithm>
 #include <array>
 #include <string>
@@ -176,7 +177,7 @@ void Game::drawMenu(Frame& f) const {
              generated?"SEME "+mapCode():fields[int(options.field)],positions[int(options.deployment)],winds[int(options.wind)],
              calm?"NON ATTIVA":strengths[strength-1],
              options.movement?"ATTIVO":"DISATTIVO",assisted?"ARCADE":"TATTICA",
-             practice()?"ALLENAMENTO":series()?"ANDATA E RITORNO":"DUELLO",cpu?"COMPUTER":"LOCALE"};
+             practice()?"ALLENAMENTO":series()?"ANDATA E RITORNO":"DUELLO",intento::modi[int(controller)]};
         static_assert(std::size(values)==Begin&&std::size(labels)==Begin);
         for(int i=0;i<Begin;++i){
             int y=SetupY+SetupStep*i;
@@ -218,7 +219,8 @@ void Game::drawMenu(Frame& f) const {
     f.panel(146,493,668,36);
     hint(f,504,phase==Phase::Setup&&cursor==Weather&&options.twoWinds?"< >  SCAMBIA I VERSI INIZIALI    V  VENTO UNICO":
               phase==Phase::Setup&&cursor==Weather?"< >  SCEGLI IL VENTO    V  DUE VENTI":
-              phase==Phase::Setup&&hasTrebuchet()&&cpu?"COMPUTER IN PROVA  /  CONFRONTA POCHE MIRE":
+              phase==Phase::Setup&&cursor==Opponent?intento::aiuti[int(controller)]:
+              phase==Phase::Setup&&hasTrebuchet()&&controller==Controller::Classic?"COMPUTER IN PROVA  /  CONFRONTA POCHE MIRE":
               phase==Phase::Setup&&cursor==Terrain?"< >  PROFILO    S  SCEGLI IL SEME    ESC  INDIETRO":
               phase==Phase::Setup&&cursor==Intensity&&!options.twoWinds&&options.wind==Wind::Calm?"VENTO CALMO    SCEGLI UNA DIREZIONE O RAFFICHE":
               phase==Phase::Setup&&series()?"AL RITORNO SCAMBIATE I POSTI. I PEZZI RESTANO.":
@@ -279,7 +281,7 @@ void Game::drawHUD(Frame& f) const {
         int tx=x+(i?14:69);
         f.text(tx,18,name(i),active?Ivory:Silver);
         f.text(tx,38,pieces[int(unit.piece)],ink);
-        f.text(tx+114,42,cpu&&(i^int(swapped))?"CPU":"LOCALE",Silver,1);
+        f.text(tx+114,42,hasComputer()&&(i^int(swapped))?"CPU":"LOCALE",Silver,1);
         for(int j=0;j<4;++j){
             int bx=tx+21*j;
             f.rect(bx,56,18,8,Black);f.rect(bx+1,57,16,6,j<unit.hp?ink:Index(Steel));
@@ -335,7 +337,12 @@ void Game::drawHUD(Frame& f) const {
     }
     const Unit& u=state.units[state.active];
     if(cpuTurn()) {
-        if(hasTrebuchet()){
+        if(controller==Controller::Corrector){
+            string action=repairing()?"RIPARA CRESTA":movedOnly()?"MANOVRA":shots[int(aim.shot)];
+            if(assisted&&options.strata!=Strata::Off&&aim.shot!=Shot::Delayed&&prediction.kind==Hit::Ground)
+                action+=prediction.layer>=0?"    IMPATTO / ROCCIA":"    IMPATTO / TERRA";
+            intento::riga(f,intent,state.active==0,full(1),action.c_str(),repairing()&&!incoming());
+        }else if(hasTrebuchet()){
             f.centered(480,478,string(full(1))+"  /  CPU  /  "+(repairing()?"RIPARA CRESTA":movedOnly()?"MANOVRA":shots[int(aim.shot)]),Cream);
             const string why=next.winner==state.active?"PROVO A CHIUDERE SUBITO":
                 repairing()?"RIPARO LA CRESTA PER FERMARE IL MACIGNO":

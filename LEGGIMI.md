@@ -1,4 +1,4 @@
-# Scorched Earth Advanced · v0.1.0-alpha.8
+# Scorched Earth Advanced · v0.1.0-alpha.9
 
 ## Avvio
 
@@ -8,7 +8,26 @@ Su Linux x86-64 estrai tutta la cartella e avvia `./ScorchedEarthAdvanced`. Cons
 
 Se un cratere toglie appoggio alla ruota, alla base o ai cingoli, il mezzo può scendere e inclinarsi fino a 45°. Il perno si sposta con il mezzo. L’angolo di tiro resta riferito all’orizzonte. Controlla la mira dopo ogni scavo.
 
-**Prepara partita** mostra i mezzi e il profilo selezionato. Cambia la cresta 631 con il valico, la vetta, i due crinali o la sella laterale. Lo schieramento può essere classico, ravvicinato o avanzato su un solo lato. Con il vento attivo scegli tra tre intensità. In calma l’intensità è disabilitata e il valore scelto resta memorizzato per quando riattivi il vento. Le raffiche seguono la stessa sequenza a ogni nuova partita. In modalità Arcade vedi il punto di arrivo previsto. In modalità Tattica solo la prima parte della traiettoria.
+**Prepara partita** mostra i mezzi e il profilo selezionato. Cambia la cresta 631 con il valico, la vetta, i due crinali o la sella laterale. Lo schieramento può essere Classico, Ravvicinato o avanzato su un solo lato. Con il vento attivo scegli tra tre intensità. In calma l’intensità è disabilitata e il valore scelto resta memorizzato per quando riattivi il vento. Le raffiche seguono la stessa sequenza a ogni nuova partita. In modalità Arcade vedi il punto di arrivo previsto. In modalità Tattica solo la prima parte della traiettoria.
+
+**Il computer e la memoria dei tiri**
+
+Nella riga **Avversario** di Prepara partita usa le frecce o fai clic sui due lati. Da **Locale** un passo a destra seleziona **CPU Classico**, il computer abituale. Un altro passo seleziona **CPU Correttore**. Da **CPU Classico** premi **←** per tornare a **Locale**. Le Sfide usano sempre **CPU Classico**. Il Duello rapido e l'Allenamento restano locali.
+
+Il Correttore ricorda i propri tiri confermati e il vento di ciascuno. Con Due venti può tornare alla mira di quattro turni prima. Una nuova manche o rivincita azzera i ricordi. Durante il secondo di mira un segno e una frase spiegano la scelta. **H** nasconde entrambi. In Arcade il Correttore confronta le anteprime di poche mire. In Tattica si regola sui tiri già visti e sul terreno, senza conoscere l'impatto di una mira nuova. Vedi soltanto i primi punti dell'arco.
+
+**La prova del sesto turno.** Scegli il seme **170343**, schieramento **Ravvicinato**, Due venti con alto → 3 e basso ← 3 (**V**), Strati spenti, mira Tattica, modalità Duello. Schiera un trabucco a sinistra e lo Hwangja di CPU Correttore a destra. Tira sempre un Masso. Accetta con Invio ogni riepilogo, compresi quelli del computer.
+
+| Turno tuo | Angolo e forza | Risposta del Correttore |
+|---|---|---|
+| 1 | 67/95 | 65/70 si ferma nella terra. |
+| 3 | 5/100 | A venti invertiti 65/70 fa centro. |
+| 5 | 67/90 | Tornano le correnti iniziali. Al turno 6 il Correttore aumenta la forza a 75. Il tiro resta corto. |
+| 7 | 67/95 | Con le correnti del quarto turno ripete il centro a 65/70 e vince 0–2. |
+
+**Due risposte al Macigno.** Mantieni **CPU Correttore** e le altre impostazioni della prova del sesto turno. Passa alla mira **Arcade**. Ricomincia con il Masso a **69/94**, conferma i primi due turni e premi **Tab** per il Macigno a **7/100**. Con lo schieramento **Ravvicinato** la slitta ripara la cresta. Dopo la caduta del Macigno entrambi hanno ancora quattro punti.
+
+Ripeti cambiando soltanto lo schieramento in **Classico**. Il primo Masso ora colpisce e la risposta della slitta porta il punteggio sul 2–2. Al quarto turno il Correttore tira e vince 0–2 prima della caduta.
 
 **Strati**
 
@@ -16,9 +35,9 @@ In **Prepara partita** premi **G** o fai clic su **Strati** sotto il mezzo di de
 
 In Arcade la mira indica **TERRA** o **ROCCIA** al primo contatto previsto col suolo. In Tattica scopri il materiale all’impatto. **Ripara cresta** ripristina anche la roccia dello scavo scelto. **R** nel riepilogo di Allenamento ripristina l'intero turno, vena compresa.
 
-Prova il seme **170343** in Allenamento, Classico, Calmo, con un trabucco a sinistra e uno Hwangja a destra. Tira un Masso a **72/94**, osserva la polvere, premi **R** e confronta le schegge a **72/93**. Per vedere l’effetto sul passaggio premi di nuovo **R**, tira a **69/87** e conferma. Rispondi con la Palla a **85/100** e conferma. Il Masso a **7/98** si ferma sulla vena. Ripeti senza Strati per raggiungere la slitta.
+Prova il seme **170343** in Allenamento, schieramento Classico, vento Calmo, con un trabucco a sinistra e uno Hwangja a destra. Tira un Masso a **72/94**, osserva la polvere, premi **R** e confronta le schegge a **72/93**. Per vedere l’effetto sul passaggio premi di nuovo **R**, tira a **69/87** e conferma. Rispondi con la Palla a **85/100** e conferma. Il Masso a **7/98** si ferma sulla vena. Ripeti senza Strati per raggiungere la slitta.
 
-**Il passaggio sul 792021.** Scegli Allenamento, Classico, Calmo e Strati attivi. Schiera il Paladin a sinistra e il Napoleon a destra. Sul seme **792021** premi Tab per il **Pesante** e tira a **24/63**. Conferma con Invio. Dal Napoleon seleziona la **Palla piena** con Tab e tira a **29/63**. La roccia ferma la palla e le integrità restano 4–4. Nel riepilogo premi **R**, alza la mira a **60/77** e riprova. La palla scavalca la cresta per il 2–4. A Strati spenti entrambi i tiri raggiungono il Paladin.
+**Il passaggio sul 792021.** Scegli Allenamento, schieramento Classico, vento Calmo e Strati attivi. Schiera il Paladin a sinistra e il Napoleon a destra. Sul seme **792021** premi Tab per il **Pesante** e tira a **24/63**. Conferma con Invio. Dal Napoleon seleziona la **Palla piena** con Tab e tira a **29/63**. La roccia ferma la palla e le integrità restano 4–4. Nel riepilogo premi **R**, alza la mira a **60/77** e riprova. La palla scavalca la cresta per il 2–4. A Strati spenti entrambi i tiri raggiungono il Paladin.
 
 **H** nasconde anche il suggerimento sul materiale. La vena resta visibile nel terreno. Il materiale indicato nel riepilogo è quello toccato per primo, anche quando il tiro attraversa la terra e scava nella roccia. La previsione per un Macigno in volo può cambiare se prima della caduta qualcuno scava o ripara. La manche di ritorno ripristina la vena iniziale. Duello rapido e Sfide usano il terreno ordinario. Lascia **Strati spenti** per ripetere le altre guide alle condizioni originali.
 
@@ -45,7 +64,7 @@ Contano le azioni confermate con Spazio, Invio o il pulsante di azione in basso 
 
 **Concorrenti.** In Prepara partita premi P o fai clic su un ritratto. Scegli tra Ada Ferri, Berto Riva, Nora Sesti e Tito Bruni. Con Tab o un clic sulla barra superiore passi alla seconda persona. Le frecce e la rotella scorrono i volti liberi. I tasti 1–4 o un clic sulla scheda selezionano una persona. Scegliere quella già assegnata al rivale scambia i due posti. Invio conferma entrambe le scelte, Esc le annulla. Ogni coppia ha le stesse possibilità. Duello rapido ripristina Ada e Berto.
 
-Con **Avversario · Computer** la seconda persona scelta, inizialmente a destra, resta controllata dal computer anche dopo lo scambio dei lati. In **Allenamento** entrambi i lati sono controllati localmente e R permette di riprovare l'ultima scelta prima della conferma. Selezionare il computer disattiva l'allenamento e viceversa.
+Con **CPU Classico** o **CPU Correttore** la seconda persona scelta, inizialmente a destra, resta controllata dal computer anche dopo lo scambio dei lati. In **Allenamento** entrambi i lati sono controllati localmente e R permette di riprovare l'ultima scelta prima della conferma. Selezionare il computer disattiva l'allenamento e viceversa.
 
 **Andata e ritorno.** In Prepara partita scegli Modalità e premi ← da Duello. Scegli i mezzi delle due piazzole, imposta l'avversario locale o il computer, poi seleziona Inizia serie. Nell'andata apre chi è a sinistra. Nel ritorno scambiatevi i posti. I mezzi restano sulle loro piazzole. Apre il ritorno chi era a destra, anche se controllato dal computer. Il terreno torna integro e ripartono le condizioni iniziali, comprese le raffiche e le scorte.
 
@@ -125,7 +144,26 @@ Le dimensioni e i valori di partita sono di fantasia. Il generatore varia il ril
 
 Extract the entire folder on x86-64 Linux. Run `./ScorchedEarthAdvanced` and keep `assets` beside the executable. Requires a graphical desktop, SDL 3.2 or newer, libpng 1.6 and the standard C++ runtime. The reference system is Debian 13. The interface is in Italian. Audio is optional. This game runs offline.
 
-Choose **Duello rapido** for a local two-player match. Open **Prepara partita** to pick equipment, one of five terrain profiles, four deployments, wind direction and strength, movement and aiming assistance. Calm disables the wind strength control and keeps its previous selection. The preview shows the selected terrain and starting positions. Set **Avversario** to **Computer** to put the second player, initially on the right, under computer control even after a side swap. **Allenamento** gives you both sides and lets you retry a turn before accepting. Practice mode and computer play are mutually exclusive. A player wins by reducing the opponent to zero integrity or by having more integrity after turn 12. Equal scores give a draw.
+Choose **Duello rapido** for a local two-player match. Open **Prepara partita** to pick equipment, one of five terrain profiles, four deployments, wind direction and strength, movement and aiming assistance. Calm disables the wind strength control and keeps its previous selection. The preview shows the selected terrain and starting positions. Set **Avversario** to **CPU Classico** or **CPU Correttore** to put the second player, initially on the right, under computer control even after a side swap. **Allenamento** gives you both sides and lets you retry a turn before accepting. Practice mode and computer play are mutually exclusive. A player wins by reducing the opponent to zero integrity or by having more integrity after turn 12. Equal scores give a draw.
+
+**Computer opponents and shot memory**
+
+On the **Avversario** row in Prepara partita, use the arrows or click either side. From **Locale**, move one step right for **CPU Classico**, the original computer opponent. Move one more step for **CPU Correttore**. From **CPU Classico** press **←** to return to **Locale**. Challenges always use **CPU Classico**. Quick duels and practice stay local.
+
+Correttore remembers its own confirmed shots and the wind for each one. With Due venti it may return to a shot from four turns ago. A new leg or rematch clears the memory. An icon and a short message explain the choice during the one second spent aiming. **H** hides both. In Arcade it compares previews of a few settings. In Tattica it relies on past shots and the landscape, without knowing where an untried shot will land. Only the first aiming dots are shown.
+
+**The sixth turn.** Choose seed **170343**, **Ravvicinato** deployment, Due venti with upper → 3 and lower ← 3 (**V**), Strati off, Tattica aiming and Duello. Place the trebuchet on the left and CPU Correttore with the Hwangja on the right. Always fire a Masso. Press Enter at every review, including the computer's.
+
+| Your turn | Angle and power | Computer reply |
+|---|---|---|
+| 1 | 67/95 | 65/70 falls short. |
+| 3 | 5/100 | With the currents reversed, 65/70 hits. |
+| 5 | 67/90 | The first currents return. On turn 6 the computer raises power to 75. Its shot still falls short. |
+| 7 | 67/95 | With the currents from turn 4 it repeats 65/70 and wins 0–2. |
+
+**Two replies to a Macigno.** Keep **CPU Correttore** and the other settings from the sixth turn exercise. Switch to **Arcade** aiming. Start over with a Masso at **69/94**, confirm the first two turns and press **Tab** to select a Macigno at **7/100**. With **Ravvicinato** deployment, the sled repairs the ridge. Both players still have four points after the Macigno lands.
+
+Repeat, changing only the deployment to **Classico**. This time the opening Masso hits, and the sled's reply ties the score at 2–2. On turn 4 the computer fires and wins 0–2 before the Macigno lands.
 
 **Strati · Terrain layers**
 
@@ -135,7 +173,7 @@ Arcade aiming shows **TERRA** (soil) or **ROCCIA** (rock) at the predicted first
 
 Try seed **170343** in Allenamento with Classico deployment, Calmo wind, a trebuchet on the left and a Hwangja on the right. Fire a Masso at **72/94**, watch the dust, press **R** and compare the chips at **72/93**. To test clearance, press **R** again, fire at **69/87** and confirm. Reply with Palla at **85/100** and confirm. A Masso at **7/98** strikes the seam. Repeat with Strati off to reach the sled.
 
-**Clearing the ridge on 792021.** Choose Allenamento, Classico, Calmo and enable Strati. Put the Paladin on the left and the Napoleon on the right. Select seed **792021**. Press Tab for **Pesante** and fire at **24/63**. Confirm with Enter. On the Napoleon, press Tab for **Palla piena** and fire at **29/63**. The rock stops the shot and both sides still have four points. Press **R** at the review and try **60/77**. The ball clears the ridge for 2–4. With Strati off both shots reach the Paladin.
+**Clearing the ridge on 792021.** Choose Allenamento, Classico deployment and Calmo wind, then enable Strati. Put the Paladin on the left and the Napoleon on the right. Select seed **792021**. Press Tab for **Pesante** and fire at **24/63**. Confirm with Enter. On the Napoleon, press Tab for **Palla piena** and fire at **29/63**. The rock stops the shot and both sides still have four points. Press **R** at the review and try **60/77**. The ball clears the ridge for 2–4. With Strati off both shots reach the Paladin.
 
 **H** hides the material hint along with the other panels. The seam remains visible in the landscape. The review shows the first material struck, even when a shot cuts through soil into rock. Digging or repairing before a Macigno lands can change the forecast. The return leg restores the original seam. Duello rapido and Sfide use ordinary terrain. Leave **Strati off** for the other walkthroughs to reproduce their original conditions.
 
@@ -229,4 +267,4 @@ The code stays visible during play, on the pause screen even with the HUD hidden
 
 [GNU GPL versione 3 / GNU GPL version 3](LICENSE) · GPL-3.0-only
 
-[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.8`
+[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.9`

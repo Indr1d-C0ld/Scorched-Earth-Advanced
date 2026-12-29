@@ -1,11 +1,11 @@
 # Scorched Earth Advanced
 
-**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.8) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
+**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.9) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
 
-![A trebuchet throws twice over the Dolomites. The first shot kicks up soil and the second scatters chips of rock.](docs/images/strati.gif)
+![Berto adjusts his aim as the two winds change over Capo Rame.](docs/images/correttore.gif)
 
-*Dolomites, seed 170343. Press **R** in practice, lower power from 94 to 93 and keep the angle at 72. Watch what flies off the ridge. [Seventh alpha](docs/images/ripara-cresta.gif) · [Fifth alpha](docs/images/turno-di-risposta.gif) · [First alpha](docs/images/il-secondo-colpo.gif).*<br>
-*Dolomiti, seme 170343. In Allenamento premi **R**, abbassa la forza da 94 a 93 e lascia l'angolo a 72. Osserva cosa si stacca dalla cresta. [Settima alfa](docs/images/ripara-cresta.gif) · [Quinta alfa](docs/images/turno-di-risposta.gif) · [Prima alfa](docs/images/il-secondo-colpo.gif).*
+*Capo Rame, seed 170343. Watch Berto’s four turns with the human turns cut out. The wind on turn 6 matches turn 2. On turn 8 it matches turn 4. [Eighth alpha](docs/images/strati.gif) · [Seventh alpha](docs/images/ripara-cresta.gif) · [Fifth alpha](docs/images/turno-di-risposta.gif) · [First alpha](docs/images/il-secondo-colpo.gif).*<br>
+*Capo Rame, seme 170343. Nella ripresa vedi solo i quattro turni di Berto. Al sesto ritrova il vento del secondo. All’ottavo quello del quarto. [Ottava alfa](docs/images/strati.gif) · [Settima alfa](docs/images/ripara-cresta.gif) · [Quinta alfa](docs/images/turno-di-risposta.gif) · [Prima alfa](docs/images/il-secondo-colpo.gif).*
 
 ## English
 
@@ -13,18 +13,18 @@
 
 Scorched Earth Advanced is an independent turn-based artillery game inspired by the pick-up-and-play duels of the MS-DOS era. Choose a machine, read the landscape and pass the controls to a friend or play against the computer. Every shot can open a path for either player.
 
-**Playable alpha · v0.1.0-alpha.8** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
+**Playable alpha · v0.1.0-alpha.9** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
 
-**New in the eighth alpha** — Press **G** in setup to try [Layers](#layers). A vein of rock can leave just enough of a ridge standing to stop the return shot. Try [two paths over the same notch](#can-the-low-shot-get-through).
+**New in the ninth alpha** — Try [CPU Correttore](#which-shot-does-berto-remember). Berto can adjust an earlier miss or repeat a hit when the same winds return. Watch the sign beside his name as he aims.
 
 ![A duel at sunset beneath the lighthouse at Capo Rame.](docs/images/costa-duello.png)
 
 ### Get into the game
 
-1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.8). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
+1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.9). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
 2. Run `./ScorchedEarthAdvanced` from that directory. You need a graphical desktop, SDL 3.2 or newer, libpng 1.6 and the standard C++ runtime. The reference build uses Debian 13. Audio is optional.
 3. Pick **Duello rapido** for a local two-player match. Leave the first aim alone and press **Space**. After the explosion, press **Tab** to compare the old ridge with the new one. **Enter** passes the turn.
-4. For a solo match, open **Prepara partita** and set **Avversario** to **Computer**. The computer controls the second player even after a change of sides.
+4. For a solo match, open **Prepara partita**. On **Avversario**, press **→** once from **Locale** for **CPU Classico** or twice for [CPU Correttore](docs/images/correttore-prepara.png). The computer controls the second player even after a change of sides. Challenges always use CPU Classico.
 
 | Before the shot · Prima del tiro | After the shot · Dopo il tiro |
 |---|---|
@@ -51,6 +51,31 @@ Ada has one shell that can dig deeply into the ridge. If she fires it now, Berto
 | [Hwangja Chongtong](docs/images/catalogo-hwangja.png) | Can rebuild one gap in the ridge | Fixed sled, no starting cover, rebuilding costs a turn |
 
 Each side starts with four points of integrity. Cover absorbs one point on the next hit. Bring your opponent to zero, or keep more integrity at the end of twelve individual turns. Equal scores at the limit give a draw.
+
+### Which shot does Berto remember?
+
+**CPU Correttore** keeps track of its own shots in the current game. Watch the two wind arrows. When the wind changes, the most useful shot to remember might be two attempts back.
+
+1. In **Prepara partita**, choose **C**, **4**, **Enter** on the first row for the trebuchet and **C**, **5**, **Enter** on the second for the Hwangja. Keep Ada on the left and Berto on the right. Press **S**, enter **170343** and confirm.
+2. Select **Ravvicinato** deployment, **Tattica** aiming and **Duello**. Set **Strati** to **No**. Use **V** to enable **Due venti**, starting with the upper wind blowing right and the lower wind blowing left, both at 3. On the **Avversario** row, move right twice from **Locale**, past **CPU Classico** to **CPU Correttore**.
+3. Choose **Inizia duello**. Press **Space** to launch each **Masso**. Set the angle and power to **67/95**, **5/100**, **67/90** and **67/95**, in that order. Press **Enter** at each result screen, including Berto's. Watch his aim on turns 2 and 4. Which shot would you expect him to change on turn 6?
+
+<details><summary>Compare Berto's four replies</summary>
+
+| Turn | Upper and lower winds | Berto's reply |
+|---|---|---|
+| 2 | → ← | 65/70 falls short. |
+| 4 | ← → | The same shot hits. |
+| 6 | → ← | Berto adds five power to the shot from turn 2. At 65/75 he still falls short. |
+| 8 | ← → | He repeats the hit from turn 4 at 65/70 and wins 0–2. |
+
+Berto starts each leg and rematch with a clean slate. The short message during aim explains his choice. Press **H** to hide the display.
+
+</details>
+
+**Would he repair the ridge?** From **Vince Berto Riva**, press **↓, ↓, Enter** for **Prepara partita**. Keep the same setup, switch to **Arcade** and start a fresh duel. Throw a **Masso** at **69/94**. After Berto replies, press **Tab** for **Macigno** and launch at **7/100**. Watch what he does before the boulder falls. After the boulder lands on turn 5, use **Esc → Menu → Prepara partita**. On **Schieramento**, press **←** once for **Classico** and repeat the two throws. Keep **CPU Correttore** as your opponent. In the closer deployment Berto repairs the ridge. In the standard deployment he can win before the boulder lands.
+
+[Turn 6](docs/images/correttore-aumento.png) · [Turn 8](docs/images/correttore-ripeti.png) · [Repair](docs/images/correttore-ripara.png)
 
 ### Layers
 
@@ -132,7 +157,7 @@ The ballista starts with cover. [Opening with Masso](docs/images/trabucco-masso.
 
 Open **Prepara partita** and press **P**, or click either portrait. Pick a face with **1–4**. Press **Tab** to pick for the other seat. Choosing the same face swaps the two players. **Enter** confirms the pair and **Esc** restores the previous one.
 
-Try **3, Tab, 4, Enter** for Nora Sesti against Tito Bruni. Set **Avversario** to **Computer** and choose **Andata e ritorno**. In the first match, look for Tito on the right. When the players swap sides, he opens from the left and the computer still controls him. The portraits react to hits and victories. Each player gets the same capabilities with a given machine.
+Try **3, Tab, 4, Enter** for Nora Sesti against Tito Bruni. Set **Avversario** to **CPU Classico** and choose **Andata e ritorno**. In the first match, look for Tito on the right. When the players swap sides, he opens from the left and the computer still controls him. The portraits react to hits and victories. Each player gets the same capabilities with a given machine.
 
 **Duello rapido** still opens a local match between Ada Ferri and Berto Riva.
 
@@ -206,7 +231,7 @@ Each player scores their remaining integrity at the end of each leg. The higher 
 
 ### The turn nine challenge
 
-1. Start a fresh session. Open **Prepara partita**, press **S**, type **000358** and press **Enter**. Change only **Avversario** to **Computer**. Leave **Modalità** on **Duello** for the first attempt.
+1. Start a fresh session. Open **Prepara partita**, press **S**, type **000358** and press **Enter**. Change only **Avversario** to **CPU Classico**. Leave **Modalità** on **Duello** for the first attempt.
 2. Fire with **Space** and accept each turn with **Enter**. Keep Ada's initial settings. On turn eight, Berto digs under the Napoleon's wheel. At the start of turn nine, press **2** for a close look. The barrel still aims relative to the horizon, but the shot starts lower.
 3. Press **1** to see the duel again. Try the shot unchanged. Then choose **Ripeti identica** and make just one adjustment on turn nine.
 
@@ -251,18 +276,18 @@ The [second alpha's turn seven challenge](https://github.com/Indr1d-C0ld/Scorche
 
 Scorched Earth Advanced è un gioco indipendente di artiglieria a turni ispirato all'immediatezza dei duelli per MS-DOS. Scegli il pezzo, osserva il paesaggio e passa i comandi a un amico oppure affronta il computer. Ogni colpo può aprire un varco per entrambi.
 
-**Alfa giocabile · v0.1.0-alpha.8** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
+**Alfa giocabile · v0.1.0-alpha.9** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
 
-**Novità dell'ottava alfa** — Premi **G** in preparazione per provare [Strati](#strati). Una vena di roccia può lasciare in piedi quanto basta della cresta per fermare la risposta. Prova [due traiettorie sulla stessa breccia](#il-tiro-basso-trova-un-varco).
+**Novità della nona alfa** — Prova [CPU Correttore](#quale-tiro-ricorda-berto). Quando ritrova gli stessi venti, Berto può correggere un tiro corto o ripetere un centro. Durante la mira osserva il segno accanto al nome.
 
 ![Il faro di Capo Rame al tramonto e la scelta del paesaggio.](docs/images/costa-prepara.png)
 
 ### Prima partita
 
-1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.8). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
+1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.9). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
 2. Avvia `./ScorchedEarthAdvanced` dalla cartella estratta. Occorrono un desktop grafico, SDL 3.2 o successiva, libpng 1.6 e il runtime C++ di sistema. Il sistema di riferimento è Debian 13. L'audio è facoltativo.
 3. Seleziona **Duello rapido** per giocare in due sullo stesso computer. Lascia la mira iniziale e premi **Spazio**. Dopo l'esplosione confronta la cresta con il vecchio profilo usando **Tab**. Con **Invio** passi la mano.
-4. Per giocare da solo apri **Prepara partita** e scegli **Avversario → Computer**. Il computer guida il secondo concorrente anche nella rivincita a lati invertiti.
+4. Per giocare da solo apri **Prepara partita**. Sulla riga **Avversario**, da **Locale** premi **→** una volta per **CPU Classico** o due per [CPU Correttore](docs/images/correttore-prepara.png). Il computer guida il secondo concorrente anche a lati invertiti. Le sfide usano sempre CPU Classico.
 
 ### La prima scelta
 
@@ -281,6 +306,31 @@ Ada ha una sola granata capace di scavare a fondo. Se la usa subito, il primo a 
 | Hwangja Chongtong | Può riparare una breccia nella cresta | Slitta fissa, nessun riparo iniziale, riparare costa un turno |
 
 Ogni lato parte con quattro punti d'integrità. Il riparo assorbe un punto al prossimo centro. Vince chi azzera l'avversario o conserva più integrità al termine di dodici turni individuali. A parità si pareggia.
+
+### Quale tiro ricorda Berto?
+
+**CPU Correttore** ricorda i propri tiri nella partita in corso. Osserva le due frecce del vento. Quando le correnti si invertono, la mira più utile può risalire a due tentativi prima.
+
+1. In **Prepara partita** scegli **C**, **4**, **Invio** sulla prima riga per il trabucco e **C**, **5**, **Invio** sulla seconda per lo Hwangja. Lascia Ada a sinistra e Berto a destra. Premi **S**, digita **170343** e conferma.
+2. Scegli schieramento **Ravvicinato**, mira **Tattica** e modalità **Duello**. Lascia **Strati** su **No**. Con **V** attiva **Due venti** e parti col vento alto verso destra e quello basso verso sinistra, entrambi a 3. Sulla riga **Avversario**, da **Locale** premi due volte la freccia destra per passare da **CPU Classico** a **CPU Correttore**.
+3. Scegli **Inizia duello**. Premi **Spazio** per ciascun lancio del **Masso**. Imposta angolo e forza nell’ordine **67/95**, **5/100**, **67/90** e **67/95**. Premi **Invio** dopo ogni riepilogo, compresi quelli di Berto. Osserva la sua mira al secondo e al quarto turno. Quale dei due tiri ti aspetti che corregga al sesto?
+
+<details><summary>Confronta le quattro risposte di Berto</summary>
+
+| Turno | Vento alto e basso | Risposta di Berto |
+|---|---|---|
+| 2 | → ← | Il tiro a 65/70 è corto. |
+| 4 | ← → | Con la stessa mira fa centro. |
+| 6 | → ← | Berto aggiunge cinque punti di forza al tiro del secondo turno. A 65/75 è ancora corto. |
+| 8 | ← → | Ripete il centro del quarto turno a 65/70 e vince 0–2. |
+
+A ogni manche e rivincita Berto riparte senza ricordi. Durante la mira una breve frase spiega la sua scelta. Con **H** puoi nascondere le indicazioni.
+
+</details>
+
+**Gli conviene riparare la cresta?** Da **Vince Berto Riva** premi **↓, ↓, Invio** per tornare a **Prepara partita**. Passa alla mira **Arcade** e avvia un nuovo duello lasciando il resto invariato. Lancia un **Masso** a **69/94**. Dopo la risposta di Berto premi **Tab** per il **Macigno** e lancialo a **7/100**. Guarda cosa fa Berto prima della caduta. Dopo la caduta al turno 5 scegli **Esc → Menu → Prepara partita**. Su **Schieramento** premi **←** una volta per scegliere **Classico** e ripeti i due lanci. Lascia **CPU Correttore** come avversario. A distanza ravvicinata Berto ripara la cresta. Con lo schieramento classico riesce a vincere prima che cada la pietra.
+
+[Turno 6](docs/images/correttore-aumento.png) · [Turno 8](docs/images/correttore-ripeti.png) · [Riparazione](docs/images/correttore-ripara.png)
 
 ### Strati
 
@@ -362,7 +412,7 @@ La ballista parte al riparo. [Aprendo col Masso](docs/images/trabucco-masso.png)
 
 In **Prepara partita** premi **P** o fai clic su uno dei due ritratti. Scegli un volto con **1–4** e premi **Tab** per passare all'altra postazione. Se scegli un volto già assegnato, i due concorrenti si scambiano. **Invio** conferma la coppia ed **Esc** ripristina la precedente.
 
-Prova **3, Tab, 4, Invio** per schierare Nora Sesti contro Tito Bruni. Imposta **Avversario** su **Computer** e scegli **Andata e ritorno**. All'andata trovi Tito sulla destra. Al ritorno apre lui da sinistra, sempre guidato dal computer. I ritratti reagiscono ai colpi e alla vittoria. A parità di mezzo, ogni concorrente ha le stesse possibilità.
+Prova **3, Tab, 4, Invio** per schierare Nora Sesti contro Tito Bruni. Imposta **Avversario** su **CPU Classico** e scegli **Andata e ritorno**. All'andata trovi Tito sulla destra. Al ritorno apre lui da sinistra, sempre guidato dal computer. I ritratti reagiscono ai colpi e alla vittoria. A parità di mezzo, ogni concorrente ha le stesse possibilità.
 
 **Duello rapido** continua ad aprire una partita locale tra Ada Ferri e Berto Riva.
 
@@ -442,7 +492,7 @@ Ogni concorrente somma l'integrità che conserva alla fine di ciascuna manche. S
 
 ### La sfida del nono turno
 
-1. Avvia il gioco, apri **Prepara partita**, premi **S**, digita **000358** e premi **Invio**. Cambia soltanto **Avversario** in **Computer**. Per la prima prova lascia **Modalità** su **Duello**.
+1. Avvia il gioco, apri **Prepara partita**, premi **S**, digita **000358** e premi **Invio**. Cambia soltanto **Avversario** in **CPU Classico**. Per la prima prova lascia **Modalità** su **Duello**.
 2. Spara con **Spazio** e accetta ogni turno con **Invio**. Mantieni la mira iniziale di Ada. All'ottavo turno Berto scava sotto la ruota del Napoleon. All'inizio del nono premi **2** per osservare il pezzo da vicino. L'angolo di tiro resta riferito all'orizzonte, ma il colpo parte più in basso.
 3. Premi **1** per tornare alla vista del duello. Prova il tiro senza modifiche. Scegli poi **Ripeti identica** e cambia una sola regolazione al nono turno.
 
