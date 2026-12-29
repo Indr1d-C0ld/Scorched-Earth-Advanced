@@ -109,12 +109,17 @@ void Game::drawField(Frame& f) const {
     const auto& shown=after?next:state;
     Profile surface;
     const bool digging=shot&&after&&prediction.kind==Hit::Ground&&since<.28;
-    if(digging) {
+    if(shot&&repairing()) {
+        double k=ease(elapsed/.46);
+        for(int i=0;i<W;++i)surface[i]=mix(state.ground[i],next.ground[i],k);
+        art.land(f,view,surface,initial,coast);
+    }else if(digging) {
         double k=ease(since/.275);
         for(int i=0;i<W;++i)surface[i]=mix(state.ground[i],next.ground[i],k);
         art.land(f,view,surface,initial,coast);
     } else art.land(f,view,shown.ground,initial,coast);
-    if(after&&outline) {
+    if(before&&repairing()&&hud)drawCut(f);
+    if(after&&outline&&hud) {
         for(int x=0;x<W;++x) if(state.ground[x]!=next.ground[x]&&(x%8<5)) {
             int y=view.screenY(state.ground[x]);
             int l=view.screenX(x),r=view.screenX(x+1);
@@ -136,7 +141,8 @@ void Game::drawField(Frame& f) const {
         if(shot&&after&&prediction.target==i)
             u.x+=int(4*std::sin(since*78)*std::max(0.,1.-since*3.));
         if(u.hp>0&&u.piece==Piece::Trebuchet)art.machine(f,view,u,i,animation::poseAt(winch[i]));
-        else if(u.hp>0) art.armed(f,view,u,i,active?aim.angle:u.aim.angle,kick);
+        else if(u.hp>0) art.armed(f,view,u,i,active?aim.angle:u.aim.angle,kick,
+                shot&&active&&!repairing()&&!descending&&launch>=0?int(launch*1000.+1e-7):0);
         else {
             int x=view.screenX(u.x),y=view.screenY(u.y);
             int r=int(25*view.z);
@@ -145,6 +151,10 @@ void Game::drawField(Frame& f) const {
         }
         if(before&&active&&hud) {
             int x=view.screenX(u.x),y=view.screenY(u.y-(u.piece==Piece::Trebuchet?226:u.piece==Piece::Paladin?137:110));
+            if(u.piece==Piece::Hwangja){
+                const auto tip=muzzle(u,i,aim.angle);
+                y=view.screenY(std::min(u.y-92.,tip.y-16.))-8;
+            }
             for(int row=0;row<8;++row)f.rect(x-8+row,y+row,17-2*row,1,Black);
             for(int row=0;row<6;++row)f.rect(x-6+row,y+1+row,13-2*row,1,i==0?Teal:Orange);
             if(aim.move) {

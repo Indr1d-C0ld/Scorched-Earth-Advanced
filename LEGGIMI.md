@@ -1,4 +1,4 @@
-# Scorched Earth Advanced · v0.1.0-alpha.6
+# Scorched Earth Advanced · v0.1.0-alpha.7
 
 ## Avvio
 
@@ -47,13 +47,40 @@ Quando inizi, riprendi la partita o confermi un riepilogo, ripetere lo stesso ta
 
 Prova 111111 per un passo aperto o 792021 per una guglia. Il seme 000631 è distinto dalla cresta fissa 631. Il codice resta visibile in partita, in pausa anche con i pannelli nascosti e sul risultato finale. La rivincita ricrea lo stesso terreno intatto e scambia i lati. R nel riepilogo di Allenamento ripristina lo stato di inizio turno. Il codice identifica solo il profilo centrale nella versione 1 del generatore. Per rigiocare dopo aver chiuso il gioco annota anche le opzioni, che restano in memoria solo durante la sessione.
 
-**Trabucco.** Con C e 4 puoi assegnarlo a una o entrambe le piazzole. È fisso e senza riparo iniziale. Il Masso arriva subito e vale due danni sul centro. Tab seleziona il Macigno una volta entro il turno 10. Arriva dopo la risposta del rivale, con il vento di lancio. Sul bersaglio rimasto nella piazzola segnata infligge tre danni. Un altro centro ne infligge due. L'eventuale riparo assorbe un punto sul primo centro, compreso un tiro ricaduto sul proprio mezzo.
+**Hwangja Chongtong · 황자총통 (黃字銃筒).** L’iscrizione sul [bronzo conservato al National Museum of Korea](https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=4402&schM=view&searchId=search) ne data la fusione al 1587, durante il regno di Seonjo nella Corea Joseon. Il museo paragona i quattro rilievi sul corpo ai nodi del bambù. La slitta e gli effetti sul terreno sono invenzioni del gioco.
+
+Con C e 5 puoi schierarlo su entrambi i lati. La slitta è ferma e parte con quattro punti e nessun riparo. La Palla piena vale due punti al centro. Su Vetta, schieramento classico e calma, prova con due slitte a 65/75. Con tre tiri si arriva al 2–0.
+
+**Ripara cresta.** Questa mossa è sperimentale. Una volta per slitta, entro il turno 11, puoi rinunciare al tiro e ricostruire una breccia della cresta centrale, anche se il movimento è disattivato. M o il pulsante Ripara mostra il primo scavo disponibile da sinistra. Scegli con le frecce orizzontali o con le due metà del pulsante Breccia. M annulla e restituisce la mira. Conferma con Spazio, Invio o il pulsante Ripara a destra. In Allenamento premi R nel riepilogo per ripristinare il turno prima di accettare con Invio.
+
+Si possono ricostruire solo scavi interamente compresi nella fascia centrale, alle colonne da 790 a 1110. Sono esclusi scavi alterati, sovrapposti, già colmati, occupati dai pezzi o attraversati dalla sagoma di una pietra sospesa. Se manca uno scavo valido il comando spiega il motivo senza spendere la carica o il turno. Non ottieni uno scudo. La terra ritorna al profilo iniziale per entrambi e si può scavare di nuovo.
+
+Il tratteggio mostra la terra selezionata. Con un Macigno in arrivo e mira Arcade, il tratto fitto anticipa la parte che resterà dopo la caduta e il tratto rado quella scavata di nuovo. Tattica mostra solo il ripristino e l’avviso della pietra. H nasconde i pannelli e il tratteggio. Il Macigno riprende dalla posizione sospesa con i venti di lancio. La riparazione può cambiare soltanto il resto del volo.
+
+### Di chi è la cresta?
+
+Hai un turno per fermare il Macigno in arrivo. Rinunceresti al tiro per ricostruire la cresta lungo il suo percorso?
+
+1. In **Prepara partita**, sulla prima riga premi **C**, **4**, **Invio** per il trabucco. Sulla seconda premi **C**, **5**, **Invio** per lo Hwangja. Premi **S**, digita **170343** e conferma. Scegli schieramento **Classico**, vento **Calmo**, mira **Arcade** e modalità **Allenamento**. Controlli entrambi i lati.
+2. Lancia il **Masso** a **69/87** (angolo/forza). Cerca l'incavo appena a destra della cima. Accetta con **Invio**. Da destra tira la **Palla piena** a **85/100** per lasciare intatto il varco. Accetta di nuovo.
+3. Di nuovo a sinistra, premi **Tab** per il **Macigno** e lancialo a **5/100**. Accetta il lancio. Mentre la pietra è in aria prova il tiro da destra a **65/75**. Nel riepilogo premi **R** prima di accettare.
+4. Ora premi **M** per **Ripara cresta**. Osserva il tratteggio e l'avviso della pietra in arrivo. Premi **Spazio** e accetta con **Invio**. Dove si è fermata la pietra? Da sinistra prova il **Masso** a **5/100**, poi premi **R** e riprova a **67/100**.
+
+**Confronta le due risposte**
+
+Il tiro da destra colpirebbe il trabucco lasciando aperto il varco. Riparando la cresta entrambi restano a quattro punti. Dopo l'impatto rimane un piccolo rialzo. Basta a fermare un altro lancio basso, ma quello alto lo supera.
+
+Ripeti l'apertura cambiando solo il lancio del **Macigno** al terzo turno. Con **63/100** ti conviene ancora riparare?
+
+### Trabucco
+
+Con C e 4 puoi assegnarlo a una o entrambe le piazzole. È fisso e senza riparo iniziale. Il Masso arriva subito e vale due danni sul centro. Tab seleziona il Macigno una volta entro il turno 10. Arriva dopo la risposta del rivale, con il vento di lancio. Sul bersaglio rimasto nella piazzola segnata infligge tre danni. Un altro centro ne infligge due. L'eventuale riparo assorbe un punto sul primo centro, compreso un tiro ricaduto sul proprio mezzo.
 
 Con due trabucchi il secondo può rispondere lanciando il proprio Macigno. Le due pietre restano in volo insieme e cadono nell'ordine dei lanci, ciascuna dopo la risposta del rivale. Se il duello finisce prima di una caduta, la pietra rimasta in aria viene annullata. Dopo il turno 10 resta disponibile il Masso.
 
 L'avviso iniziale è una stima. Durante la risposta ogni cambio di mira o manovra aggiorna il danno previsto dopo il tiro. Un colpo vincente annulla la caduta. In Allenamento premi R nel riepilogo del lancio o della risposta per riprovare, Invio per accettare. La ricarica animata non condiziona i turni. Nell'incontro con il trabucco il computer è in prova e confronta poche azioni visibili.
 
-**Catalogo** è accessibile con C dal menu e dalla preparazione. Se evidenzi la seconda riga, il catalogo si apre sul concorrente di destra. Sfoglia le schede con le frecce o la rotella, premi 1–4 per aprirne una direttamente. Tab cambia il destinatario. Con Invio assegni il pezzo e torni alla preparazione per controllare il campo o avviare il duello. Esc esce senza modifiche. Puoi usare anche il mouse sui pulsanti.
+**Catalogo** è accessibile con C dal menu e dalla preparazione. Se evidenzi la seconda riga, il catalogo si apre sul concorrente di destra. Sfoglia le schede con le frecce o la rotella, premi 1–5 per aprirne una direttamente. F fissa la scheda visibile. Sulla stessa scheda F libera il segnalibro. Su un’altra scheda F torna alla prima e libera il segnalibro. Confermi sempre il numero visibile accanto al nome, anche se hai fissato una scheda diversa. Il segnalibro si cancella all’uscita. Tab cambia il destinatario. Con Invio assegni il pezzo e torni alla preparazione per controllare il campo o avviare il duello. Esc esce senza modifiche. Puoi usare anche il mouse sui pulsanti.
 
 Le schede mostrano il danno massimo di un centro diretto e il raggio dello scavo in pixel del mondo. La scala di visualizzazione non cambia questi valori. Il costo di un tiro si esprime in scorte o vincoli al turno successivo. La granata è consumata anche quando manca il bersaglio. I ritmi di tiro del Paladin sono regole di gioco.
 
@@ -63,7 +90,9 @@ Le schede mostrano il danno massimo di un centro diretto e il raggio dello scavo
 | Attiva Due venti o ripristina il vento ordinario | V in Prepara partita |
 | Mira e forza | Su/giù e sinistra/destra. Maiuscole modifica di 5 per volta |
 | Cambia tipo di tiro | Tab |
-| Prepara o annulla la manovra | M |
+| Prepara o annulla la manovra o Ripara cresta | M |
+| Cambia breccia con la slitta | ← / → dopo M |
+| Fissa, libera o ritrova una scheda | F nel catalogo |
 | Conferma azione | Spazio, Invio o pulsante in basso a destra |
 | Profilo precedente nel riepilogo | Tab |
 | Riprova in Allenamento | R nel riepilogo |
@@ -106,7 +135,7 @@ Only actions confirmed with Space, Enter or the action button at bottom right co
 
 **Players.** In Prepara partita press P or click a portrait to choose Ada Ferri, Berto Riva, Nora Sesti or Tito Bruni. Use Tab or click a top bar to switch players. Arrows and the mouse wheel cycle through available faces. Keys 1–4 or a click select a card. Choosing the other player’s face swaps the two seats. Enter confirms both choices and Esc cancels both. All characters play by the same rules. Duello rapido restores Ada and Berto.
 
-Use arrow keys for the menu, elevation and power. Tab cycles shots. M plans or cancels a move. Space, Enter or the action button commits. After the shot, Tab compares the previous terrain, R retries in practice and Enter accepts the result. Drag or use WASD to pan. Zoom with the wheel or +/−. Keys 0–3 jump to the wide view, the duel and the two machines. H hides the interface. F1 opens help, F2 toggles sound effects, F11 toggles fullscreen and Esc opens pause.
+Use arrow keys for the menu, elevation and power. Tab cycles shots. M plans or cancels movement or a repair. In repair mode, ← and → switch gaps. Space, Enter or the action button commits. After the shot, Tab compares the previous terrain, R retries in practice and Enter accepts the result. Drag or use WASD to pan. Zoom with the wheel or +/−. Keys 0–3 jump to the wide view, the duel and the two machines. H hides the interface. F1 opens help, F2 toggles sound effects, F11 toggles fullscreen and Esc opens pause.
 
 **Two-leg match.** In Prepara partita, select Modalità and press ← from Duello to choose Andata e ritorno. Pick one machine for each position, choose local play or the computer and select Inizia serie. The player on the left goes first. At half-time the players swap seats, leaving both machines in place. The player previously on the right opens the return leg even when controlled by the computer. The game restores the original terrain, wind sequence, supplies and starting positions.
 
@@ -116,13 +145,40 @@ Press Enter or click Gioca il ritorno to start the return leg. Esc pauses and sh
 
 After starting or resuming play or accepting a shot report, pressing the same key again within a quarter of a second counts as one confirmation. Double-clicking the same spot also confirms only once. You can adjust your aim immediately or press Space after Enter to fire.
 
-**Trebuchet.** Press C and 4 to equip one or both sides. The machine is fixed and starts without cover. A Masso lands immediately and deals two points on a direct hit. Tab selects a single Macigno through turn 10. It falls after the opponent replies, retaining the launch wind. A hit on the opponent still at the marked position deals three points. Other direct hits deal two. Cover absorbs one point on the first hit, even from a returning shot.
+**Hwangja Chongtong · 황자총통 (黃字銃筒).** An inscription dates the casting of this bronze piece to 1587, during King Seonjo’s reign in Joseon Korea. The [National Museum of Korea, Bongwan14537](https://www.museum.go.kr/ENG/contents/E0402000000.do?relicId=4402&schM=view&searchId=search) compares the four raised bands on its body to bamboo joints. The sled and its effects on terrain are fictional.
+
+Press C and 5 to equip either or both sides. The sled is fixed and starts with four points and no cover. A direct Palla piena hit deals two damage. Try two sleds at 65/75 on Vetta with standard deployment and calm wind. Three shots give a 2–0 win.
+
+**Ripara cresta.** This action is experimental. Each sled may give up one shot through turn 11 to rebuild a gap on the central ridge, even with movement disabled. Press M or click Ripara to select the first valid gap from the left. Cycle with Left and Right or click either half of Breccia. M cancels and restores your aim. Confirm with Space, Enter or the rightmost Ripara button. In practice, press R at the review to restore the turn before accepting with Enter.
+
+Only intact cuts fully inside columns 790 through 1110 qualify. Altered, overlapping, filled or occupied cuts are unavailable. A suspended stone touching the fill also prevents restoration. If no valid gap exists, the game explains why and keeps your turn and charge. The sled gains no shield. Both players share the restored terrain and can dig into it again.
+
+Hatching marks the selected ground. With an incoming Macigno in Arcade, dense hatching shows what will remain after impact. Sparse lines show what the stone will remove. Tattica shows only the intended repair and the usual incoming warning. H hides panels and hatching. A suspended stone resumes with its launch winds. Only the rest of the flight can change.
+
+### Who owns the ridge?
+
+You have one turn to stop a falling boulder. Would you give up your shot to put the hill back in its path?
+
+1. In **Prepara partita**, open the first machine with **C** and choose **4**, **Enter** for the trebuchet. On the second machine use **C**, **5**, **Enter** for the Hwangja. Press **S**, enter **170343** and confirm. Choose **Classico** deployment, **Calmo** wind, **Arcade** aiming and **Allenamento** practice. You control both players.
+2. Fire **Masso** at **69/87** (angle/power). Look for a notch just to the right of the summit. Press **Enter** to accept. On the right, fire **Palla piena** at **85/100** to leave that notch untouched. Accept again.
+3. Back on the left, press **Tab** for **Macigno** and launch at **5/100**. Accept the throw. While the stone hangs in the air, try a shot at **65/75** from the right. At the summary, press **R** before accepting.
+4. Now press **M** for **Ripara cresta**. Look at the hatching and the warning for the incoming stone. Press **Space** and accept with **Enter**. What stopped the stone? Try **Masso** at **5/100** from the left, then **R** and **67/100**.
+
+**Compare the two replies**
+
+The shot from the right would hit the trebuchet but leave the notch open. Repairing the ridge instead keeps both players at four points. A small lip survives the impact. It catches another low throw, but the higher one clears it.
+
+Try the same opening with **Macigno** at **63/100** on turn three. Will the repair still help?
+
+### Trebuchet
+
+Press C and 4 to equip one or both sides. The machine is fixed and starts without cover. A Masso lands immediately and deals two points on a direct hit. Tab selects a single Macigno through turn 10. It falls after the opponent replies, retaining the launch wind. A hit on the opponent still at the marked position deals three points. Other direct hits deal two. Cover absorbs one point on the first hit, even from a returning shot.
 
 With two trebuchets the second player can reply with another Macigno. Both stones remain airborne together. Each falls after its own opponent's reply, in launch order. If the duel ends before a stone can land, that flight is cancelled. Only the Masso is available after turn 10.
 
 The first warning is an estimate. During the reply, changing aim or planning a move updates the damage forecast after the shot. The warning tells you if your shot will use up cover before the stone lands. In practice press R at launch review to recover the Macigno or at reply review to try another defence. Enter accepts the reply and starts the descent. Retrying the next shot keeps the damage already taken. The winch animation never delays a turn. In matches with a trebuchet the experimental computer player compares a small set of visible actions.
 
-Open **Catalogo** with C at the main menu or in setup. Arrows, the mouse wheel and 1–4 browse the four exhibits. Tab switches the recipient. Enter assigns the current piece and opens setup with the remaining settings intact. Esc cancels. All buttons are clickable. The table shows maximum direct damage and excavation radius in world pixels. A missed grenade still uses the only round. The Paladin firing modes are gameplay conventions.
+Open **Catalogo** with C at the main menu or in setup. Arrows, the mouse wheel and 1–5 browse all five exhibits. Press F to bookmark the current page. Press F on that page to clear the bookmark, or on another page to return and clear it. Enter always confirms the visible page number next to the name. Leaving the catalog clears the bookmark. Tab switches the recipient. Enter assigns the current piece and opens setup with the remaining settings intact. Esc cancels. All buttons are clickable. The table shows maximum direct damage and excavation radius in world pixels. A missed grenade still uses the only round. The Paladin firing modes are gameplay conventions.
 
 If a crater undermines a wheel, base or track, the unit can sink and tilt up to 45°. The pivot follows the chassis. Aim angles stay relative to the horizon. Check your aim after each impact.
 
@@ -136,10 +192,12 @@ The code stays visible during play, on the pause screen even with the HUD hidden
 - **Napoleon modello 1857**. National Park Service, [Artillery at Kennesaw Mountain](https://www.nps.gov/kemo/learn/historyculture/upload/Artillery-at-Kennesaw-Mountain_A.pdf#page=1) e [Civil War Weapons in the Shenandoah Valley](https://www.nps.gov/articles/000/civil-war-weapons-in-the-shenandoah-valley.htm).
 - **M109A6 Paladin**. Jason Cook, [«M109A6 Paladin: The Changing Face of DOD Acquisition»](https://asc.army.mil/docs/pubs/alt/2003/1_JanFeb/articles/34_M109A6_Paladin-Changing_Face_Of_DOD_Acquisition_200301.pdf#page=1), *Army AL&T*, gennaio–febbraio 2003, pp. 34–36. PB 70-03-1, ISSN 0892-8657. [Fascicolo completo · Full issue](https://asc.army.mil/docs/pubs/alt/archives/2003/Jan-Feb_2003.pdf#page=38).
 
+- **Hwangja Chongtong**. [National Museum of Korea, Bongwan14537](https://www.museum.go.kr/ENG/contents/E0402000000.do?relicId=4402&schM=view&searchId=search). Il bronzo della Corea Joseon reca la data 1587 e rilievi simili ai nodi del bambù. La slitta e le regole del gioco sono invenzioni. This Joseon bronze bears the date 1587 and raised bands resembling bamboo joints. The sled and its game rules are fictional.
+
 - **Trabucco di Warwick · Warwick trebuchet**. [Warwick Castle, *Trebuchet Activity Pack*, p. 2](https://www.warwick-castle.com/media/eg1dorjy/trebuchet-activity-pack-activity-pack.pdf#page=2). Replica moderna basata su disegni dei secoli XIII e XIV. Modern replica based on 13th and 14th century drawings. Danni, tempi e traiettorie sono regole di fantasia. Damage, timing and trajectories are fictional game rules.
 
 ## Licenza · License
 
 [GNU GPL versione 3 / GNU GPL version 3](LICENSE) · GPL-3.0-only
 
-[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.6`
+[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.7`

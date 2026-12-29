@@ -16,7 +16,7 @@ void require(bool ok,const char* msg) {
 void pixels(const Art& art) {
     Camera camera;
     int count=0;
-    for(Piece piece:{Piece::Ballista,Piece::Napoleon,Piece::Paladin})
+    for(Piece piece:{Piece::Ballista,Piece::Napoleon,Piece::Paladin,Piece::Hwangja})
     for(int side:{0,1})
     for(int pitch:{-45,-37,-20,-1,0,1,20,37,45})
     for(int angle:{0,9,15,37,45,68,80,85}) {
@@ -42,7 +42,7 @@ void zooms(const Art& art) {
     // Every visible projection of an opaque native texel must remain
     // inside the drawing, including just before and after the size switch.
     int poses=0;
-    for(Piece piece:{Piece::Ballista,Piece::Napoleon,Piece::Paladin}) {
+    for(Piece piece:{Piece::Ballista,Piece::Napoleon,Piece::Paladin,Piece::Hwangja}) {
         const int n=int(piece);
         for(std::size_t i=0;i<art.mini[n].data.size();++i) {
             Index color=art.miniFront[n].data[i];

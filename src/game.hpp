@@ -113,7 +113,7 @@ private:
     const char* first(int player) const;
     const char* full(int player) const;
     Phase catalogOrigin=Phase::Title;
-    int catalogItem=0,catalogSide=0;
+    int catalogItem=0,catalogSide=0,catalogPin=-1;
     bool generated=false;
     std::uint32_t seed=162950,draftSeed=0;
     int digit=0;
@@ -153,6 +153,10 @@ private:
     void fire();
     void turn();
     void preview();
+    bool repairing() const { return aim.gap>=0; }
+    void repairKey(SDL_Keycode k);
+    void drawRepairPanel(Frame&) const;
+    void drawCut(Frame&) const;
     void aimKey(SDL_Keycode code,int unit);
     void tap(float x,float y);
     void drawMenu(Frame&) const;
@@ -167,7 +171,7 @@ private:
     double launchTime() const {return descending?0.:stoneShot()?animation::release:moveTime();}
     double impact() const {return launchTime()+prediction.seconds;}
     std::array<double,2> winch{-1.,-1.},rate{1.,1.};
-    double duration() const {return impact()+(movedOnly()?.08:prediction.kind==duel::Hit::Launched?.28:.84);}
+    double duration() const {return repairing()?.55:impact()+(movedOnly()?.08:prediction.kind==duel::Hit::Launched?.28:.84);}
     bool landed() const {return (phase==Phase::Review||phase==Phase::Over)||(phase==Phase::Action&&elapsed>=impact());}
     const char* name(int side) const {return full(side^int(swapped));}
 };

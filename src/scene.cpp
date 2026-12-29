@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "scene.hpp"
+#include "hwangja.hpp"
+#include "rail.hpp"
 #include <algorithm>
 #include <stdexcept>
 
@@ -18,8 +20,9 @@ Art::Art(const fs::path& path) {
         while(top<soil.h&&!soil.at(col,top)) ++top;
         base[col]=top;
     }
-    const char* names[]={"ballista","napoleon","paladin"};
-    for(int n=0;n<3;++n) {
+    const char* names[]={"ballista","napoleon","paladin",nullptr,"hwangja"};
+    for(int n=0;n<5;++n) {
+        if(!names[n])continue;
         auto file=std::string(names[n]);
         units[n]=palette.load(path/(file+".png"));
         mini[n]=palette.load(path/(file+"-small.png"));
@@ -144,14 +147,14 @@ void Art::preview(Frame& f,const duel::Match& match,int x0,int y0,bool coast) co
     for(int i=0;i<2;++i)piece(f,strip,match.units[i],i);
 }
 
-void Art::armed(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angle,double recoil) const {
+void Art::armed(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angle,double recoil,int ms) const {
     if(u.piece==duel::Piece::Trebuchet)return machine(f,cam,u,side,0);
-    if(cam.z==1.)return layers(f,cam,u,side,angle,recoil);
+    if(cam.z==1.)return layers(f,cam,u,side,angle,recoil,ms);
     // Rotate once in the native grid. A zoomed view must show exactly the
     // texel that took the hit, even at a fractional camera position.
     const Camera native{double(u.x),double(u.y)-50.,1.};
     Frame pose;
-    layers(pose,native,u,side,angle,recoil);
+    layers(pose,native,u,side,angle,recoil,ms);
     constexpr int extent=200;
     const int left=u.x-extent,top=u.y-extent;
     if(cam.z>1.) {
@@ -176,10 +179,10 @@ void Art::armed(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angl
             if(Index c=pose.at(native.screenX(x),iy))f.put(cam.screenX(x),sy,c);
         }
     }
-    layers(f,cam,u,side,angle,recoil);
+    layers(f,cam,u,side,angle,recoil,ms);
 }
 
-void Art::layers(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angle,double recoil) const {
+void Art::layers(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angle,double recoil,int ms) const {
     // Both sets of hand-drawn layers use the same physical pivot. The
     // carriage follows the slope, while the barrel keeps its elevation.
     const bool small=cam.z<.74;
@@ -190,19 +193,28 @@ void Art::layers(Frame& f,const Camera& cam,const duel::Unit& u,int side,int ang
     const auto& image=small?miniTubes[n]:tubes[n];
     const auto axis=duel::barrel(u.piece);
     const int sign=side==0?1:-1;
-    constexpr int miniX[]={39,41,54},miniY[]={16,15,24};
+    constexpr int miniX[]={39,41,54,0,25},miniY[]={16,15,24,0,17};
     const int px=small?miniX[n]:image.w/2+(west?-1:1)*axis.pivotX;
     const int py=small?miniY[n]:image.h+axis.pivotY;
-    const double largePose[]={std::atan2(19.,58.),std::atan2(20.,59.),std::atan2(35.,105.)};
-    const double tinyPose[]={std::atan2(9.,29.),std::atan2(10.,30.),std::atan2(18.,52.)};
+    const double largePose[]={std::atan2(19.,58.),std::atan2(20.,59.),std::atan2(35.,105.),0.,std::atan2(22.,91.)};
+    const double tinyPose[]={std::atan2(9.,29.),std::atan2(10.,30.),std::atan2(18.,52.),0.,std::atan2(11.,45.)};
     const double* pose=small?tinyPose:largePose;
     const double scale=small?cam.z*2:cam.z;
     const double theta=angle*3.141592653589793/180.0;
     const double cs=std::cos(theta-pose[n]),sn=std::sin(theta-pose[n]);
     const auto p=duel::pivot(u,side);
-    const int cx=cam.screenX(u.x)+int(std::lround((p.x-u.x-sign*recoil*std::cos(theta))*cam.z));
-    const int cy=cam.screenY(u.y)+int(std::lround((p.y-u.y+recoil*std::sin(theta))*cam.z));
+    // The bronze follows the current elevation. Only the cheeks move along
+    // the slope. The contact patch stays fixed on both sides of the valley.
+    const bool sled=u.piece==duel::Piece::Hwangja;
+    const auto offset=sled?animation::recoilAt(ms,small):animation::Kick{};
+    const double factor=small?2.:1.;
+    const double back=sled?factor*(cs*offset.dx+sn*offset.dy):-recoil*std::cos(theta);
+    const double rise=sled?factor*(cs*offset.dy-sn*offset.dx):recoil*std::sin(theta);
+    const int cx=cam.screenX(u.x)+int(std::lround((p.x-u.x+sign*back)*cam.z));
+    const int cy=cam.screenY(u.y)+int(std::lround((p.y-u.y+rise)*cam.z));
     const int bottom=u.pitch?Height:cam.screenY(u.y);
+    const duel::Rail rail(side,u.pitch,cam.z);
+    const int ox=cam.screenX(u.x),oy=cam.screenY(u.y);
     const int r=int(std::ceil((axis.length+16)*cam.z));
     f.sprite(small?miniChassis[n]:chassis[n],cam,u.x,u.y,mirrored,small,sign*u.pitch);
     // Map destination pixels back into the original pixel grid. Never blend palette entries.
@@ -212,9 +224,13 @@ void Art::layers(Frame& f,const Camera& cam,const duel::Unit& u,int side,int ang
             int ix=px+int(std::round((cs*dx-sn*dy)*(west?-1:1)));
             int iy=py+int(std::round(sn*dx+cs*dy));
             if(unsigned(ix)>=unsigned(image.w)||unsigned(iy)>=unsigned(image.h)) continue;
+            if(sled&&ix<px&&rail.hides(x-ox,y-oy))continue;
             if(Index color=image.at(ix,iy)) f.put(x,y,color);
         }
     }
-    f.sprite(small?miniFront[n]:front[n],cam,u.x,u.y,mirrored,small,sign*u.pitch);
+    const double slope=u.pitch*3.141592653589793/180.0;
+    const int fx=u.x+sign*int(std::lround(factor*offset.front*std::cos(slope)));
+    const int fy=u.y+int(std::lround(factor*offset.front*std::sin(slope)));
+    f.sprite(small?miniFront[n]:front[n],cam,fx,fy,mirrored,small,sign*u.pitch);
 }
 }

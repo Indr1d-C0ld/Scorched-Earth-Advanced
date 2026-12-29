@@ -97,7 +97,7 @@ Aim siegeChoice(const Match& m) {
         const auto& theirs=result.units[other];
         const int victory=result.winner==me?(result.falling.kind==Hit::Invalid?2:1):
                           result.winner==other?-1:0;
-        const int cost=int(a.move)+int(a.shot==Shot::High||a.shot==Shot::Shell);
+        const int cost=int(a.gap>=0)+int(a.move)+int(a.shot==Shot::High||a.shot==Shot::Shell);
         const int opening=event.kind==Hit::Ground?
             -std::abs(int(event.contact.x)-rival.x):event.target==other?0:-W;
         const Rank rank{victory,mine.hp-theirs.hp,mine.hp,int(mine.cover),-cost,opening};
@@ -110,6 +110,10 @@ Aim siegeChoice(const Match& m) {
     };
     auto saved=[&](Shot shot){test(shot,self.aim.angle,self.aim.power);};
     switch(self.piece){
+    case Piece::Hwangja:
+        if(threatened)for(int id:choices(m)){Aim a=self.aim;a.gap=id;compare(a);}
+        saved(Shot::Ball);test(Shot::Ball,65,75);test(Shot::Ball,70,95);test(Shot::Ball,75,100);
+        break;
     case Piece::Ballista:
         saved(Shot::Stone);test(Shot::Stone,71,100);test(Shot::Stone,65,95);
         break;
@@ -131,7 +135,7 @@ Aim siegeChoice(const Match& m) {
     }
     if(self.piece==Piece::Trebuchet&&!threatened&&available(m,Shot::Delayed,false)){
         const bool stationary=!m.options.movement||rival.moved||
-            rival.piece==Piece::Ballista||rival.piece==Piece::Trebuchet;
+            rival.piece==Piece::Ballista||rival.piece==Piece::Trebuchet||rival.piece==Piece::Hwangja;
         const int points=rival.hp+int(rival.cover);
         const bool fewer=1+(std::max(0,points-3)+1)/2 < (points+1)/2;
         // A two-point reply must leave time for the stone to arrive.

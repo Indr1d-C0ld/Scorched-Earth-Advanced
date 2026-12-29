@@ -8,7 +8,7 @@
 namespace duel {
 constexpr int W=1920,H=1080, projectileRadius=4;
 using Profile=std::array<int,W>; // riga del primo pixel solido per colonna, H se vuota
-enum class Piece { Ballista, Napoleon, Paladin, Trebuchet };
+enum class Piece { Ballista, Napoleon, Paladin, Trebuchet, Hwangja };
 enum class Shot { Stone, Ball, Shell, Low, High, Boulder, Delayed };
 enum class Wind { Calm, Left, Right, Gusts };
 enum class Field { Ridge, Pass, Summit, Twin, Saddle };
@@ -36,6 +36,7 @@ struct Aim {
     int power=70;  // 1..100, scala di gioco
     Shot shot=Shot::Shell;
     bool move=false; // richiesta all'inizio del turno, si conferma insieme al tiro
+    int gap=-1; // index of a repair instead of a shot
 };
 struct Point { double x=0,y=0; };
 struct Unit {
@@ -46,7 +47,7 @@ struct Unit {
     bool charge=true, cover=false, moved=false, shell=true, highReady=true;
     Aim aim{}; // memoria individuale, sempre valida al ritorno del turno
 };
-enum class Hit { Invalid, Moved, Ground, LeftField, Unit, Launched };
+enum class Hit { Invalid, Moved, Ground, LeftField, Unit, Launched, Repaired };
 struct Event {
     Hit kind=Hit::Invalid;
     std::vector<Point> path;     // dal punto di uscita compreso fino al punto di impatto compreso
@@ -63,7 +64,16 @@ struct Pending {
     double vx=0.,vy=0.;
     std::size_t sample=0;
 };
+constexpr int CrestLeft=790, CrestRight=1110;
+struct Cut {
+    int left=0;
+    std::vector<int> depth,original;
+    bool mixed=false,closed=false;
+};
+enum class Repair { Forbidden, None, Spent, Last, Closed, Changed, Stone, Occupied, Blocked, Ready };
 struct Match {
+    std::array<int,CrestRight-CrestLeft+1> crest{};
+    std::vector<Cut> cuts;
     std::array<Pending,2> pending{};
     Event falling{};
     Settings options;
@@ -78,6 +88,7 @@ struct Barrel { int pivotX,pivotY,length; }; // pivot relativo all'appoggio, +x 
 // Perni e distanze desunti dagli sprite originali.
 constexpr Barrel barrel(Piece p) {
     switch(p){
+    case Piece::Hwangja: return {-22,-39,94};
     case Piece::Trebuchet: return {0,-74,0};
     case Piece::Ballista: return {7,-47,61};
     case Piece::Napoleon: return {10,-50,62};
@@ -92,6 +103,8 @@ ShotStats stats(Shot shot);
 Match start(const Settings& options,const Profile& base);
 bool available(const Match&,Shot shot,bool move);
 bool canMove(const Match&);
+Repair repairStatus(const Match&,int id);
+std::vector<int> choices(const Match&,Repair* why=nullptr);
 int moveTarget(const Match&);  // x nuova piazzola
 void settle(Unit&,int side,const Profile& ground);
 bool supported(const Unit&,int side,const Profile& ground);

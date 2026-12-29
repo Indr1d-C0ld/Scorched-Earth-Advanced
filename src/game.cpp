@@ -60,6 +60,7 @@ void Game::accept(){
     }
 }
 void Game::fire() {
+    if(repairing())preview();
     if(prediction.kind==Hit::Invalid) {
         notice="SCELTA NON DISPONIBILE";noticeTime=1.6;
         return;
@@ -70,7 +71,8 @@ void Game::fire() {
     // never delays the incoming stone or disables the next command.
     const int other=1-state.active;
     if(winch[other]>=0.)rate[other]=std::max(1.,(animation::cycleEnd-winch[other])/duration());
-    if(stoneShot()){winch[state.active]=0.;rate[state.active]=1.;}
+    if(repairing())sound::play(sound::Cue::Confirm);
+    else if(stoneShot()){winch[state.active]=0.;rate[state.active]=1.;}
     else if(!aim.move)sound::play(sound::Cue::Launch);
 }
 void Game::preset(int n) {
@@ -78,6 +80,13 @@ void Game::preset(int n) {
     if(n==1) view=Camera{};
     if(n==2||n==3) {
         auto& u=(landed()?next:state).units[n-2];
+        if(u.piece==Piece::Hwangja){
+            // Leave room for both the elevated muzzle and the warning when
+            // the player requests a close-up during the reply.
+            if(incoming()||descending)view.set(u.x,u.y-84,1.8);
+            else view.set(u.x,u.y-76,2.4);
+            return;
+        }
         view.set(u.x,u.y-(u.piece==Piece::Trebuchet?98:55),u.piece==Piece::Trebuchet?1.5:u.piece==Piece::Paladin?2:3);
     }
 }
@@ -97,7 +106,7 @@ void Game::setupOption(int row,int direction) {
         value=Type((int(value)+size+direction)%size);
     };
     switch(row){
-    case Ada:case Berto:cycle(options.pieces[row],4);break;
+    case Ada:case Berto:cycle(options.pieces[row],5);break;
     case Terrain:{
         const int fields=int(Field::Saddle)+1;
         int selected=generated?fields:int(options.field);
@@ -184,6 +193,7 @@ void Game::choose(int row) {
 void Game::aimKey(SDL_Keycode k,int unit) {
     const auto& u=state.units[state.active];
     noticeTime=0;
+    if(repairing()||(k==SDLK_M&&u.piece==Piece::Hwangja))return repairKey(k);
     if(k==SDLK_M){
         if(!canMove(state)) {
             notice="MANOVRA NON DISPONIBILE";noticeTime=1.5;
@@ -286,6 +296,7 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
     if(phase==Phase::Review){
         if(k==SDLK_TAB) outline=!outline;
         if(k==SDLK_R&&practice()){
+            if(repairing())aim=beforeMove;
             winch[state.active]=-1.;elapsed=0;phase=Phase::Aim;outline=false;noticeTime=0;preview();return;
         }
         if(enter){
@@ -443,7 +454,7 @@ void Game::step(double dt,const bool* keys) {
         if(!descending&&stoneShot()&&previous<launchTime()&&elapsed>=launchTime())sound::play(sound::Cue::Launch);
         if(aim.move&&previous<moveTime()&&elapsed>=moveTime())
             sound::play(movedOnly()?sound::Cue::Confirm:sound::Cue::Launch);
-        if(!movedOnly()&&prediction.kind!=Hit::LeftField&&prediction.kind!=Hit::Launched&&previous<impact()&&elapsed>=impact())
+        if(!repairing()&&!movedOnly()&&prediction.kind!=Hit::LeftField&&prediction.kind!=Hit::Launched&&previous<impact()&&elapsed>=impact())
             sound::play(sound::Cue::Strike);
     }
     if(phase==Phase::Action&&elapsed>=duration()){

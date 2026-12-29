@@ -9,7 +9,7 @@ namespace sea {
 namespace {
 using namespace duel;
 using std::string;
-const char* pieces[]={"BALLISTA","NAPOLEON","PALADIN","TRABUCCO"};
+const char* pieces[]={"BALLISTA","NAPOLEON","PALADIN","TRABUCCO","HWANGJA"};
 const char* fields[]={"CRESTA 631","VALICO","VETTA","DUE CRINALI","SELLA LATERALE"};
 const char* positions[]={"CLASSICO","RAVVICINATO","AVANTI A SIN.","AVANTI A DES."};
 const char* strengths[]={"DEBOLE","MEDIA","FORTE"};
@@ -218,7 +218,7 @@ void Game::drawMenu(Frame& f) const {
 
 void Game::drawGuide(Frame& f) const {
     f.panel(142,42,676,456);
-    f.centered(480,64,guideDetails?"I QUATTRO PEZZI":"COME SI GIOCA",Cream,3);
+    f.centered(480,64,guideDetails?"I CINQUE PEZZI":"COME SI GIOCA",Cream,3);
     if(guideDetails){
         struct Section { const char *title,*a,*b; };
         const Section rows[]={
@@ -226,14 +226,15 @@ void Game::drawGuide(Frame& f) const {
           {"NAPOLEON","UNA GRANATA PER SCAVARE O PALLA PER COLPIRE.","LA MANOVRA DÀ RIPARO MA CONSUMA IL TURNO."},
           {"PALADIN","DOPO IL PESANTE SERVE UN TIRO NORMALE.","IN MANOVRA SOLO NORMALE. OTTIENI UN RIPARO."},
           {"TRABUCCO","MASSO A OGNI TURNO O UN MACIGNO ENTRO IL 10.","IL MACIGNO CADE DOPO LA RISPOSTA DEL RIVALE."},
+          {"HWANGJA","PALLA PIENA O M PER RIPARARE UNA CRESTA.","SCEGLI CON < >. UN SOLO USO AL POSTO DEL TIRO."},
           series()?Section{"ANDATA E RITORNO","SCAMBIATE I POSTI. I PEZZI RESTANO.","SOMMATE LE INTEGRITÀ DELLE DUE MANCHE."}:
                    Section{"ALLENAMENTO","R NEL RIEPILOGO RIPRISTINA IL TURNO.","INVIO CONFERMA. CONTROLLI ENTRAMBI I LATI."},
           {"MIRA","ARCADE ANTICIPA IL PUNTO DI IMPATTO.","TATTICA MOSTRA SOLO LA PARTENZA DEL TIRO."}};
-        for(int i=0;i<6;++i){
-            int y=96+57*i;
+        for(int i=0;i<7;++i){
+            int y=90+49*i;
             f.text(170,y,rows[i].title,Gold);
-            f.text(170,y+19,rows[i].a,Ivory);
-            f.text(170,y+37,rows[i].b,Silver);
+            f.text(170,y+16,rows[i].a,Ivory);
+            f.text(170,y+32,rows[i].b,Silver);
         }
     } else {
     f.centered(480,101,"DUE GIOCATORI   /   QUATTRO PUNTI INTEGRITÀ",Teal);
@@ -251,7 +252,7 @@ void Game::drawGuide(Frame& f) const {
     }
     }
     f.rect(170,438,620,1,Steel);
-    f.centered(330,458,guideDetails?"TAB  COMANDI":"TAB  I QUATTRO PEZZI",Gold);
+    f.centered(330,458,guideDetails?"TAB  COMANDI":"TAB  I CINQUE PEZZI",Gold);
     f.centered(635,458,"F1 O INVIO  INDIETRO",Teal);
 }
 
@@ -305,6 +306,7 @@ void Game::drawHUD(Frame& f) const {
         case Hit::Unit:msg=string(name(prediction.target))+(prediction.damage?"   -"+std::to_string(prediction.damage):"   RIPARO");break;
         case Hit::Ground:msg="TERRENO SCAVATO";break;
         case Hit::LeftField:msg="FUORI CAMPO";break;
+        case Hit::Repaired:msg="CRESTA RIPARATA";break;
         case Hit::Moved:msg="MANOVRA COMPLETATA";break;
         default:msg="";break;
         }
@@ -322,8 +324,9 @@ void Game::drawHUD(Frame& f) const {
     const Unit& u=state.units[state.active];
     if(cpuTurn()) {
         if(hasTrebuchet()){
-            f.centered(480,478,string(full(1))+"  /  CPU  /  "+(movedOnly()?"MANOVRA":shots[int(aim.shot)]),Cream);
+            f.centered(480,478,string(full(1))+"  /  CPU  /  "+(repairing()?"RIPARA CRESTA":movedOnly()?"MANOVRA":shots[int(aim.shot)]),Cream);
             const string why=next.winner==state.active?"PROVO A CHIUDERE SUBITO":
+                repairing()?"RIPARO LA CRESTA PER FERMARE IL MACIGNO":
                 movedOnly()?"RINUNCIO AL TIRO PER METTERMI AL RIPARO":
                 aim.move?"AVANZO E CERCO RIPARO":aim.shot==Shot::Delayed?"È FERMO. POSSO RISCHIARE IL MACIGNO":
                 incoming()?"RISPONDO PRIMA DELLA CADUTA":"PROVO IL CENTRO DIRETTO";
@@ -331,6 +334,7 @@ void Game::drawHUD(Frame& f) const {
         }else f.centered(480,490,string(full(1))+"   /   IL COMPUTER PRENDE LA MIRA",Cream);
         return;
     }
+    if(repairing())return drawRepairPanel(f);
     for(int x:{177,348,562,757})f.rect(x,476,1,44,Steel);
     f.centered(93,478,"ANGOLO",Silver);
     f.centered(93,500,"< "+std::to_string(aim.angle)+"^ >",movedOnly()?Lake:Cream);
@@ -338,8 +342,14 @@ void Game::drawHUD(Frame& f) const {
     f.centered(263,500,"< "+std::to_string(aim.power)+" >",movedOnly()?Lake:Cream);
     f.centered(453,478,"TAB  TIRO",Silver);
     f.centered(453,500,movedOnly()?"NESSUN TIRO":shots[int(aim.shot)],Ivory);
-    f.centered(656,478,"M  MANOVRA",Silver);
-    f.centered(656,500,aim.move?"ANNULLA":canMove(state)?"DISPONIBILE":u.moved?"USATA":"FERMO",canMove(state)?Teal:Lake);
+    if(u.piece==Piece::Hwangja){
+        const bool ready=!choices(state).empty();
+        f.centered(656,478,"M  RIPARA",Silver);
+        f.centered(656,500,!u.charge?"USATA":state.turn>=12?"FINE":ready?"DISPONIBILE":"NESSUN VARCO",ready?Teal:Lake);
+    }else{
+        f.centered(656,478,"M  MANOVRA",Silver);
+        f.centered(656,500,aim.move?"ANNULLA":canMove(state)?"DISPONIBILE":u.moved?"USATA":"FERMO",canMove(state)?Teal:Lake);
+    }
     f.rect(769,476,171,44,Oak);
     f.centered(854,482,"SPAZIO",Ivory);
     f.centered(854,501,movedOnly()?"SPOSTA":"FUOCO",Cream);

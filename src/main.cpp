@@ -702,6 +702,161 @@ void exerciseWinds(const Art& art,const fs::path& output){
     std::cout<<"OK vento singolo, V, sfida, anteprima, riprova e cambio di arco.\n";
 }
 
+void exerciseHwangja(const Art& art,const fs::path& output){
+    Game g(art);
+    auto k=[&](SDL_Keycode key){g.key(key);};
+    auto image=[&](std::string name){
+        Frame frame;g.draw(frame);
+        if(!output.empty())frame.save(output/("hwangja-"+name+".png"),art.palette);
+        return frame.data;
+    };
+    auto click=[&](int x,int y){
+        SDL_Event e{};e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;e.button.button=SDL_BUTTON_LEFT;
+        e.button.x=x;e.button.y=y;g.event(e);
+    };
+    auto wheel=[&](int amount){
+        SDL_Event e{};e.type=SDL_EVENT_MOUSE_WHEEL;e.wheel.y=amount;g.event(e);
+    };
+    using duel::Piece;
+    const auto title=image("menu");
+    k(SDLK_C);k(SDLK_5);
+    const auto free=image("scheda");
+    k(SDLK_F);image("fissa");k(SDLK_1);image("torna");k(SDLK_F);
+    require(free==image("libera"),"Rientro sulla scheda e rilascio del segnalibro");
+    click(863,95);k(SDLK_TAB);k(SDLK_1);click(858,95);k(SDLK_TAB);
+    require(free==image("ritorno"),"Il riferimento segue il cambio di lato");
+    k(SDLK_F);k(SDLK_ESCAPE);
+    require(title==image("annulla"),"Annullamento senza modifiche");
+    k(SDLK_C);k(SDLK_TAB);k(SDLK_5);image("destra");k(SDLK_RETURN);
+    require(g.selection()==Berto&&g.settings().pieces[1]==Piece::Hwangja,"C Tab 5 Invio");
+    const auto setup=image("assegna");
+    k(SDLK_C);k(SDLK_TAB);k(SDLK_F);k(SDLK_1);k(SDLK_ESCAPE);
+    require(setup==image("rientro"),"Rientro in preparazione senza modifiche");
+    k(SDLK_RIGHT);require(g.settings().pieces[1]==Piece::Ballista,"Ciclo destro in preparazione");
+    k(SDLK_LEFT);k(SDLK_C);click(490,508);click(842,29);wheel(-1);
+    k(SDLK_F);image("ciclo");wheel(1);click(815,506);
+    require(g.settings().pieces[0]==Piece::Hwangja,"Conferma la scheda visibile");
+    k(SDLK_C);require(free==image("nuova-visita"),"Segnalibro azzerato");
+    k(SDLK_ESCAPE);k(SDLK_DOWN);k(SDLK_DOWN);k(SDLK_RIGHT);k(SDLK_RIGHT);
+    image("vetta");k(SDLK_UP);k(SDLK_UP);k(SDLK_UP);k(SDLK_UP);k(SDLK_RETURN);
+    require(g.mode()==Phase::Aim&&g.settings().field==duel::Field::Summit,"Vetta");
+    for(auto& u:g.match().units)require(u.hp==4&&!u.cover,"Quattro punti senza riparo");
+    const auto initial=g.match().ground;
+    for(int t=1;t<=3;t++){
+        const std::string turn=std::to_string(t);
+        const auto side=g.match().active;
+        require(g.controls().shot==duel::Shot::Ball&&!duel::canMove(g.match()),"Slitta ferma");
+        auto expected=g.match();auto event=duel::play(expected,g.controls());
+        const auto& aim=g.trajectory();
+        require(aim.kind==duel::Hit::Unit&&aim.target==1-side&&aim.damage==2&&
+                aim.contact.x==event.contact.x&&aim.contact.y==event.contact.y,"Palla e impatto");
+        std::cout<<"Hwangja T"<<t<<" centro "<<aim.contact.x<<","<<aim.contact.y
+                 <<" integrita "<<expected.units[0].hp<<"-"<<expected.units[1].hp<<"\n";
+        k(SDLK_1);image("mira-"+turn);
+        k(t==3?SDLK_0:SDLK_2+side);image("posa-"+turn);
+        k(SDLK_SPACE);g.step(.08);image("rinculo-"+turn);
+        g.step(6.);k(SDLK_1);image("impatto-"+turn);
+        require(g.mode()==Phase::Review,"Riepilogo del centro");
+        k(SDLK_RETURN);
+        if(t!=3)require(g.match().units[1-side].hp==expected.units[1-side].hp&&
+                        g.match().ground==expected.ground,"Conferma del centro");
+    }
+    require(g.mode()==Phase::Over,"Vittoria della slitta");
+    image("vittoria");k(SDLK_RETURN);image("rivincita");
+    require(g.playerID(0)==1&&g.match().turn==1&&g.match().ground==initial,"Rivincita");
+    for(int i=0;i<20;++i)k(SDLK_UP);
+    k(SDLK_2);image("alto");k(SDLK_SPACE);g.step(.08);image("alto-rinculo");
+}
+
+void exerciseRepair(const Art& art,const fs::path& output){
+    for(int test=0;test<4;++test){
+        Game g(art);
+        auto k=[&](SDL_Keycode key){g.key(key);};
+        auto image=[&](std::string name){
+            Frame f;g.draw(f);
+            if(!output.empty())f.save(output/("cresta-"+name+".png"),art.palette);
+            return f.data;
+        };
+        auto click=[&](int x,int y){
+            SDL_Event e{};e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;e.button.button=SDL_BUTTON_LEFT;
+            e.button.x=x;e.button.y=y;g.event(e);
+        };
+        auto row=[&](int i){click(696,SetupY+SetupStep*i+10);};
+        auto point=[&](int angle,int power){
+            for(int i=0;i<100&&g.controls().angle!=angle;i++)k(g.controls().angle<angle?SDLK_UP:SDLK_DOWN);
+            for(int i=0;i<100&&g.controls().power!=power;i++)k(g.controls().power<power?SDLK_RIGHT:SDLK_LEFT);
+            require(g.controls().angle==angle&&g.controls().power==power,"Mira variabile");
+        };
+        auto fire=[&]{
+            k(SDLK_SPACE);g.step(7.);require(g.mode()==Phase::Review,"Risposta da accettare");
+        };
+        auto commit=[&]{
+            k(SDLK_RETURN);
+            if(g.mode()==Phase::Action)g.step(7.);
+        };
+        auto play=[&](int angle,int power){point(angle,power);fire();commit();};
+        const bool pair=test==3,high=test==1,summit=test>=2;
+        k(SDLK_C);k(pair?SDLK_5:SDLK_4);k(SDLK_RETURN);
+        k(SDLK_C);k(SDLK_TAB);k(SDLK_5);k(SDLK_RETURN);
+        if(summit){row(Terrain);row(Terrain);}
+        else{k(SDLK_S);for(char c:std::string("170343"))k(SDLK_0+c-'0');k(SDLK_RETURN);}
+        if(high||pair){k(SDLK_R);row(Move);row(Assist);}
+        row(Mode);row(Begin);
+        require(g.practice(),"Prova in allenamento");
+        if(pair){
+            k(SDLK_M);require(g.controls().gap<0&&g.match().units[0].charge,"Nessuno scavo");
+            image("nessuna");play(15,30);play(15,30);
+            k(SDLK_M);require(g.controls().gap==0,"Prima breccia da sinistra");
+            auto first=image("due-sinistra");click(294,492);
+            require(g.controls().gap==1,"Scelta con mouse");image("due-destra");
+            click(229,502);k(SDLK_LEFT);k(SDLK_RIGHT);
+            require(g.controls().gap==0&&image("scelta-ciclica")==first,"Ordine circolare");
+            k(SDLK_M);point(65,75);k(SDLK_M);
+            require(image("tattica")==first,"Tattica senza indizi di tiro");
+            k(SDLK_RIGHT);fire();k(SDLK_R);
+            require(g.controls().gap<0&&g.controls().angle==65&&g.match().units[0].charge,
+                    "R ripristina la mira precedente");
+            k(SDLK_M);k(SDLK_RIGHT);fire();commit();k(SDLK_M);
+            require(g.controls().gap==0&&duel::choices(g.match()).size()==1,"Due cariche distinte");
+            fire();commit();
+            require(!g.match().units[0].charge&&!g.match().units[1].charge,"Entrambe spese");
+            continue;
+        }
+        if(summit){
+            play(45,100);play(85,100);play(42,100);play(85,100);play(32,67);
+        }else play(69,87);
+        play(85,100);
+        point(summit?15:high?63:5,summit?85:100);k(SDLK_TAB);fire();commit();
+        std::string variant=summit?"vetta":high?"alta":"bassa";
+        const auto start=g.match();
+        require(start.pending[0].due==start.turn+1,"Pietra in volo");
+        point(65,75);image(variant+"-varco");
+        require(g.trajectory().target==0&&g.trajectory().damage==2,"Risposta diretta");
+        fire();image(variant+"-risposta");k(SDLK_R);
+        k(SDLK_M);
+        const auto preview=image(variant+"-scelta");
+        require(g.trajectory().kind==duel::Hit::Repaired&&g.controls().gap>=0,"Ripara cresta");
+        k(SDLK_3);image(variant+"-freccia");k(SDLK_1);k(SDLK_H);image(variant+"-pulita");k(SDLK_H);
+        k(SDLK_ESCAPE);k(SDLK_ESCAPE);k(SDLK_M);point(85,100);k(SDLK_M);
+        require(image(variant+"-annulla")==preview,"Scelta indipendente dalla mira e dalla visuale");
+        fire();image(variant+"-riparata");k(SDLK_R);
+        require(g.controls().gap<0&&g.match().units[1].charge&&g.match().ground==start.ground&&
+                g.match().pending[0].sample==start.pending[0].sample&&g.match().wind==start.wind,
+                "R ripristina lo scavo e la pietra");
+        k(SDLK_M);fire();k(SDLK_RETURN);
+        require(g.mode()==Phase::Action,"Caduta dopo la risposta");
+        g.step(g.trajectory().seconds*.91);image(variant+"-caduta");
+        g.step(6.);image(variant+"-residuo");
+        require(g.match().units[1].hp==(high?1:4)&&!g.match().units[1].charge,"Caduta e spesa");
+        point(summit?19:5,summit?78:100);
+        require(g.trajectory().kind==duel::Hit::Ground,"La terra rimasta ferma il tiro basso");
+        fire();image(variant+"-scavo");k(SDLK_R);point(67,100);
+        require(g.trajectory().target==1,"Il tiro alto supera la cresta");
+        fire();image(variant+"-supera");
+    }
+    std::cout<<"OK Hwangja, due scavi, annullamento, riprova, Macigno su 170343 e Vetta.\n";
+}
+
 void exercise(const Art& art,const fs::path& output) {
     Game g(art);
     Frame f;
@@ -712,6 +867,8 @@ void exercise(const Art& art,const fs::path& output) {
         if(!output.empty()) f.save(output/(path+".png"),art.palette);
     };
     capture("menu");
+    exerciseHwangja(art,output);
+    exerciseRepair(art,output);
     exerciseWinds(art,output);
     exerciseLandscapes(art,output);
     exerciseHandoff(art);exerciseStarts(art);exerciseExamples(art,output);
@@ -787,6 +944,7 @@ void exercise(const Art& art,const fs::path& output) {
     g.key(SDLK_C);require(g.mode()==Phase::Catalog,"Apertura catalogo");
     capture("catalogo-napoleon");
     g.key(SDLK_LEFT);capture("catalogo-ballista");
+    g.key(SDLK_LEFT);capture("catalogo-hwangja");
     g.key(SDLK_LEFT);capture("catalogo-trabucco");
     g.key(SDLK_TAB);capture("catalogo-trabucco-dx");g.key(SDLK_TAB);
     g.key(SDLK_LEFT);g.key(SDLK_TAB);capture("catalogo-paladin");

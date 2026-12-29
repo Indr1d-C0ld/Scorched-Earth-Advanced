@@ -2,6 +2,7 @@
 #pragma once
 #include "duel.hpp"
 #include "warwick.hpp"
+#include "rail.hpp"
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -25,19 +26,20 @@ inline bool opaque(const masks::Source& s,bool barrel,int x,int y) {
 // For each possible disk centre store the offset to its nearest opaque pixel.
 // The fixed and rotating parts have independent caches, never one per pair.
 struct Layer {
-    int left,top,width,height;
+    int left,top,width,height,pitch=0;
     std::vector<std::uint16_t> data;
     int sample(int x,int y) const {
         x-=left;y-=top;
         if(unsigned(x)>=unsigned(width)||unsigned(y)>=unsigned(height))return 0;
         return data[y*width+x];
     }
-    Layer(Piece piece,int side,bool tube,int angle,bool flat,bool large) {
+    Layer(Piece piece,int side,bool tube,int angle,bool flat,bool large,int slope=0) {
         const int r=large?radius:projectileRadius;
-        const auto& s=piece==Piece::Trebuchet?masks::warwick:masks::sources[int(piece)];
+        const auto& s=piece==Piece::Trebuchet?masks::warwick:
+                      piece==Piece::Hwangja?masks::hwangja:masks::sources[int(piece)];
         const auto b=barrel(piece);
         const int west=piece==Piece::Paladin?-1:1,sign=side?-1:1;
-        const double original[]={std::atan2(19.,58.),std::atan2(20.,59.),std::atan2(35.,105.)};
+        const double original[]={std::atan2(19.,58.),std::atan2(20.,59.),std::atan2(35.,105.),0.,std::atan2(22.,91.)};
         const double theta=angle*std::numbers::pi/180.;
         const double rotation=tube?theta-original[int(piece)]:sign*theta;
         const double cs=std::cos(rotation),sn=std::sin(rotation);
@@ -63,6 +65,10 @@ struct Layer {
         y0=std::max(y0,-span);y1=std::min(y1,span);
         left=x0-r;top=y0-r;width=x1-x0+2*r;height=y1-y0+2*r;
         const int stride=width;
+        pitch=slope;
+        const Rail rail(side,slope);
+        const int px=sign*int(std::lround(rail.cs*b.pivotX-sign*rail.sn*b.pivotY));
+        const int py=int(std::lround(sign*rail.sn*b.pivotX+rail.cs*b.pivotY));
         data.resize(width*height);
         for(int y=y0;y<y1;++y)for(int x=x0;x<x1;++x) {
             int ix,iy;
@@ -70,6 +76,7 @@ struct Layer {
                 if(flat&&y+b.pivotY>=0)continue;
                 ix=s.w/2+west*b.pivotX+int(std::round((cs*x*sign-sn*y)*west));
                 iy=s.h+b.pivotY+int(std::round(sn*x*sign+cs*y));
+                if(piece==Piece::Hwangja&&ix<s.w/2+b.pivotX&&rail.hides(x+px,y+py))continue;
             } else {
                 ix=s.w/2+int(std::floor(cs*(x+.5)+sn*(y+.5)));
                 iy=s.h+int(std::floor(cs*(y+.5)-sn*(x+.5)));
@@ -95,7 +102,7 @@ struct Layer {
 // Retain only the three most recently used piece families on each thread.
 // A live shot owns its two layers even if another query evicts its bank.
 using Handle=std::shared_ptr<const Layer>;
-inline Handle layer(Piece piece,int side,bool tube,int angle,bool flat,bool large) {
+inline Handle layer(Piece piece,int side,bool tube,int angle,bool flat,bool large,int slope=0) {
     struct Bank {
         int type=-1;
         std::uint64_t used=0;
@@ -111,7 +118,7 @@ inline Handle layer(Piece piece,int side,bool tube,int angle,bool flat,bool larg
     if(entry->type!=int(piece)){*entry=Bank{};entry->type=int(piece);}
     entry->used=++clock;
     auto& p=entry->map[large][side][tube?1+int(flat):0][tube?angle:angle+45];
-    if(!p)p=std::make_shared<Layer>(piece,side,tube,angle,flat,large);
+    if(!p||p->pitch!=slope)p=std::make_shared<Layer>(piece,side,tube,angle,flat,large,slope);
     return p;
 }
 
@@ -120,7 +127,8 @@ struct Shape {
     int ox,oy,px,py;
     Shape(const Unit& u,int side,int angle,bool large=false)
         :base(layer(u.piece,side,false,u.pitch,false,large)),
-         tube(u.piece==Piece::Trebuchet?Handle{}:layer(u.piece,side,true,angle,u.pitch==0,large)),
+         tube(u.piece==Piece::Trebuchet?Handle{}:layer(u.piece,side,true,angle,u.pitch==0,large,
+                     u.piece==Piece::Hwangja?u.pitch:0)),
          ox(u.x),oy(u.y) {
         const auto p=pivot(u,side);
         px=ox+int(std::lround(p.x-ox));py=oy+int(std::lround(p.y-oy));

@@ -69,6 +69,7 @@ void Game::drawWarning(Frame& f) const {
         const bool spent=(aim.move||state.units[me].cover)&&!next.units[me].cover;
         title="MACIGNO AL TURNO "+to_string(mark.due)+"  /  "+fallResult(resolved.falling);
         if(!willFall())detail="IL DUELLO FINISCE PRIMA DELLA CADUTA";
+        else if(repairing()&&assisted&&phase==Phase::Aim)detail="FITTO / RESTA DOPO LA CADUTA    RADO / SCAVO";
         else if(announced)detail="SECONDO MACIGNO IN VOLO  /  TURNO "+to_string(next.pending[me].due);
         else if(spent)detail="IL TIRO CONSUMA IL RIPARO PRIMA DELLA CADUTA";
         else if(next.units[me].cover)detail="RIPARO DISPONIBILE ALLA CADUTA";

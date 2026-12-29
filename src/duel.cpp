@@ -31,6 +31,7 @@ constexpr Flight flight(Shot shot) {
 
 constexpr Aim opening(Piece piece) {
     switch (piece) {
+    case Piece::Hwangja: return {65,75,Shot::Ball};
     case Piece::Trebuchet: return {40,87,Shot::Boulder};
     case Piece::Ballista: return {18, 83, Shot::Stone};
     case Piece::Napoleon: return {15, 75, Shot::Shell};
@@ -105,6 +106,7 @@ constexpr Point frame[]={{-35,0},{52,0}};
 constexpr Point carriage[]={{-70,-1},{-65,0},{-46,0},{-36,-5},{-10,-20},
     {-6,-13},{-3,-9},{0,-6},{6,-2},{13,0},{22,0},{28,-2},{34,-5},
     {39,-10},{43,-16},{45,-24}};
+constexpr Point runners[]={{-65,-6},{-59,0},{-35,0},{-35,-1},{23,-1},{23,0},{47,0},{55,-6}};
 constexpr Point sled[]={{-89,0},{74,0}};
 constexpr Point tracks[]={{-105,-15},{-89,0},{37,0},{55,-14}};
 constexpr int limit=45;
@@ -131,12 +133,13 @@ struct Footprint {
 };
 const Footprint& sole(Piece piece,int pitch) {
     static const auto shapes=[] {
-        std::array<std::array<Footprint,2*limit+1>,4> table{};
+        std::array<std::array<Footprint,2*limit+1>,5> table{};
         for(int p=-limit;p<=limit;++p) {
             table[0][p+limit].trace(frame,p);
             table[1][p+limit].trace(carriage,p);
             table[2][p+limit].trace(tracks,p);
             table[3][p+limit].trace(sled,p);
+            table[4][p+limit].trace(runners,p);
         }
         return table;
     }();
@@ -144,11 +147,27 @@ const Footprint& sole(Piece piece,int pitch) {
 }
 
 void excavate(Match& m, Point p, int radius) {
-    int center = int(p.x);
+    int center = int(p.x),first=W,last=-1;
+    const bool track=m.units[0].piece==Piece::Hwangja||m.units[1].piece==Piece::Hwangja;
+    bool mixed=false;
     for (int x = std::max(0,center-radius); x <= std::min(W-1,center+radius); ++x) {
         double arc = std::sqrt(radius*radius - (x-center)*(x-center));
         int bottom = std::min(H-1, int(p.y + .68*arc));
-        m.ground[x] = std::max(m.ground[x], bottom);
+        if(bottom<=m.ground[x])continue;
+        if(track) {
+            first=std::min(first,x);last=x;
+            if(x>=CrestLeft&&x<=CrestRight&&m.ground[x]!=m.crest[x-CrestLeft])mixed=true;
+        }
+        m.ground[x]=bottom;
+    }
+    if(last>=CrestLeft&&first<=CrestRight){
+        // Keep exact, independent cuts. A later overlapping excavation
+        // invalidates both records, even if only one column changed.
+        for(auto& hole:m.cuts)if(!hole.closed&&hole.left<=last&&
+                first<hole.left+int(hole.depth.size()))hole.mixed=mixed=true;
+        if(first>=CrestLeft&&last<=CrestRight)
+            m.cuts.push_back({first,{m.ground.begin()+first,m.ground.begin()+last+1},
+                {m.crest.begin()+(first-CrestLeft),m.crest.begin()+(last-CrestLeft+1)},mixed});
     }
     for (int side : {0,1}) settle(m.units[side], side, m.ground);
 }
@@ -381,6 +400,7 @@ Match start(const Settings& options, const Profile& base) {
     m.ground = base;
     setWind(m);
     reshape(m.ground,base,options.field);
+    std::copy(m.ground.begin()+CrestLeft,m.ground.begin()+CrestRight+1,m.crest.begin());
     for (int side : {0, 1}) {
         Unit& u = m.units[side];
         u.piece = options.pieces[side];
@@ -397,7 +417,7 @@ Match start(const Settings& options, const Profile& base) {
 
 bool canMove(const Match& m) {
     const Unit& u = m.units[m.active];
-    return m.winner < 0 && m.options.movement && !u.moved && u.piece != Piece::Ballista && u.piece!=Piece::Trebuchet;
+    return m.winner < 0 && m.options.movement && !u.moved && u.piece != Piece::Ballista && u.piece!=Piece::Trebuchet && u.piece!=Piece::Hwangja;
 }
 
 int moveTarget(const Match& m) {
@@ -410,6 +430,7 @@ bool available(const Match& m, Shot shot, bool move) {
     switch (u.piece) {
     case Piece::Trebuchet: return shot==Shot::Boulder ||
         (shot==Shot::Delayed && u.charge && m.turn<=10);
+    case Piece::Hwangja:  return shot==Shot::Ball;
     case Piece::Ballista: return shot == Shot::Stone;
     case Piece::Napoleon: return !move && (shot == Shot::Ball || (shot == Shot::Shell && u.shell));
     case Piece::Paladin:  return shot == Shot::Low || (shot == Shot::High && !move && u.highReady);
@@ -462,7 +483,64 @@ Reply predictReply(const Match& state,int owner,Aim aim) {
     return forecast;
 }
 
+Repair repairStatus(const Match& m,int id){
+    const auto& u=m.units[m.active];
+    if(m.winner>=0||u.piece!=Piece::Hwangja)return Repair::Forbidden;
+    if(m.turn>=12)return Repair::Last;
+    if(!u.charge)return Repair::Spent;
+    if(unsigned(id)>=m.cuts.size())return Repair::None;
+    const auto& hole=m.cuts[id];
+    if(hole.closed)return Repair::Closed;
+    if(hole.mixed||hole.original.size()!=hole.depth.size())return Repair::Changed;
+    if(hole.left<CrestLeft||hole.left+int(hole.depth.size())>CrestRight+1)return Repair::None;
+    bool any=false;
+    for(int i=0;i<int(hole.depth.size());i++) {
+        const int x=hole.left+i;
+        const int y=m.crest[x-CrestLeft];
+        if(y!=hole.original[i]||m.ground[x]!=hole.depth[i]||m.ground[x]<y)return Repair::Changed;
+        if(m.ground[x]==y)continue;
+        any=true;
+        for(auto& unit:m.units){
+            const int half=unit.piece==Piece::Trebuchet?176:unit.piece==Piece::Paladin?108:72;
+            if(x>=unit.x-half&&x<unit.x+half)return Repair::Occupied;
+        }
+        // Only the current suspended silhouette can obstruct a fill.
+        // Samples already traversed stay in the past.
+        for(auto& stone:m.pending)if(stone.due) {
+            const int dx=x-int(stone.top.x);
+            if(std::abs(dx)<=10&&int(stone.top.y)+masks::stone[dx+10]>=y&&
+                int(stone.top.y)-masks::stone[dx+10]<m.ground[x])return Repair::Stone;
+        }
+    }
+    return any?Repair::Ready:Repair::Closed;
+}
+
+std::vector<int> choices(const Match& m,Repair* why){
+    std::vector<int> result;
+    Repair status=repairStatus(m,-1);
+    for(int i=0;i<int(m.cuts.size());++i){
+        auto r=repairStatus(m,i);
+        if(r==Repair::Ready)result.push_back(i);
+        else if(r!=Repair::None)status=status==Repair::None||status==r?r:Repair::Blocked;
+    }
+    std::sort(result.begin(),result.end(),[&](int a,int b){return m.cuts[a].left<m.cuts[b].left;});
+    if(why)*why=result.empty()?status:Repair::Ready;
+    return result;
+}
+
 Event play(Match& m, Aim aim, Match* beforeFall) {
+    if(aim.gap>=0){
+        if(aim.move||repairStatus(m,aim.gap)!=Repair::Ready)return {};
+        auto& cut=m.cuts[aim.gap];
+        for(int i=0;i<int(cut.depth.size());++i)
+            m.ground[cut.left+i]=m.crest[cut.left+i-CrestLeft];
+        cut.closed=true;
+        m.units[m.active].charge=false;
+        if(beforeFall)*beforeFall=m;
+        endTurn(m);
+        Event e;e.kind=Hit::Repaired;
+        return e;
+    }
     if (m.winner >= 0 || (aim.move && !canMove(m))) return {};
     Unit& u = m.units[m.active];
     const bool moveOnly = aim.move && u.piece == Piece::Napoleon;

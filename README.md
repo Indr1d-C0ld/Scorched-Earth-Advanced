@@ -1,27 +1,27 @@
 # Scorched Earth Advanced
 
-**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.6) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
+**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.7) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
 
-![Ada's boulder hangs by the lighthouse while Berto fires back. Both players start turn three on two points.](docs/images/turno-di-risposta.gif)
+![Berto restores a notch in the ridge just before Ada's boulder falls at Capo Rame.](docs/images/ripara-cresta.gif)
 
-*Capo Rame, fifth alpha. Ada launches at 24/85. Berto replies at 47/73 before the boulder falls. [Watch the first alpha on Ridge 631](docs/images/il-secondo-colpo.gif).*<br>
-*Capo Rame, quinta alfa. Ada lancia a 24/85. Berto risponde a 47/73 prima che il Macigno cada. [Rivedi la prima alfa sulla cresta 631](docs/images/il-secondo-colpo.gif).*
+*Capo Rame, seed 170343. Berto gives up his shot to stop Ada’s boulder. [Fifth alpha](docs/images/turno-di-risposta.gif) · [First alpha](docs/images/il-secondo-colpo.gif).*<br>
+*Capo Rame, seme 170343. Berto rinuncia al tiro per fermare il Macigno di Ada. [Quinta alfa](docs/images/turno-di-risposta.gif) · [Prima alfa](docs/images/il-secondo-colpo.gif).*
 
 ## English
 
 **Two players. One ridge. Who gets to use the gap first?**
 
-Scorched Earth Advanced is an independent turn-based artillery game inspired by the pick-up-and-play duels of the MS-DOS era. Choose a machine, read the landscape and pass the controls to a friend or play against the computer. Every crater stays on the field for the rest of the duel.
+Scorched Earth Advanced is an independent turn-based artillery game inspired by the pick-up-and-play duels of the MS-DOS era. Choose a machine, read the landscape and pass the controls to a friend or play against the computer. Every shot can open a path for either player.
 
-**Playable alpha · v0.1.0-alpha.6** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
+**Playable alpha · v0.1.0-alpha.7** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
 
-**New in the sixth alpha** — In [Two winds](#two-winds), a shot can change from a hit to a miss while your aim stays the same. Read the arrows above and below the ridge and try [the turn three challenge](#the-turn-three-challenge).
+**New in the seventh alpha** — Pick the [Hwangja Chongtong](#hwangja-chongtong) and spend one turn rebuilding a gap. The next shot to hit the new ground might be your own. Try [the falling boulder challenge](#who-owns-the-ridge).
 
 ![A duel at sunset beneath the lighthouse at Capo Rame.](docs/images/costa-duello.png)
 
 ### Get into the game
 
-1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.6). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
+1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.7). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
 2. Run `./ScorchedEarthAdvanced` from that directory. You need a graphical desktop, SDL 3.2 or newer, libpng 1.6 and the standard C++ runtime. The reference build uses Debian 13. Audio is optional.
 3. Pick **Duello rapido** for a local two-player match. Leave the first aim alone and press **Space**. After the explosion, press **Tab** to compare the old ridge with the new one. **Enter** passes the turn.
 4. For a solo match, open **Prepara partita** and set **Avversario** to **Computer**. The computer controls the second player even after a change of sides.
@@ -32,7 +32,9 @@ Scorched Earth Advanced is an independent turn-based artillery game inspired by 
 
 ### Make the first decision count
 
-Open **Catalogo** with **C** from the main menu or match setup. Browse with the wheel or arrow keys. The cards show each shot's damage, how wide a crater it digs and what you give up by moving. **Tab** changes the player, **Enter** assigns the machine and **Esc** backs out without changing the lineup.
+Press **C** at the main menu or in match setup to open **Catalogo**. Browse with the wheel, arrow keys or **1–5**. Each card shows damage, crater size and what it costs to move. **Tab** changes sides, **Enter** assigns the visible machine and **Esc** cancels.
+
+Press **F** to bookmark a card, browse and press **F** again to return and clear the bookmark. Try **5, F, 1**. The [flag on 5](docs/images/hwangja-torna.png) marks the Hwangja, while the triangle and confirmation button point to the ballista. Press **F** to see the Hwangja again.
 
 | [1 · Roman ballista](docs/images/catalogo-ballista.png) | [2 · Napoleon](docs/images/catalogo-napoleon.png) | [3 · Paladin](docs/images/catalogo-paladin.png) |
 |---|---|---|
@@ -46,8 +48,40 @@ Ada has one shell that can dig deeply into the ridge. If she fires it now, Berto
 | Model 1857 Napoleon | Choose between a solid ball and a single shell that digs deeper | Repositioning spends the turn |
 | M109A6 Paladin | Can reposition and fire a normal shot on the same turn | After a heavy shot it must use a normal shot before firing heavy again |
 | [Warwick trebuchet](docs/images/catalogo-trabucco.png) | One delayed boulder can deal three damage | Fixed position, no starting cover, opponent can respond |
+| [Hwangja Chongtong](docs/images/catalogo-hwangja.png) | Can rebuild one gap in the ridge | Fixed sled, no starting cover, rebuilding costs a turn |
 
 Each side starts with four points of integrity. Cover absorbs one point on the next hit. Bring your opponent to zero, or keep more integrity at the end of twelve individual turns. Equal scores at the limit give a draw.
+
+### Hwangja Chongtong
+
+The fifth machine takes its shape from a Korean bronze piece cast in 1587. The red sled and the terrain ability are inventions for the game. See the [bilingual manual](LEGGIMI.md) for the museum entry and the [sprite drawings](tools/hwangja/README.md) for the recoil animation.
+
+| [The fifth card](docs/images/catalogo-hwangja.png) | [Recoil up close](docs/images/hwangja-rinculo-1.png) |
+|---|---|
+| ![Hwangja on its red sled.](docs/images/catalogo-hwangja.png) | ![The bronze recoils above the runners.](docs/images/hwangja-rinculo-1.png) |
+
+**Ripara cresta** is experimental. Once per sled, through turn 11, press **M** instead of firing. Use **← / →** to [choose a gap](docs/images/cresta-due-destra.png). Press **M** again to cancel or **Space** to rebuild. Only eligible craters on the central ridge can be restored. Both sides can dig through the new ground.
+
+### Who owns the ridge?
+
+You have one turn to stop a falling boulder. Would you give up your shot to put the hill back in its path?
+
+1. In **Prepara partita**, open the first machine with **C** and choose **4**, **Enter** for the trebuchet. On the second machine use **C**, **5**, **Enter** for the Hwangja. Press **S**, enter **170343** and confirm. Choose **Classico** deployment, **Calmo** wind, **Arcade** aiming and **Allenamento** practice. You control both players.
+2. Fire **Masso** at **69/87** (angle/power). Look for a notch just to the right of the summit. Press **Enter** to accept. On the right, fire **Palla piena** at **85/100** to leave that notch untouched. Accept again.
+3. Back on the left, press **Tab** for **Macigno** and launch at **5/100**. Accept the throw. While the stone hangs in the air, try a shot at **65/75** from the right. At the summary, press **R** before accepting.
+4. Now press **M** for **Ripara cresta**. Look at the hatching and the warning for the incoming stone. Press **Space** and accept with **Enter**. What stopped the stone? Try **Masso** at **5/100** from the left, then **R** and **67/100**.
+
+<details><summary>Compare the two replies</summary>
+
+The shot from the right would hit the trebuchet but leave the notch open. Repairing the ridge instead keeps both players at four points. A small lip survives the impact. It catches another low throw, but the higher one clears it.
+
+Try the same opening with **Macigno** at **63/100** on turn three. Will the repair still help?
+
+</details>
+
+| Before the repair | Preview | Impact |
+|---|---|---|
+| ![A gap opens on the ridge.](docs/images/cresta-bassa-varco.png) | ![Hatching marks the selected ground.](docs/images/cresta-bassa-scelta.png) | ![The stone hits the repaired ridge.](docs/images/cresta-bassa-caduta.png) |
 
 ### One turn to respond
 
@@ -180,7 +214,7 @@ The world spans **1920 × 1080 pixels**. The game draws a **960 × 540 frame wit
 
 ### What is still in development
 
-All four machines use fictional game values. The computer's choices in matches with a trebuchet are experimental. Work continues on balance, weather, terrain materials and catalog entries. Play is local only.
+All five machines use fictional game values. The computer's choices in matches with a trebuchet are experimental. Work continues on balance, weather, terrain materials and catalog entries. Play is local only.
 
 **Known limits.** Units settle without sliding or tipping over. A projectile has a visible radius, so its edge can make contact before its center reaches a machine. In the [wide view](docs/images/seme-contatto.png) the smaller sprites follow the same aiming angle. The trebuchet's fixed structure counts for collisions. Its swinging arm and rope do not. A series lasts only for the current session.
 
@@ -190,24 +224,26 @@ The [second alpha's turn seven challenge](https://github.com/Indr1d-C0ld/Scorche
 
 **Due avversari, una cresta. Chi sfrutterà per primo il varco?**
 
-Scorched Earth Advanced è un gioco indipendente di artiglieria a turni ispirato all'immediatezza dei duelli per MS-DOS. Scegli il pezzo, osserva il paesaggio e passa i comandi a un amico oppure affronta il computer. Ogni cratere rimane sul campo per tutto il duello.
+Scorched Earth Advanced è un gioco indipendente di artiglieria a turni ispirato all'immediatezza dei duelli per MS-DOS. Scegli il pezzo, osserva il paesaggio e passa i comandi a un amico oppure affronta il computer. Ogni colpo può aprire un varco per entrambi.
 
-**Alfa giocabile · v0.1.0-alpha.6** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
+**Alfa giocabile · v0.1.0-alpha.7** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
 
-**Novità della sesta alfa** — Con [Due venti](#due-venti) il tiro che ha fatto centro può cadere corto due turni dopo. Osserva le frecce ai lati della valle e prova [la sfida del terzo turno](#la-sfida-del-terzo-turno).
+**Novità della settima alfa** — Con lo [Hwangja Chongtong](#lo-hwangja-chongtong) puoi spendere un turno per colmare una breccia. La prossima palla a fermarsi contro la terra recuperata potrebbe essere la tua. Prova [la sfida del Macigno](#di-chi-è-la-cresta).
 
 ![Il faro di Capo Rame al tramonto e la scelta del paesaggio.](docs/images/costa-prepara.png)
 
 ### Prima partita
 
-1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.6). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
+1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.7). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
 2. Avvia `./ScorchedEarthAdvanced` dalla cartella estratta. Occorrono un desktop grafico, SDL 3.2 o successiva, libpng 1.6 e il runtime C++ di sistema. Il sistema di riferimento è Debian 13. L'audio è facoltativo.
 3. Seleziona **Duello rapido** per giocare in due sullo stesso computer. Lascia la mira iniziale e premi **Spazio**. Dopo l'esplosione confronta la cresta con il vecchio profilo usando **Tab**. Con **Invio** passi la mano.
 4. Per giocare da solo apri **Prepara partita** e scegli **Avversario → Computer**. Il computer guida il secondo concorrente anche nella rivincita a lati invertiti.
 
 ### La prima scelta
 
-Premi **C** nel menu principale o in preparazione per aprire il **Catalogo**. Sfoglia le schede con la rotella o le frecce. Confronta danni, raggio dello scavo e costo della manovra per [ballista](docs/images/catalogo-ballista.png), [Napoleon](docs/images/catalogo-napoleon.png), [Paladin](docs/images/catalogo-paladin.png) e [trabucco](docs/images/catalogo-trabucco.png). **Tab** cambia il destinatario, **Invio** assegna il pezzo ed **Esc** torna indietro senza modificare lo schieramento.
+Premi **C** nel menu principale o in preparazione per aprire il **Catalogo**. Sfoglia le schede con la rotella, le frecce o i tasti **1–5**. Confronta danni, raggio dello scavo e costo della manovra per [ballista](docs/images/catalogo-ballista.png), [Napoleon](docs/images/catalogo-napoleon.png), [Paladin](docs/images/catalogo-paladin.png), [trabucco](docs/images/catalogo-trabucco.png) e [Hwangja](docs/images/catalogo-hwangja.png). **Tab** cambia il destinatario, **Invio** assegna il pezzo visibile ed **Esc** annulla.
+
+Premi **F** per fissare una scheda, sfogliane altre e premi di nuovo **F** per tornare alla prima e togliere il segnalibro. Prova **5, F, 1**. Il [segnalibro sul 5](docs/images/hwangja-torna.png) indica lo Hwangja. Il triangolo e il pulsante di conferma indicano la ballista. Premi **F** per rivedere lo Hwangja.
 
 Ada ha una sola granata capace di scavare a fondo. Se la usa subito, il primo a sfruttare il passaggio potrebbe essere Berto. Con la palla piena conserva la granata per dopo. Uno spostamento può vanificare la mira precedente dell'avversario, ma ogni mezzo paga un prezzo diverso.
 
@@ -217,8 +253,40 @@ Ada ha una sola granata capace di scavare a fondo. Se la usa subito, il primo a 
 | Napoleon modello 1857 | Sceglie fra la palla piena e un'unica granata che scava più a fondo | Per cambiare posizione rinuncia al tiro |
 | M109A6 Paladin | Può muoversi e usare il tiro normale nello stesso turno | Dopo il tiro pesante deve effettuare un tiro normale prima di poterlo ripetere |
 | Trabucco di Warwick | Il Macigno può infliggere tre danni | Rimane fermo, parte senza riparo e lascia al rivale un turno di risposta |
+| Hwangja Chongtong | Può riparare una breccia nella cresta | Slitta fissa, nessun riparo iniziale, riparare costa un turno |
 
 Ogni lato parte con quattro punti d'integrità. Il riparo assorbe un punto al prossimo centro. Vince chi azzera l'avversario o conserva più integrità al termine di dodici turni individuali. A parità si pareggia.
+
+### Lo Hwangja Chongtong
+
+Il quinto pezzo si ispira a un bronzo coreano fuso nel 1587. La slitta vermiglia e la possibilità di riparare il terreno sono invenzioni del gioco. Il [manuale bilingue](LEGGIMI.md) riporta la fonte museale. Nei [disegni dello sprite](tools/hwangja/README.md) puoi seguire le fasi del rinculo.
+
+| [La quinta scheda](docs/images/catalogo-hwangja.png) | [Il rinculo da vicino](docs/images/hwangja-rinculo-1.png) |
+|---|---|
+| ![Lo Hwangja sulla slitta vermiglia.](docs/images/catalogo-hwangja.png) | ![Il bronzo arretra sopra i pattini.](docs/images/hwangja-rinculo-1.png) |
+
+**Ripara cresta** è una mossa sperimentale. Una volta per slitta, entro il turno 11, premi **M** al posto del tiro. Usa **← / →** per [scegliere una breccia](docs/images/cresta-due-destra.png). Premi di nuovo **M** per annullare o **Spazio** per riparare. Puoi colmare solo gli scavi idonei sulla cresta centrale. Entrambi i giocatori possono scavare di nuovo il terreno recuperato.
+
+### Di chi è la cresta?
+
+Hai un turno per fermare il Macigno in arrivo. Rinunceresti al tiro per ricostruire la cresta lungo il suo percorso?
+
+1. In **Prepara partita**, sulla prima riga premi **C**, **4**, **Invio** per il trabucco. Sulla seconda premi **C**, **5**, **Invio** per lo Hwangja. Premi **S**, digita **170343** e conferma. Scegli schieramento **Classico**, vento **Calmo**, mira **Arcade** e modalità **Allenamento**. Controlli entrambi i lati.
+2. Lancia il **Masso** a **69/87** (angolo/forza). Cerca l'incavo appena a destra della cima. Accetta con **Invio**. Da destra tira la **Palla piena** a **85/100** per lasciare intatto il varco. Accetta di nuovo.
+3. Di nuovo a sinistra, premi **Tab** per il **Macigno** e lancialo a **5/100**. Accetta il lancio. Mentre la pietra è in aria prova il tiro da destra a **65/75**. Nel riepilogo premi **R** prima di accettare.
+4. Ora premi **M** per **Ripara cresta**. Osserva il tratteggio e l'avviso della pietra in arrivo. Premi **Spazio** e accetta con **Invio**. Dove si è fermata la pietra? Da sinistra prova il **Masso** a **5/100**, poi premi **R** e riprova a **67/100**.
+
+<details><summary>Confronta le due risposte</summary>
+
+Il tiro da destra colpirebbe il trabucco lasciando aperto il varco. Riparando la cresta entrambi restano a quattro punti. Dopo l'impatto rimane un piccolo rialzo. Basta a fermare un altro lancio basso, ma quello alto lo supera.
+
+Ripeti l'apertura cambiando solo il lancio del **Macigno** al terzo turno. Con **63/100** ti conviene ancora riparare?
+
+</details>
+
+| Prima della riparazione | Anteprima | Impatto |
+|---|---|---|
+| ![Si apre un varco nella cresta.](docs/images/cresta-bassa-varco.png) | ![Il tratteggio evidenzia la terra selezionata.](docs/images/cresta-bassa-scelta.png) | ![Il Macigno si ferma sul rilievo recuperato.](docs/images/cresta-bassa-caduta.png) |
 
 ### Un turno per rispondere
 
@@ -356,7 +424,7 @@ Il mondo misura **1920 × 1080 pixel**. Il gioco disegna un fotogramma di **960 
 
 ### Sviluppi in corso
 
-I quattro mezzi usano valori di fantasia. Le scelte del computer nelle partite con il trabucco sono sperimentali. Prosegue il lavoro su bilanciamento, meteo, materiali del terreno e schede del catalogo. Si gioca in locale.
+I cinque mezzi usano valori di fantasia. Le scelte del computer nelle partite con il trabucco sono sperimentali. Prosegue il lavoro su bilanciamento, meteo, materiali del terreno e schede del catalogo. Si gioca in locale.
 
 **Limiti noti.** I pezzi si assestano senza scivolare o ribaltarsi. Il bordo del proiettile può toccare il mezzo prima del suo centro. In [panoramica](docs/images/seme-contatto.png) le miniature seguono lo stesso alzo. Per il trabucco conta la struttura fissa. Il braccio oscillante e la corda sono esclusi dalle collisioni. La serie rimane in memoria solo durante la sessione.
 
@@ -366,7 +434,8 @@ La [sfida del settimo turno della seconda alfa](https://github.com/Indr1d-C0ld/S
 
 | Keys / Tasti | English | Italiano |
 |---|---|---|
-| C · 1–4 · Tab | Open catalog · Pick a card · Switch player | Apri catalogo · Scegli scheda · Cambia giocatore |
+| C · 1–5 · Tab | Open catalog · Pick a card · Switch player | Apri catalogo · Scegli scheda · Cambia giocatore |
+| F | Catalog, bookmark a card, return or clear | Catalogo, fissa una scheda, torna o libera |
 | S · 1–4 · Tab · Enter | Main menu, challenges · Pick player · Hint · Start | Menu principale, sfide · Scegli concorrente · Indizio · Inizia |
 | P · 1–4 · Tab · Enter | Setup, portraits · Pick player · Switch seat · Confirm | Preparazione, ritratti · Scegli concorrente · Cambia lato · Conferma |
 | D / R | Setup, Dolomites / Capo Rame | Preparazione, Dolomiti / Capo Rame |
@@ -376,7 +445,7 @@ La [sfida del settimo turno della seconda alfa](https://github.com/Indr1d-C0ld/S
 | ↑ ↓ · ← → | Elevation · Power | Angolo · Forza |
 | Shift + arrows | Change by five | Modifica di cinque unità |
 | Tab | Change shot or compare ground after a shot | Cambia tiro o confronta il terreno dopo il colpo |
-| M · Space | Plan or cancel a move · Confirm action | Prepara o annulla la manovra · Conferma l'azione |
+| M · Space | Plan or cancel a move or repair · Confirm action | Prepara o annulla manovra o riparazione · Conferma |
 | R · Enter | Retry in practice · Accept result | Riprova in Allenamento · Accetta l'esito |
 | WASD · Drag | Pan the camera | Sposta la visuale |
 | Wheel · + / − | Zoom at pointer · Zoom at center | Zoom sul puntatore · Zoom al centro |
