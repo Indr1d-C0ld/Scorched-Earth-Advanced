@@ -80,10 +80,10 @@ void Game::seedTap(float x,float y){
 void Game::drawSeed(Frame& f) const {
     // The preview uses a fresh match. Escape leaves settings and the live field untouched.
     auto copy=options;
-    copy.field=duel::Field::Ridge;
+    copy.field=duel::Field::Ridge;copy.terrainSeed=draftSeed;
     const auto sample=duel::start(copy,duel::generateTerrain(art.base,draftSeed));
     const Camera cam{};
-    art.land(f,cam,sample.ground,sample.ground,coast);
+    art.land(f,cam,sample.ground,sample.ground,coast,&sample);
     for(int i=0;i<2;++i)art.piece(f,cam,sample.units[i],i);
     f.panel(146,9,668,157);
     f.centered(480,23,"TERRENO DA SEME",Cream,3);

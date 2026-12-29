@@ -13,6 +13,7 @@ enum class Shot { Stone, Ball, Shell, Low, High, Boulder, Delayed };
 enum class Wind { Calm, Left, Right, Gusts };
 enum class Field { Ridge, Pass, Summit, Twin, Saddle };
 enum class Deployment { Standard, Close, LeftForward, RightForward };
+enum class Strata { Off, Vein };
 struct Settings {
     std::array<Piece,2> pieces{ Piece::Napoleon, Piece::Paladin };
     Wind wind=Wind::Calm;
@@ -23,6 +24,8 @@ struct Settings {
     // Keep uniform and layered choices independent across V and challenge runs.
     bool twoWinds=false, reverseWinds=false;
     int layerStrength=1;
+    Strata strata=Strata::Off;
+    unsigned terrainSeed=0;
 };
 constexpr int WindLine=500;
 struct Current {
@@ -55,6 +58,7 @@ struct Event {
     Point marker() const { return (kind==Hit::Ground||kind==Hit::Unit)?contact:path.back(); }
     double seconds=0;           // durata del volo visualizzato; campioni equispaziati in tempo
     int target=-1, damage=0;    // lato del bersaglio se colpito, punti realmente persi
+    int layer=-2; // material at the first ground contact, before excavation
     int radius=0;               // raggio visivo dell'effetto all'impatto, in pixel di mondo
 };
 struct Pending {
@@ -64,7 +68,7 @@ struct Pending {
     double vx=0.,vy=0.;
     std::size_t sample=0;
 };
-constexpr int CrestLeft=790, CrestRight=1110;
+constexpr int CrestLeft=790, CrestRight=1110, RockDepth=24;
 struct Cut {
     int left=0;
     std::vector<int> depth,original;
@@ -72,7 +76,7 @@ struct Cut {
 };
 enum class Repair { Forbidden, None, Spent, Last, Closed, Changed, Stone, Occupied, Blocked, Ready };
 struct Match {
-    std::array<int,CrestRight-CrestLeft+1> crest{};
+    std::array<int,CrestRight-CrestLeft+1> crest{},rock{};
     std::vector<Cut> cuts;
     std::array<Pending,2> pending{};
     Event falling{};
@@ -84,6 +88,16 @@ struct Match {
     int upperWind=0;
     int winner=-1;               // -1 partita in corso, 0/1 vincitore, 2 pari
 };
+// World-space material. The map survives excavation, repair and camera changes.
+// -2 = air, -1 = soil, 0..23 = position inside the original rock vein.
+inline int material(const Match& m,int x,int y){
+    if(m.options.strata==Strata::Off||x<CrestLeft||x>CrestRight)return -1;
+    const int depth=y-m.rock[x-CrestLeft];
+    return unsigned(depth)<RockDepth?depth:-1;
+}
+inline int layer(const Match& m,int x,int y){
+    return unsigned(x)>=W||unsigned(y)>=H||y<m.ground[x]?-2:material(m,x,y);
+}
 struct Barrel { int pivotX,pivotY,length; }; // pivot relativo all'appoggio, +x verso l'avversario
 // Perni e distanze desunti dagli sprite originali.
 constexpr Barrel barrel(Piece p) {

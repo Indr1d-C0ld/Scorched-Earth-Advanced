@@ -1,4 +1,4 @@
-# Scorched Earth Advanced · v0.1.0-alpha.7
+# Scorched Earth Advanced · v0.1.0-alpha.8
 
 ## Avvio
 
@@ -10,6 +10,18 @@ Se un cratere toglie appoggio alla ruota, alla base o ai cingoli, il mezzo può 
 
 **Prepara partita** mostra i mezzi e il profilo selezionato. Cambia la cresta 631 con il valico, la vetta, i due crinali o la sella laterale. Lo schieramento può essere classico, ravvicinato o avanzato su un solo lato. Con il vento attivo scegli tra tre intensità. In calma l’intensità è disabilitata e il valore scelto resta memorizzato per quando riattivi il vento. Le raffiche seguono la stessa sequenza a ogni nuova partita. In modalità Arcade vedi il punto di arrivo previsto. In modalità Tattica solo la prima parte della traiettoria.
 
+**Strati**
+
+In **Prepara partita** premi **G** o fai clic su **Strati** sotto il mezzo di destra. All’inizio l’opzione è spenta. La vena di roccia chiara segue la cresta centrale, a volte affiora e a volte passa sotto la terra bruna. Scavare nella roccia costa il doppio. Una piccola scheggia si stacca anche se rimane un solo punto di scavo. Il rilievo iniziale e il volo restano uguali. La differenza si vede al tiro successivo.
+
+In Arcade la mira indica **TERRA** o **ROCCIA** al primo contatto previsto col suolo. In Tattica scopri il materiale all’impatto. **Ripara cresta** ripristina anche la roccia dello scavo scelto. **R** nel riepilogo di Allenamento ripristina l'intero turno, vena compresa.
+
+Prova il seme **170343** in Allenamento, Classico, Calmo, con un trabucco a sinistra e uno Hwangja a destra. Tira un Masso a **72/94**, osserva la polvere, premi **R** e confronta le schegge a **72/93**. Per vedere l’effetto sul passaggio premi di nuovo **R**, tira a **69/87** e conferma. Rispondi con la Palla a **85/100** e conferma. Il Masso a **7/98** si ferma sulla vena. Ripeti senza Strati per raggiungere la slitta.
+
+**Il passaggio sul 792021.** Scegli Allenamento, Classico, Calmo e Strati attivi. Schiera il Paladin a sinistra e il Napoleon a destra. Sul seme **792021** premi Tab per il **Pesante** e tira a **24/63**. Conferma con Invio. Dal Napoleon seleziona la **Palla piena** con Tab e tira a **29/63**. La roccia ferma la palla e le integrità restano 4–4. Nel riepilogo premi **R**, alza la mira a **60/77** e riprova. La palla scavalca la cresta per il 2–4. A Strati spenti entrambi i tiri raggiungono il Paladin.
+
+**H** nasconde anche il suggerimento sul materiale. La vena resta visibile nel terreno. Il materiale indicato nel riepilogo è quello toccato per primo, anche quando il tiro attraversa la terra e scava nella roccia. La previsione per un Macigno in volo può cambiare se prima della caduta qualcuno scava o ripara. La manche di ritorno ripristina la vena iniziale. Duello rapido e Sfide usano il terreno ordinario. Lascia **Strati spenti** per ripetere le altre guide alle condizioni originali.
+
 **Due venti**
 
 In **Prepara partita** premi **V** o fai clic su **Due venti** sotto il mezzo di sinistra. Nella riga **Vento**, ← e → scambiano le direzioni di partenza. **Intensità** sceglie 3, 5 o 8 in unità di gioco. La prima attivazione propone 3. Premi di nuovo V per tornare al vento ordinario, comprese le raffiche o la calma. La partita ricorda separatamente le due configurazioni, anche quando la calma disattiva l'intensità.
@@ -18,7 +30,7 @@ Le frecce indicano il verso sullo schermo per entrambi i lati. Il centro del pro
 
 Le correnti si invertono ogni due turni, dopo un turno per parte. Un **Macigno** conserva i due venti del lancio fino alla caduta. Se differiscono da quelli del turno attuale, la targa **LANCIO** accanto all'avviso mostra i versi e le intensità della prima pietra in arrivo. In Allenamento, **R** nel riepilogo ripristina il turno con il suo terreno, i venti e gli eventuali Macigni sospesi. La manche di ritorno ricomincia con i versi iniziali.
 
-**La prova del terzo turno.** In Allenamento scegli il seme **170343**, schieramento classico, Napoleon e Paladin. Attiva Due venti con alto → 3 e basso ← 3. Con Tab passa alla Palla piena e prova 65/70. Accetta con Invio. Rispondi con il Normale a 75/87 e conferma. Al terzo turno osserva le frecce e ripeti il primo tiro. Nel riepilogo premi R e confronta 30/70. Bastano sette pressioni di ↓ tenendo premuto Maiuscole.
+**La prova del terzo turno.** Lascia Strati spenti. In Allenamento scegli il seme **170343**, schieramento classico, Napoleon e Paladin. Attiva Due venti con alto → 3 e basso ← 3. Con Tab passa alla Palla piena e prova 65/70. Accetta con Invio. Rispondi con il Normale a 75/87 e conferma. Al terzo turno osserva le frecce e ripeti il primo tiro. Nel riepilogo premi R e confronta 30/70. Bastano sette pressioni di ↓ tenendo premuto Maiuscole.
 
 **Sfide.** Dal menu scegli Sfide o premi S. Usa le frecce, la rotella, i tasti 1–4 o il mouse per scegliere un volto. Tab alterna l’anteprima del campo e un indizio. Invio avvia il duello contro il computer. Tutte le sfide sono disponibili subito.
 
@@ -59,6 +71,8 @@ Il tratteggio mostra la terra selezionata. Con un Macigno in arrivo e mira Arcad
 
 ### Di chi è la cresta?
 
+Lascia **Strati** e **Due venti** spenti.
+
 Hai un turno per fermare il Macigno in arrivo. Rinunceresti al tiro per ricostruire la cresta lungo il suo percorso?
 
 1. In **Prepara partita**, sulla prima riga premi **C**, **4**, **Invio** per il trabucco. Sulla seconda premi **C**, **5**, **Invio** per lo Hwangja. Premi **S**, digita **170343** e conferma. Scegli schieramento **Classico**, vento **Calmo**, mira **Arcade** e modalità **Allenamento**. Controlli entrambi i lati.
@@ -87,6 +101,7 @@ Le schede mostrano il danno massimo di un centro diretto e il raggio dello scavo
 | Azione | Comando |
 |---|---|
 | Menu e opzioni | Frecce, Invio, Esc o clic sulle voci |
+| Attiva o disattiva Strati | G in Prepara partita |
 | Attiva Due venti o ripristina il vento ordinario | V in Prepara partita |
 | Mira e forza | Su/giù e sinistra/destra. Maiuscole modifica di 5 per volta |
 | Cambia tipo di tiro | Tab |
@@ -112,6 +127,18 @@ Extract the entire folder on x86-64 Linux. Run `./ScorchedEarthAdvanced` and kee
 
 Choose **Duello rapido** for a local two-player match. Open **Prepara partita** to pick equipment, one of five terrain profiles, four deployments, wind direction and strength, movement and aiming assistance. Calm disables the wind strength control and keeps its previous selection. The preview shows the selected terrain and starting positions. Set **Avversario** to **Computer** to put the second player, initially on the right, under computer control even after a side swap. **Allenamento** gives you both sides and lets you retry a turn before accepting. Practice mode and computer play are mutually exclusive. A player wins by reducing the opponent to zero integrity or by having more integrity after turn 12. Equal scores give a draw.
 
+**Strati · Terrain layers**
+
+In **Prepara partita**, press **G** or click **Strati** below the right machine. Layers start off. A pale seam follows the central ridge, breaking through the brown soil in places. Rock takes twice as much digging. A final spare point still chips off one rock pixel. The initial slope and flight stay the same. Look for the difference on the next shot.
+
+Arcade aiming shows **TERRA** (soil) or **ROCCIA** (rock) at the predicted first ground contact. In Tattica the material is revealed on impact. **Ripara cresta** restores the original material in the selected cut. In Allenamento, **R** at the review restores the entire turn, including the seam.
+
+Try seed **170343** in Allenamento with Classico deployment, Calmo wind, a trebuchet on the left and a Hwangja on the right. Fire a Masso at **72/94**, watch the dust, press **R** and compare the chips at **72/93**. To test clearance, press **R** again, fire at **69/87** and confirm. Reply with Palla at **85/100** and confirm. A Masso at **7/98** strikes the seam. Repeat with Strati off to reach the sled.
+
+**Clearing the ridge on 792021.** Choose Allenamento, Classico, Calmo and enable Strati. Put the Paladin on the left and the Napoleon on the right. Select seed **792021**. Press Tab for **Pesante** and fire at **24/63**. Confirm with Enter. On the Napoleon, press Tab for **Palla piena** and fire at **29/63**. The rock stops the shot and both sides still have four points. Press **R** at the review and try **60/77**. The ball clears the ridge for 2–4. With Strati off both shots reach the Paladin.
+
+**H** hides the material hint along with the other panels. The seam remains visible in the landscape. The review shows the first material struck, even when a shot cuts through soil into rock. Digging or repairing before a Macigno lands can change the forecast. The return leg restores the original seam. Duello rapido and Sfide use ordinary terrain. Leave **Strati off** for the other walkthroughs to reproduce their original conditions.
+
 **Two winds**
 
 In **Prepara partita**, press **V** or click **Due venti** below the left machine. Use ← or → on the **Vento** row to swap the opening directions. **Intensità** selects 3, 5 or 8 in game units. Two winds starts at 3. Press V again to restore the previous single wind, gusts or calm. The game remembers both setups separately, including the strength that was disabled in calm conditions.
@@ -120,7 +147,7 @@ Both players read the arrows in screen coordinates. The upper current applies wh
 
 Directions reverse every two turns, after each side has played once. A **Macigno** keeps both launch winds until it lands. When they differ from the current winds, the **LANCIO** panel beside the warning shows the directions and strengths for the next stone to fall. In Allenamento, press **R** at the review to restore the turn, including its terrain, winds and any stones already in flight. The return leg starts with the original directions.
 
-**The turn three challenge.** In Allenamento choose seed **170343**, standard deployment, Napoleon and Paladin. Set Due venti to upper → 3 and lower ← 3. Press Tab for Palla piena and try 65/70. Accept with Enter. Reply with Normale at 75/87 and confirm. On turn three check the arrows and repeat the first shot. Press R at the review and try 30/70. Hold Shift and press ↓ seven times to make the change.
+**The turn three challenge.** Leave Strati off. In Allenamento choose seed **170343**, standard deployment, Napoleon and Paladin. Set Due venti to upper → 3 and lower ← 3. Press Tab for Palla piena and try 65/70. Accept with Enter. Reply with Normale at 75/87 and confirm. On turn three check the arrows and repeat the first shot. Press R at the review and try 30/70. Hold Shift and press ↓ seven times to make the change.
 
 **Challenges.** Choose **Sfide** at the main menu or press S. Select any of the four characters with the arrows, mouse wheel, number keys 1–4 or a click. Tab switches between the terrain preview and an optional hint. Press Enter to play against the computer. All challenges are available immediately.
 
@@ -156,6 +183,8 @@ Only intact cuts fully inside columns 790 through 1110 qualify. Altered, overlap
 Hatching marks the selected ground. With an incoming Macigno in Arcade, dense hatching shows what will remain after impact. Sparse lines show what the stone will remove. Tattica shows only the intended repair and the usual incoming warning. H hides panels and hatching. A suspended stone resumes with its launch winds. Only the rest of the flight can change.
 
 ### Who owns the ridge?
+
+Leave **Strati** and **Due venti** off.
 
 You have one turn to stop a falling boulder. Would you give up your shot to put the hill back in its path?
 
@@ -200,4 +229,4 @@ The code stays visible during play, on the pause screen even with the HUD hidden
 
 [GNU GPL versione 3 / GNU GPL version 3](LICENSE) · GPL-3.0-only
 
-[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.7`
+[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.8`

@@ -857,6 +857,76 @@ void exerciseRepair(const Art& art,const fs::path& output){
     std::cout<<"OK Hwangja, due scavi, annullamento, riprova, Macigno su 170343 e Vetta.\n";
 }
 
+void exerciseStrata(const Art& art,const fs::path& output){
+    using duel::Strata;
+    Game g(art);
+    auto k=[&](SDL_Keycode key){g.key(key);};
+    auto image=[&](const std::string& name){
+        if(output.empty())return;
+        Frame f;g.draw(f);f.save(output/("strati-"+name+".png"),art.palette);
+    };
+    auto click=[&](int x,int y){
+        SDL_Event e{};e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;e.button.button=SDL_BUTTON_LEFT;
+        e.button.x=x;e.button.y=y;g.event(e);
+    };
+    auto row=[&](int i,int x=696){click(x,SetupY+SetupStep*i+10);};
+    auto point=[&](int angle,int power){
+        for(int i=0;i<100&&g.controls().angle!=angle;i++)k(g.controls().angle<angle?SDLK_UP:SDLK_DOWN);
+        for(int i=0;i<100&&g.controls().power!=power;i++)k(g.controls().power<power?SDLK_RIGHT:SDLK_LEFT);
+        require(g.controls().angle==angle&&g.controls().power==power,"Mira sulla vena");
+    };
+    k(SDLK_G);k(SDLK_C);k(SDLK_4);k(SDLK_RETURN);
+    k(SDLK_C);k(SDLK_TAB);k(SDLK_5);k(SDLK_RETURN);
+    require(g.settings().strata==Strata::Off,"Opzione inizialmente spenta");
+    k(SDLK_S);for(char c:std::string("170343"))k(SDLK_0+c-'0');k(SDLK_RETURN);
+    k(SDLK_R);k(SDLK_G);
+    const auto initial=g.match();
+    k(SDLK_S);k(SDLK_1);k(SDLK_ESCAPE);
+    require(g.match().rock==initial.rock&&initial.options.terrainSeed==170343,"Annullamento del seme");
+    click(845,450);require(g.settings().strata==Strata::Off,"Pulsante di disattivazione");
+    click(845,450);require(g.settings().strata==Strata::Vein,"Pulsante di attivazione");
+    row(Mode);image("prepara");row(Begin);k(SDLK_G);k(SDLK_1);
+    require(g.practice()&&g.match().options.strata==Strata::Vein,"Opzione bloccata durante il duello");
+    for(bool soil:{true,false}){
+        point(72,soil?94:93);
+        auto hit=g.trajectory();
+        std::string material=soil?"terra":"roccia";
+        require(hit.kind==duel::Hit::Ground&&(soil?hit.layer==-1:hit.layer>=0),"Materiale prima del tiro");
+        image(material+"-mira");k(SDLK_SPACE);g.step(animation::release+hit.seconds+.22);
+        image(material+"-impatto");g.step(7.);image(material+"-scavo");
+        require(g.mode()==Phase::Review,"Risultato dello scavo");k(SDLK_R);
+        require(g.match().ground==initial.ground&&g.match().rock==initial.rock,"R ripristina la vena");
+    }
+    point(69,87);k(SDLK_SPACE);g.step(7.);k(SDLK_RETURN);
+    k(SDLK_M);k(SDLK_0);image("ripara");k(SDLK_H);image("panoramica");k(SDLK_H);
+    k(SDLK_SPACE);g.step(7.);k(SDLK_R);k(SDLK_M);k(SDLK_SPACE);g.step(7.);k(SDLK_RETURN);
+    require(g.match().ground==initial.ground&&g.match().rock==initial.rock&&
+            !g.match().units[1].charge,"Riparazione della vena");
+
+    Game series(art);
+    series.key(SDLK_DOWN);series.key(SDLK_RETURN);series.key(SDLK_G);series.key(SDLK_V);
+    series.key(SDLK_ESCAPE);series.key(SDLK_S);series.key(SDLK_2);series.key(SDLK_RETURN);
+    require(series.settings().strata==Strata::Off,"Sfida a terreno ordinario");
+    series.key(SDLK_ESCAPE);series.key(SDLK_DOWN);series.key(SDLK_DOWN);series.key(SDLK_RETURN);
+    require(series.settings().strata==Strata::Vein,"Ripristina gli strati dopo la sfida");
+    series.key(SDLK_ESCAPE);series.key(SDLK_UP);series.key(SDLK_UP);series.key(SDLK_UP);series.key(SDLK_RETURN);
+    require(series.mode()==Phase::Setup,"Rientro in preparazione");
+    auto select=[&](int i,int x){
+        SDL_Event e{};e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;e.button.button=SDL_BUTTON_LEFT;
+        e.button.x=x;e.button.y=SetupY+SetupStep*i+10;series.event(e);
+    };
+    select(Mode,412);select(Begin,696);
+    auto opening=series.match();
+    require(series.series()&&opening.options.strata==Strata::Vein,"Andata con vena");
+    for(int i=0;i<12&&series.mode()!=Phase::Over;++i){
+        series.key(SDLK_SPACE);series.step(7.);series.key(SDLK_RETURN);
+    }
+    series.key(SDLK_RETURN);
+    const auto& m=series.match();
+    require(series.secondLeg()&&m.rock==opening.rock&&m.ground==opening.ground&&
+            m.wind==opening.wind&&m.units[0].shell==opening.units[0].shell,"Scambio sulla stessa vena");
+}
+
 void exercise(const Art& art,const fs::path& output) {
     Game g(art);
     Frame f;
@@ -867,6 +937,7 @@ void exercise(const Art& art,const fs::path& output) {
         if(!output.empty()) f.save(output/(path+".png"),art.palette);
     };
     capture("menu");
+    exerciseStrata(art,output);
     exerciseHwangja(art,output);
     exerciseRepair(art,output);
     exerciseWinds(art,output);

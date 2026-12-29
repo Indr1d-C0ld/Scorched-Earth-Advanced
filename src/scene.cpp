@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "scene.hpp"
+#include "strata_b.hpp"
 #include "hwangja.hpp"
 #include "rail.hpp"
 #include <algorithm>
@@ -89,7 +90,32 @@ void Art::rock(Frame& frame,const Camera& cam,duel::Point p) const {
     }
 }
 
-void Art::land(Frame& f,const Camera& cam,const duel::Profile& ground,const duel::Profile& initial,bool coast) const {
+// Fixed world texture. Cache the original material map, never the moving
+// surface, so scouring and repair reveal exactly the same indexed pixels.
+const Image* Art::bed(const duel::Match* field,const duel::Profile& initial) const {
+    if(!field||field->options.strata==duel::Strata::Off)return nullptr;
+    if(deposits.w&&initial==bedSurface&&field->rock==bedRock)return &deposits;
+    if(!deposits.w)deposits=Image(duel::W,duel::H);
+    bedSurface=initial;
+    bedRock=field->rock;
+    for(int x=0;x<duel::W;++x){
+        const int seam=711+int(5.*std::sin(x*.057)+2.5*std::cos(x*.19)+1.5*std::cos(x*.57));
+        for(int y=initial[x];y<duel::H;++y){
+            const int depth=y-initial[x];
+            int row=y;
+            if(base[x]!=initial[x]&&y<seam)
+                row=depth<17?base[x]+depth:y+170;
+            // A transparent fleck in the original turf must not show sky
+            // inside solid ground. Borrow the first painted texel below.
+            while(row<soil.h&&!soil.at(x,row))++row;
+            const auto ink=row<soil.h?soil.at(x,row):Index(122);
+            deposits.data[y*duel::W+x]=strata_art::texel(ink,x,y,depth,duel::material(*field,x,y));
+        }
+    }
+    return &deposits;
+}
+void Art::land(Frame& f,const Camera& cam,const duel::Profile& ground,const duel::Profile& initial,bool coast,const duel::Match* field) const {
+    const Image* section=bed(field,initial);
     const Image& backdrop=coast?coastSky:sky;
     // All coordinates sample pixel centres. The sky is independent of the height map.
     std::array<int,Width> xs,seams;
@@ -104,7 +130,8 @@ void Art::land(Frame& f,const Camera& cam,const duel::Profile& ground,const duel
         for(int i=0;i<Width;++i) {
             int x=xs[i];
             Index pixel=bg[x];
-            if(row>=ground[x]) {
+            if(section&&row>=ground[x])pixel=section->at(x,row);
+            else if(row>=ground[x]) {
                 // Only the turf bends with the contour. Pull the outcrop from a fixed
                 // bedrock layer so that cliffs keep their native texture and grain.
                 int sourceY=row;
@@ -128,6 +155,7 @@ void Art::piece(Frame& f,const Camera& cam,const duel::Unit& u,int side) const {
 }
 void Art::preview(Frame& f,const duel::Match& match,int x0,int y0,bool coast) const {
     const Image& backdrop=coast?coastSky:sky;
+    const Image* section=bed(&match,match.ground);
     // At 3:1 this strip covers both deployment zones as well as the new contours.
     constexpr int w=480, h=78;
     f.rect(x0-1,y0-1,w+2,h+2,Black);
@@ -140,7 +168,7 @@ void Art::preview(Frame& f,const duel::Match& match,int x0,int y0,bool coast) co
             int top=match.ground[col];
             int sampleY=row;
             if(base[col]!=top&&row<710) sampleY=row-top<17?row+base[col]-top:row+170;
-            auto c=row>=top?soil.at(col,sampleY):backdrop.at(col,row);
+            auto c=row>=top?(section?section->at(col,row):soil.at(col,sampleY)):backdrop.at(col,row);
             f.put(px,py,c?c:backdrop.at(col,row));
         }
     }

@@ -115,7 +115,7 @@ void Game::drawScore(Frame& f) const {
 }
 
 void Game::drawMenu(Frame& f) const {
-    art.land(f,view,state.ground,initial,coast);
+    art.land(f,view,state.ground,initial,coast,&state);
     for(int i=0;i<2;++i) art.piece(f,view,state.units[i],i);
     if(phase==Phase::Title){
         logo(f);
@@ -162,6 +162,16 @@ void Game::drawMenu(Frame& f) const {
         if(layered)crest(f,BadgeX+158,WindButtonY+16,Gold);
         f.centered(BadgeX+90,WindButtonY+31,"LE CORRENTI SI INVERTONO",layered?Ivory:Silver,1);
         f.centered(BadgeX+90,WindButtonY+42,"OGNI 2 TURNI",layered?Gold:Silver,1);
+        const int right=BadgeX+BadgeStep;
+        const bool layeredSoil=options.strata!=Strata::Off;
+        f.panel(right,WindButtonY,BadgeW,WindButtonH);
+        f.rect(right+6,WindButtonY+5,BadgeW-12,23,layeredSoil?Oak:Steel);
+        f.rect(right+12,WindButtonY+7,18,18,layeredSoil?Bronze:Navy);
+        f.text(right+16,WindButtonY+9,"G",Ivory);
+        f.text(right+39,WindButtonY+9,"STRATI",layeredSoil?Cream:Silver);
+        f.text(right+129,WindButtonY+9,layeredSoil?"SÌ":"NO",layeredSoil?Teal:Ivory);
+        f.centered(right+90,WindButtonY+31,"LA ROCCIA SI SCAVA",layeredSoil?Ivory:Silver,1);
+        f.centered(right+90,WindButtonY+42,"PIÙ LENTAMENTE",layeredSoil?Gold:Silver,1);
         const string values[]={pieces[int(options.pieces[0])],pieces[int(options.pieces[1])],
              generated?"SEME "+mapCode():fields[int(options.field)],positions[int(options.deployment)],winds[int(options.wind)],
              calm?"NON ATTIVA":strengths[strength-1],
@@ -188,7 +198,7 @@ void Game::drawMenu(Frame& f) const {
         option(f,236,SetupY+SetupStep*Begin,488,series()?"INIZIA SERIE":"INIZIA DUELLO",cursor==Begin);
         option(f,236,SetupY+SetupStep*Back,488,"INDIETRO",cursor==Back);
     } else {
-        art.land(f,view,next.ground,initial,coast);
+        art.land(f,view,next.ground,initial,coast,&state);
         for(int i=0;i<2;++i) if(next.units[i].hp) art.armed(f,view,next.units[i],i,next.units[i].aim.angle);
         if(challenge.active){drawChallengePanel(f,false);return;}
         if(series()) {
@@ -314,6 +324,8 @@ void Game::drawHUD(Frame& f) const {
             int x=int(prediction.path.back().x);
             if(x>=0&&x<W&&x>800&&x<1120) msg="CRESTA COLPITA";
         }
+        if(options.strata!=Strata::Off&&prediction.kind==Hit::Ground)
+            msg+=prediction.layer>=0?" / ROCCIA":" / TERRA";
         f.text(33,479,msg,Cream);
         f.text(33,502,outline?"TAB  NASCONDI VECCHIO PROFILO":"TAB  MOSTRA VECCHIO PROFILO",Silver);
         f.centered(519,479,practice()?"R  RIPROVA IL TURNO":next.winner>=0?(series()?"FINE MANCHE":"DUELLO CONCLUSO"):"PROSSIMO TURNO",practice()?Gold:Silver);
@@ -354,10 +366,17 @@ void Game::drawHUD(Frame& f) const {
     f.centered(854,482,"SPAZIO",Ivory);
     f.centered(854,501,movedOnly()?"SPOSTA":"FUOCO",Cream);
     if(noticeTime>0)hint(f,442,notice);
+    else if(assisted&&options.strata!=Strata::Off){
+        const auto& impact=lineOfFire.path.empty()?prediction:lineOfFire;
+        if(impact.kind==Hit::Ground){
+            f.panel(361,431,238,31);
+            f.centered(480,439,impact.layer>=0?"IMPATTO / ROCCIA":"IMPATTO / TERRA",impact.layer>=0?Ice:Cream);
+        }
+    }
 }
 void Game::draw(Frame& f) const {
-    if(dialog==Dialog::Abandon&&!inMatch()) art.land(f,view,next.ground,initial,coast);
-    else if(dialog==Dialog::Guide&&!inMatch()) art.land(f,view,state.ground,initial,coast);
+    if(dialog==Dialog::Abandon&&!inMatch()) art.land(f,view,next.ground,initial,coast,&state);
+    else if(dialog==Dialog::Guide&&!inMatch()) art.land(f,view,state.ground,initial,coast,&state);
     else if(phase==Phase::Challenges) drawChallenges(f);
     else if(phase==Phase::Players) drawPlayers(f);
     else if(phase==Phase::Catalog) drawCatalog(f);

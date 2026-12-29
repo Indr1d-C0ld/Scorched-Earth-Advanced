@@ -1,11 +1,11 @@
 # Scorched Earth Advanced
 
-**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.7) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
+**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.8) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
 
-![Berto restores a notch in the ridge just before Ada's boulder falls at Capo Rame.](docs/images/ripara-cresta.gif)
+![A trebuchet throws twice over the Dolomites. The first shot kicks up soil and the second scatters chips of rock.](docs/images/strati.gif)
 
-*Capo Rame, seed 170343. Berto gives up his shot to stop Ada’s boulder. [Fifth alpha](docs/images/turno-di-risposta.gif) · [First alpha](docs/images/il-secondo-colpo.gif).*<br>
-*Capo Rame, seme 170343. Berto rinuncia al tiro per fermare il Macigno di Ada. [Quinta alfa](docs/images/turno-di-risposta.gif) · [Prima alfa](docs/images/il-secondo-colpo.gif).*
+*Dolomites, seed 170343. Press **R** in practice, lower power from 94 to 93 and keep the angle at 72. Watch what flies off the ridge. [Seventh alpha](docs/images/ripara-cresta.gif) · [Fifth alpha](docs/images/turno-di-risposta.gif) · [First alpha](docs/images/il-secondo-colpo.gif).*<br>
+*Dolomiti, seme 170343. In Allenamento premi **R**, abbassa la forza da 94 a 93 e lascia l'angolo a 72. Osserva cosa si stacca dalla cresta. [Settima alfa](docs/images/ripara-cresta.gif) · [Quinta alfa](docs/images/turno-di-risposta.gif) · [Prima alfa](docs/images/il-secondo-colpo.gif).*
 
 ## English
 
@@ -13,15 +13,15 @@
 
 Scorched Earth Advanced is an independent turn-based artillery game inspired by the pick-up-and-play duels of the MS-DOS era. Choose a machine, read the landscape and pass the controls to a friend or play against the computer. Every shot can open a path for either player.
 
-**Playable alpha · v0.1.0-alpha.7** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
+**Playable alpha · v0.1.0-alpha.8** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
 
-**New in the seventh alpha** — Pick the [Hwangja Chongtong](#hwangja-chongtong) and spend one turn rebuilding a gap. The next shot to hit the new ground might be your own. Try [the falling boulder challenge](#who-owns-the-ridge).
+**New in the eighth alpha** — Press **G** in setup to try [Layers](#layers). A vein of rock can leave just enough of a ridge standing to stop the return shot. Try [two paths over the same notch](#can-the-low-shot-get-through).
 
 ![A duel at sunset beneath the lighthouse at Capo Rame.](docs/images/costa-duello.png)
 
 ### Get into the game
 
-1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.7). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
+1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.8). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
 2. Run `./ScorchedEarthAdvanced` from that directory. You need a graphical desktop, SDL 3.2 or newer, libpng 1.6 and the standard C++ runtime. The reference build uses Debian 13. Audio is optional.
 3. Pick **Duello rapido** for a local two-player match. Leave the first aim alone and press **Space**. After the explosion, press **Tab** to compare the old ridge with the new one. **Enter** passes the turn.
 4. For a solo match, open **Prepara partita** and set **Avversario** to **Computer**. The computer controls the second player even after a change of sides.
@@ -51,6 +51,31 @@ Ada has one shell that can dig deeply into the ridge. If she fires it now, Berto
 | [Hwangja Chongtong](docs/images/catalogo-hwangja.png) | Can rebuild one gap in the ridge | Fixed sled, no starting cover, rebuilding costs a turn |
 
 Each side starts with four points of integrity. Cover absorbs one point on the next hit. Bring your opponent to zero, or keep more integrity at the end of twelve individual turns. Equal scores at the limit give a draw.
+
+### Layers
+
+Press **G** in [Prepara partita](docs/images/strati-prepara.png) or click **Strati** under the right machine. The outline of the ridge stays the same. Look for [pale columns of rock](docs/images/strati-panoramica.png) beneath the brown soil. A hit removes less rock than soil. The Hwangja can [restore a gap](docs/images/strati-ripara.png) along with its original materials.
+
+| Soil · Dust and clods | Rock · Angular chips |
+|---|---|
+| ![A cloud of brown dust on impact.](docs/images/strati-terra-impatto.png) | ![Fragments of stone scatter above the ridge.](docs/images/strati-roccia-impatto.png) |
+
+### Can the low shot get through?
+
+The Paladin has cut a notch in the ridge. Can the Napoleon fire straight through it? Try both arcs before changing the terrain.
+
+1. In **Prepara partita**, use **C**, **3**, **Enter** on the first row for the Paladin and **C**, **2**, **Enter** on the second for the Napoleon. Press **S**, enter **792021** and confirm. Choose **Classico** deployment, **Calmo** wind with **Due venti** off, **Arcade** aiming and **Allenamento** practice. Press **G** to set **Strati** to **Sì**.
+2. From the left, use **Tab** to select **Pesante**. Fire at **24/63** (angle/power). At the summary, **Tab** hides or shows the old outline. Compare it with the notch. Press **Enter** to accept.
+3. From the right, use **Tab** to select **Palla piena** and fire at **29/63**. Check the first contact and the score. Before accepting, press **R** to replay the same turn at **60/77**.
+4. Start a fresh match with the same setup, changing only **Strati** to **No**. Does the lower shot still need more clearance?
+
+<details><summary>Compare the two paths</summary>
+
+With layers on, a lip of rock catches the low shot. Both players keep four points. The higher shot clears the ridge and leaves the Paladin on two. With layers off, the opening is big enough for either shot.
+
+</details>
+
+**For the earlier exercises below, turn Strati off.**
 
 ### Hwangja Chongtong
 
@@ -226,15 +251,15 @@ The [second alpha's turn seven challenge](https://github.com/Indr1d-C0ld/Scorche
 
 Scorched Earth Advanced è un gioco indipendente di artiglieria a turni ispirato all'immediatezza dei duelli per MS-DOS. Scegli il pezzo, osserva il paesaggio e passa i comandi a un amico oppure affronta il computer. Ogni colpo può aprire un varco per entrambi.
 
-**Alfa giocabile · v0.1.0-alpha.7** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
+**Alfa giocabile · v0.1.0-alpha.8** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
 
-**Novità della settima alfa** — Con lo [Hwangja Chongtong](#lo-hwangja-chongtong) puoi spendere un turno per colmare una breccia. La prossima palla a fermarsi contro la terra recuperata potrebbe essere la tua. Prova [la sfida del Macigno](#di-chi-è-la-cresta).
+**Novità dell'ottava alfa** — Premi **G** in preparazione per provare [Strati](#strati). Una vena di roccia può lasciare in piedi quanto basta della cresta per fermare la risposta. Prova [due traiettorie sulla stessa breccia](#il-tiro-basso-trova-un-varco).
 
 ![Il faro di Capo Rame al tramonto e la scelta del paesaggio.](docs/images/costa-prepara.png)
 
 ### Prima partita
 
-1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.7). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
+1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.8). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
 2. Avvia `./ScorchedEarthAdvanced` dalla cartella estratta. Occorrono un desktop grafico, SDL 3.2 o successiva, libpng 1.6 e il runtime C++ di sistema. Il sistema di riferimento è Debian 13. L'audio è facoltativo.
 3. Seleziona **Duello rapido** per giocare in due sullo stesso computer. Lascia la mira iniziale e premi **Spazio**. Dopo l'esplosione confronta la cresta con il vecchio profilo usando **Tab**. Con **Invio** passi la mano.
 4. Per giocare da solo apri **Prepara partita** e scegli **Avversario → Computer**. Il computer guida il secondo concorrente anche nella rivincita a lati invertiti.
@@ -256,6 +281,31 @@ Ada ha una sola granata capace di scavare a fondo. Se la usa subito, il primo a 
 | Hwangja Chongtong | Può riparare una breccia nella cresta | Slitta fissa, nessun riparo iniziale, riparare costa un turno |
 
 Ogni lato parte con quattro punti d'integrità. Il riparo assorbe un punto al prossimo centro. Vince chi azzera l'avversario o conserva più integrità al termine di dodici turni individuali. A parità si pareggia.
+
+### Strati
+
+Premi **G** in [Prepara partita](docs/images/strati-prepara.png) o fai clic su **Strati** sotto il mezzo di destra. Il profilo della cresta rimane lo stesso. Cerca le [colonne di roccia chiara](docs/images/strati-panoramica.png) sotto la terra bruna. A parità di colpo lo scavo nella roccia è meno profondo. Lo Hwangja può [colmare una breccia](docs/images/strati-ripara.png) restituendo anche i materiali originari.
+
+| Terra · Polvere e zolle | Roccia · Schegge spigolose |
+|---|---|
+| ![Una nuvola di polvere bruna all'impatto.](docs/images/strati-terra-impatto.png) | ![Frammenti di pietra sopra la cresta.](docs/images/strati-roccia-impatto.png) |
+
+### Il tiro basso trova un varco?
+
+Il Paladin ha aperto una breccia nella cresta. La palla del Napoleon riuscirà a passarci? Prova entrambi gli archi prima di cambiare il terreno.
+
+1. In **Prepara partita**, sulla prima riga premi **C**, **3**, **Invio** per il Paladin. Sulla seconda premi **C**, **2**, **Invio** per il Napoleon. Premi **S**, digita **792021** e conferma. Scegli schieramento **Classico**, vento **Calmo** con **Due venti** disattivato, mira **Arcade** e modalità **Allenamento**. Con **G** imposta **Strati** su **Sì**.
+2. Da sinistra usa **Tab** per selezionare il **Pesante**. Tira a **24/63** (angolo/forza). Nel riepilogo **Tab** nasconde o mostra il vecchio profilo. Confrontalo con la breccia. Accetta con **Invio**.
+3. Da destra seleziona **Palla piena** con **Tab** e tira a **29/63**. Osserva il primo contatto e il punteggio. Prima di accettare, premi **R** per ripetere lo stesso turno a **60/77**.
+4. Riparti con le stesse impostazioni, cambiando solo **Strati** in **No**. Il tiro basso trova ancora un ostacolo?
+
+<details><summary>Confronta i due percorsi</summary>
+
+Con gli strati attivi un piccolo spigolo di roccia ferma il tiro basso. Entrambi conservano quattro punti. Il tiro alto scavalca la cresta e lascia il Paladin a due. Con gli strati disattivati la breccia è abbastanza ampia per entrambi i tiri.
+
+</details>
+
+**Per ripetere gli esercizi delle versioni precedenti qui sotto, disattiva Strati.**
 
 ### Lo Hwangja Chongtong
 
@@ -440,6 +490,7 @@ La [sfida del settimo turno della seconda alfa](https://github.com/Indr1d-C0ld/S
 | P · 1–4 · Tab · Enter | Setup, portraits · Pick player · Switch seat · Confirm | Preparazione, ritratti · Scegli concorrente · Cambia lato · Conferma |
 | D / R | Setup, Dolomites / Capo Rame | Preparazione, Dolomiti / Capo Rame |
 | V | Setup, enable Two winds or restore previous wind | Preparazione, attiva Due venti o ripristina il vento precedente |
+| G | Setup, toggle rock layers | Preparazione, attiva o disattiva Strati |
 | S · R · Enter / Esc | In setup, open seed editor · Random seed in editor · Apply / cancel | In preparazione, apri editor del seme · Estrai a caso nell'editor · Applica / annulla |
 | Delete · Backspace | Zero selected digit · Step back and zero a digit | Azzera cifra · Arretra e azzera una cifra |
 | ↑ ↓ · ← → | Elevation · Power | Angolo · Forza |

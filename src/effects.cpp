@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "game.hpp"
+#include "fragments.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -50,7 +51,9 @@ void Game::drawEffect(Frame& f,double t) const {
         f.disc(px-r/6,py-r/2,r/2,i%3?Ash:Copper);
         if(i%3==0)f.disc(px-r/4,py-r/2,r/3,Pearl);
     }
-    for(int i=0;i<83;++i){
+    if(fragments::applies(options.strata,prediction))
+        fragments::draw(f,view,prediction,next.ground,t);
+    else for(int i=0;i<83;++i){
         double age=t-.008*(i%5);
         if(age<0) continue;
         double a=.2+(i*19%41)/41.*2.72;
@@ -112,12 +115,12 @@ void Game::drawField(Frame& f) const {
     if(shot&&repairing()) {
         double k=ease(elapsed/.46);
         for(int i=0;i<W;++i)surface[i]=mix(state.ground[i],next.ground[i],k);
-        art.land(f,view,surface,initial,coast);
+        art.land(f,view,surface,initial,coast,&state);
     }else if(digging) {
         double k=ease(since/.275);
         for(int i=0;i<W;++i)surface[i]=mix(state.ground[i],next.ground[i],k);
-        art.land(f,view,surface,initial,coast);
-    } else art.land(f,view,shown.ground,initial,coast);
+        art.land(f,view,surface,initial,coast,&state);
+    } else art.land(f,view,shown.ground,initial,coast,&state);
     if(before&&repairing()&&hud)drawCut(f);
     if(after&&outline&&hud) {
         for(int x=0;x<W;++x) if(state.ground[x]!=next.ground[x]&&(x%8<5)) {

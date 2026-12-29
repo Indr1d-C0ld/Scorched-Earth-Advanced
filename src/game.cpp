@@ -10,6 +10,7 @@ using namespace duel;
 
 Game::Game(const Art& resources):art(resources) {resetField();}
 void Game::resetField() {
+    options.terrainSeed=generated?seed:0;
     state=duel::start(options,generated?generateTerrain(art.base,seed):art.base);
     initial=state.ground;
 }
@@ -250,6 +251,12 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
         coast=nextCoast;
         return;
     }
+    if(phase==Phase::Setup&&k==SDLK_G){
+        options.strata=options.strata==Strata::Off?Strata::Vein:Strata::Off;
+        sound::play(sound::Cue::Confirm);
+        resetField();
+        return;
+    }
     if(phase==Phase::Setup&&k==SDLK_V){
         options.twoWinds=!options.twoWinds;
         sound::play(sound::Cue::Confirm);
@@ -332,6 +339,9 @@ void Game::tap(float x,float y) {
     if(phase==Phase::Seed) {seedTap(x,y);return;}
     if(count()) {
         const bool setup=phase==Phase::Setup;
+        if(setup&&x>=BadgeX+BadgeStep&&x<BadgeX+BadgeStep+BadgeW&&y>=WindButtonY&&y<WindButtonY+WindButtonH){
+            key(SDLK_G);return;
+        }
         if(setup&&x>=BadgeX&&x<BadgeX+BadgeW&&y>=WindButtonY&&y<WindButtonY+WindButtonH){
             key(SDLK_V);return;
         }

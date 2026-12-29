@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "duel.hpp"
+#include "strata.hpp"
 #include <utility>
 #include "contact.hpp"
 
@@ -153,6 +154,7 @@ void excavate(Match& m, Point p, int radius) {
     for (int x = std::max(0,center-radius); x <= std::min(W-1,center+radius); ++x) {
         double arc = std::sqrt(radius*radius - (x-center)*(x-center));
         int bottom = std::min(H-1, int(p.y + .68*arc));
+        bottom=excavatedRow(m,x,bottom);
         if(bottom<=m.ground[x])continue;
         if(track) {
             first=std::min(first,x);last=x;
@@ -210,6 +212,7 @@ bool collide(Match& m, Event& e, Point p, Flight f,const Pending* falling,Contac
     }
     if (masks.soil(m.ground,p,e.contact)) {
         e.kind = Hit::Ground;
+        e.layer=layer(m,int(e.contact.x),int(e.contact.y));
         e.radius = f.radius;
         excavate(m,e.contact,f.radius);
         return true;
@@ -401,6 +404,10 @@ Match start(const Settings& options, const Profile& base) {
     setWind(m);
     reshape(m.ground,base,options.field);
     std::copy(m.ground.begin()+CrestLeft,m.ground.begin()+CrestRight+1,m.crest.begin());
+    for(int x=CrestLeft;x<=CrestRight;++x){
+        const int cover=coverDepth(options.strata,x,options.terrainSeed);
+        m.rock[x-CrestLeft]=cover<0?H:m.ground[x]+cover;
+    }
     for (int side : {0, 1}) {
         Unit& u = m.units[side];
         u.piece = options.pieces[side];

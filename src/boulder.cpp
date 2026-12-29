@@ -49,7 +49,8 @@ void Game::drawMark(Frame& frame,const Pending& mark) const {
 string Game::fallResult(const Event& e) const {
     switch(e.kind){
     case Hit::Unit:return string(name(e.target))+"  /  DANNO "+to_string(e.damage);
-    case Hit::Ground:return "EVITATO  /  SCAVO";
+    case Hit::Ground:return options.strata==Strata::Off||(!assisted&&(!descending||!landed()))?"EVITATO  /  SCAVO":
+                            e.layer>=0?"EVITATO  /  ROCCIA":"EVITATO  /  TERRA";
     case Hit::LeftField:return "EVITATO  /  FUORI CAMPO";
     default:return "CADUTA ANNULLATA";
     }
