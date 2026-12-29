@@ -14,6 +14,11 @@ void Game::resetField() {
     initial=state.ground;
 }
 void Game::start() {
+    if(series()) {score={};swapped=false;}
+    startLeg();
+}
+void Game::startLeg() {
+    drag=false;
     resetField();
     cursor=0;dialog=Dialog::None;view=Camera{};hud=true;
     turn();
@@ -47,7 +52,9 @@ void Game::preset(int n) {
     }
 }
 int Game::count() const {
-    if(dialog==Dialog::Pause) return 4;
+    if(dialog==Dialog::Abandon) return 2;
+    if(dialog==Dialog::Pause) return series()?3:4;
+    if(phase==Phase::Over&&series()) return swapped?3:2;
     if(phase==Phase::Title) return 5;
     if(phase==Phase::Over) return 4;
     if(phase==Phase::Setup) return NumRows;
@@ -75,25 +82,33 @@ void Game::setupOption(int row,int direction) {
         break;
     case Move:options.movement=!options.movement;break;
     case Assist:assisted=!assisted;break;
-    case Mode:training=!training;if(training)cpu=false;break;
-    case Opponent:cpu=!cpu;if(cpu)training=false;break;
+    case Mode:cycle(format,3);if(practice())cpu=false;break;
+    case Opponent:cpu=!cpu;if(cpu&&practice())format=Format::Duel;break;
     }
     resetField();
 }
 void Game::prepare(int row) {
-    if(swapped)std::swap(options.pieces[0],options.pieces[1]);
+    if(swapped&&!series())std::swap(options.pieces[0],options.pieces[1]);
     swapped=false;phase=Phase::Setup;cursor=row;view=Camera{};setupOption(-1,0);
+}
+void Game::leaveSeries() {
+    swapped=false;score={};dialog=Dialog::None;phase=Phase::Title;
+    cursor=0;view=Camera{};drag=false;resetField();
 }
 void Game::choose(int row) {
     sound::play(sound::Cue::Confirm);
-    if(dialog==Dialog::Pause) {
+    if(dialog==Dialog::Abandon) {
+        if(row==1) leaveSeries();
+        else {dialog=Dialog::None;pauseChoice=0;cursor=0;}
+    } else if(dialog==Dialog::Pause) {
         if(row==0) dialog=Dialog::None;
         if(row==1) {fromGuide=dialog;dialog=Dialog::Guide;}
+        if(row==2&&series()) {dialog=Dialog::Abandon;pauseChoice=0;return;}
         if(row==2) {dialog=Dialog::None;phase=Phase::Title;cursor=0;view=Camera{};}
         if(row==3) running=false;
     } else if(phase==Phase::Title) {
         switch(row) {
-        case 0:options=Settings{};cpu=training=generated=false;assisted=true;swapped=false;start();break;
+        case 0:options=Settings{};cpu=generated=false;format=Format::Duel;assisted=true;swapped=false;start();break;
         case 1:prepare();break;
         case 2:openCatalog();break;
         case 3:fromGuide=dialog;dialog=Dialog::Guide;break;
@@ -104,6 +119,15 @@ void Game::choose(int row) {
         else if(row==Terrain&&generated) openSeed();
         else if(row==Back) {phase=Phase::Title;cursor=1;}
         else setupOption(row,1);
+    } else if(phase==Phase::Over&&series()) {
+        if(!swapped) {
+            if(row==0) {swapped=true;startLeg();}
+            else {dialog=Dialog::Abandon;pauseChoice=0;}
+        } else {
+            if(row==0) start();
+            if(row==1) prepare();
+            if(row==2) leaveSeries();
+        }
     } else if(phase==Phase::Over) {
         if(row==0) {
             std::swap(options.pieces[0],options.pieces[1]);swapped=!swapped;start();
@@ -168,14 +192,21 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
     if(phase==Phase::Setup&&k==SDLK_S){openSeed();return;}
     if((phase==Phase::Setup||phase==Phase::Title)&&k==SDLK_C) {openCatalog();return;}
     if(k==SDLK_ESCAPE) {
-        if(dialog==Dialog::Pause) dialog=Dialog::None;
+        if(dialog==Dialog::Pause||dialog==Dialog::Abandon) {
+            dialog=Dialog::None;pauseChoice=0;
+            if(phase==Phase::Over)cursor=0;
+        }
+        else if(phase==Phase::Over&&series()) {
+            if(swapped)leaveSeries();
+            else {dialog=Dialog::Abandon;pauseChoice=0;}
+        }
         else if(phase==Phase::Title) running=false;
         else if(inMatch()) {dialog=Dialog::Pause;pauseChoice=0;drag=false;}
         else {phase=Phase::Title;cursor=0;view=Camera{};}
         return;
     }
     if(int rows=count()) {
-        int& choice=dialog==Dialog::Pause?pauseChoice:cursor;
+        int& choice=dialog!=Dialog::None?pauseChoice:cursor;
         if(k==SDLK_UP||k==SDLK_DOWN) choice=(choice+rows+(k==SDLK_UP?-1:1))%rows;
         if(phase==Phase::Setup&&dialog==Dialog::None&&(k==SDLK_LEFT||k==SDLK_RIGHT))
             setupOption(choice,k==SDLK_LEFT?-1:1);
@@ -193,11 +224,12 @@ void Game::key(SDL_Keycode k,bool repeat,bool fast) {
     }
     if(phase==Phase::Review){
         if(k==SDLK_TAB) outline=!outline;
-        if(k==SDLK_R&&training){
+        if(k==SDLK_R&&practice()){
             elapsed=0;phase=Phase::Aim;outline=false;noticeTime=0;preview();return;
         }
         if(enter){
             if(next.winner>=0) {
+                if(series())score.record(swapped,next);
                 phase=Phase::Over;cursor=0;view=Camera{};drag=false;
                 sound::play(sound::Cue::Victory);
             } else {state=next;turn();sound::play(sound::Cue::Confirm);}
@@ -217,7 +249,8 @@ void Game::tap(float x,float y) {
         const bool setup=phase==Phase::Setup;
         if(setup&&x>=449&&x<557&&y>=11&&y<37){openSeed();return;}
         if(setup&&x>=563&&x<724&&y>=11&&y<37){openCatalog();return;}
-        int top=dialog==Dialog::Pause?218:setup?SetupY:phase==Phase::Over?213:TitleY;
+        int top=dialog==Dialog::Abandon?ConfirmButtonsY:dialog==Dialog::Pause?PauseButtonsY:
+                setup?SetupY:phase==Phase::Over?(series()?SeriesButtonsY:213):TitleY;
         int step=setup?SetupStep:36;
         if(y>=top && x>=(setup?236:310)&&x<(setup?724:650)) {
             int row=int(y-top)/step;
@@ -232,7 +265,7 @@ void Game::tap(float x,float y) {
         return;
     }
     if(hud&&y>=465) {
-        if(phase==Phase::Review) key(x<380?SDLK_TAB:training&&x<650?SDLK_R:SDLK_RETURN);
+        if(phase==Phase::Review) key(x<380?SDLK_TAB:practice()&&x<650?SDLK_R:SDLK_RETURN);
         else if(phase==Phase::Aim) {
             if(x<176) key(x<88?SDLK_DOWN:SDLK_UP);
             else if(x<347) key(x<262?SDLK_LEFT:SDLK_RIGHT);
@@ -247,10 +280,35 @@ void Game::tap(float x,float y) {
 }
 
 void Game::event(const SDL_Event& ev) {
+    const bool click=ev.type==SDL_EVENT_MOUSE_BUTTON_DOWN&&ev.button.button==SDL_BUTTON_LEFT;
+    const bool press=ev.type==SDL_EVENT_KEY_DOWN&&!ev.key.repeat;
+    const bool reviewing=phase==Phase::Review&&dialog==Dialog::None;
+    const bool aiming=phase==Phase::Aim&&dialog==Dialog::None;
+    const int oldTurn=state.turn;
+    Handoff input;
+    if(click||press) {
+        input={ev.common.timestamp?ev.common.timestamp:SDL_GetTicksNS(),
+               click?0:ev.key.key,click?ev.button.x:0,click?ev.button.y:0,true};
+        // Filter a duplicate only when control passes to aim or a result.
+        // Another key, a different button location or an aim change works
+        // immediately, even in the same event batch.
+        if(handoff.active&&input.when>=handoff.when&&input.key==handoff.key) {
+            const auto dt=input.when-handoff.when;
+            const bool near=std::abs(input.x-handoff.x)<=8&&std::abs(input.y-handoff.y)<=8;
+            if(near&&(dt<250000000ULL||(click&&ev.button.clicks>1&&dt<500000000ULL))) {
+                handoff.when=input.when;
+                return;
+            }
+        }
+        handoff.active=false;
+    }
     switch(ev.type) {
     case SDL_EVENT_QUIT:running=false;break;
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
-        if(ev.button.button==SDL_BUTTON_LEFT) tap(ev.button.x,ev.button.y);
+        if(ev.button.button==SDL_BUTTON_LEFT) {
+            if(series()&&ev.button.clicks>1&&(phase==Phase::Over||dialog==Dialog::Abandon))break;
+            tap(ev.button.x,ev.button.y);
+        }
         else if(inMatch()&&dialog==Dialog::None) {drag=true;mouseX=ev.button.x;mouseY=ev.button.y;}
         break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
@@ -269,6 +327,11 @@ void Game::event(const SDL_Event& ev) {
         break;
     case SDL_EVENT_KEY_DOWN:key(ev.key.key,ev.key.repeat,ev.key.mod&SDL_KMOD_SHIFT);break;
     }
+    // Cover a new leg, rematch or resumed game as well as a normal
+    // change of turn. Retrying in practice stays on the same turn.
+    const bool enteredAim=!aiming&&phase==Phase::Aim&&dialog==Dialog::None&&
+                          (!reviewing||state.turn!=oldTurn);
+    if(input.active&&(enteredAim||(reviewing&&phase==Phase::Over))) handoff=input;
 }
 void Game::step(double dt,const bool* keys) {
     if(dialog!=Dialog::None) return;

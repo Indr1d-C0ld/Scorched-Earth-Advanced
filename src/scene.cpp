@@ -22,6 +22,9 @@ Art::Art(const fs::path& path) {
         chassis[n]=palette.load(path/(file+"-base.png"));
         tubes[n]=palette.load(path/(file+"-canna.png"));
         front[n]=palette.load(path/(file+"-fronte.png"));
+        miniChassis[n]=palette.load(path/(file+"-small-base.png"));
+        miniTubes[n]=palette.load(path/(file+"-small-canna.png"));
+        miniFront[n]=palette.load(path/(file+"-small-fronte.png"));
         if(units[n].w!=mini[n].w*2||units[n].h!=mini[n].h*2)
             throw std::runtime_error("Scale discordanti per "+file);
     }
@@ -81,17 +84,57 @@ void Art::preview(Frame& f,const duel::Match& match) const {
 }
 
 void Art::armed(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angle,double recoil) const {
-    // At long range use the independently drawn silhouettes. A sight shows the selected elevation.
-    if(cam.z<.74){piece(f,cam,u,side);return;}
+    if(cam.z==1.)return layers(f,cam,u,side,angle,recoil);
+    // Rotate once in the native grid. A zoomed view must show exactly the
+    // texel that took the hit, even at a fractional camera position.
+    const Camera native{double(u.x),double(u.y)-50.,1.};
+    Frame pose;
+    layers(pose,native,u,side,angle,recoil);
+    constexpr int extent=200;
+    const int left=u.x-extent,top=u.y-extent;
+    if(cam.z>1.) {
+        const int right=std::min(Width,cam.screenX(u.x+extent));
+        const int bottom=std::min(Height,cam.screenY(u.y+extent));
+        for(int y=std::max(0,cam.screenY(top));y<bottom;++y) {
+            const int iy=int(std::lround(cam.worldY(y)-native.top()));
+            for(int x=std::max(0,cam.screenX(left));x<right;++x) {
+                const int ix=int(std::lround(cam.worldX(x)-native.left()));
+                if(Index c=pose.at(ix,iy))f.put(x,y,c);
+            }
+        }
+        return;
+    }
+    // Preserve thin silhouettes when several world pixels project onto the
+    // same screen pixel. The independently drawn layers supply the detail.
+    for(int y=top;y<u.y+extent;++y) {
+        const int iy=native.screenY(y);
+        const int sy=cam.screenY(y);
+        if(unsigned(sy)>=Height)continue;
+        for(int x=left;x<u.x+extent;++x) {
+            if(Index c=pose.at(native.screenX(x),iy))f.put(cam.screenX(x),sy,c);
+        }
+    }
+    layers(f,cam,u,side,angle,recoil);
+}
+
+void Art::layers(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angle,double recoil) const {
+    // Both sets of hand-drawn layers use the same physical pivot. The
+    // carriage follows the slope, while the barrel keeps its elevation.
+    const bool small=cam.z<.74;
     const int n=int(u.piece);
     if(unsigned(n)>=units.size())throw std::runtime_error("Indice pezzo non valido");
     const bool west=u.piece==duel::Piece::Paladin;
     const bool mirrored=(side==1)!=west;
-    const auto& image=tubes[n];
+    const auto& image=small?miniTubes[n]:tubes[n];
     const auto axis=duel::barrel(u.piece);
     const int sign=side==0?1:-1;
-    const int px=image.w/2+(west?-1:1)*axis.pivotX,py=image.h+axis.pivotY;
-    const double pose[]={std::atan2(19.,58.),std::atan2(20.,59.),std::atan2(35.,105.)};
+    constexpr int miniX[]={39,41,54},miniY[]={16,15,24};
+    const int px=small?miniX[n]:image.w/2+(west?-1:1)*axis.pivotX;
+    const int py=small?miniY[n]:image.h+axis.pivotY;
+    const double largePose[]={std::atan2(19.,58.),std::atan2(20.,59.),std::atan2(35.,105.)};
+    const double tinyPose[]={std::atan2(9.,29.),std::atan2(10.,30.),std::atan2(18.,52.)};
+    const double* pose=small?tinyPose:largePose;
+    const double scale=small?cam.z*2:cam.z;
     const double theta=angle*3.141592653589793/180.0;
     const double cs=std::cos(theta-pose[n]),sn=std::sin(theta-pose[n]);
     const auto p=duel::pivot(u,side);
@@ -99,17 +142,17 @@ void Art::armed(Frame& f,const Camera& cam,const duel::Unit& u,int side,int angl
     const int cy=cam.screenY(u.y)+int(std::lround((p.y-u.y+recoil*std::sin(theta))*cam.z));
     const int bottom=u.pitch?Height:cam.screenY(u.y);
     const int r=int(std::ceil((axis.length+16)*cam.z));
-    f.sprite(chassis[n],cam,u.x,u.y,mirrored,false,sign*u.pitch);
+    f.sprite(small?miniChassis[n]:chassis[n],cam,u.x,u.y,mirrored,small,sign*u.pitch);
     // Map destination pixels back into the original pixel grid. Never blend palette entries.
     for(int y=std::max(0,cy-r);y<std::min({Height,bottom,cy+r});++y){
         for(int x=std::max(0,cx-r);x<std::min(Width,cx+r);++x){
-            double dx=(x-cx)*sign/cam.z,dy=(y-cy)/cam.z;
+            double dx=(x-cx)*sign/scale,dy=(y-cy)/scale;
             int ix=px+int(std::round((cs*dx-sn*dy)*(west?-1:1)));
             int iy=py+int(std::round(sn*dx+cs*dy));
             if(unsigned(ix)>=unsigned(image.w)||unsigned(iy)>=unsigned(image.h)) continue;
             if(Index color=image.at(ix,iy)) f.put(x,y,color);
         }
     }
-    f.sprite(front[n],cam,u.x,u.y,mirrored,false,sign*u.pitch);
+    f.sprite(small?miniFront[n]:front[n],cam,u.x,u.y,mirrored,small,sign*u.pitch);
 }
 }

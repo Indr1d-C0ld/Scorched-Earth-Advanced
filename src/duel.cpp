@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "duel.hpp"
+#include "contact.hpp"
 
 #include <algorithm>
 #include <array>
@@ -127,28 +128,6 @@ const Footprint& sole(Piece piece,int pitch) {
     return shapes[int(piece)][pitch+limit];
 }
 
-bool intersects(const Unit& u, int side, Point p) {
-    const double dx = direction(side) * (p.x - u.x);
-    const double dy = p.y - u.y;
-    if(std::abs(dx)>128 || std::abs(dy)>128)return false;
-    const double cs=std::cos(rad(u.pitch)),sn=std::sin(rad(u.pitch));
-    const double forward=dx*cs+dy*sn;
-    const double height=dx*sn-dy*cs;
-    if (height <= 0.) return false;
-    switch (u.piece) {
-    case Piece::Ballista:
-        return (height <= 37 && std::abs(forward) < 33)
-            || (height <= 55 && height >= 29 && std::abs(forward) < 47);
-    case Piece::Napoleon:
-        return (height <= 18 && forward >= -63 && forward <= 11)
-            || ((forward-9)*(forward-9) + (height-28)*(height-28) <= 29*29);
-    case Piece::Paladin:
-        return (height <= 42 && forward >= -101 && forward <= 63)
-            || (height <= 70 && forward >= -90 && forward <= 13);
-    }
-    return false;
-}
-
 void excavate(Match& m, Point p, int radius) {
     int center = int(p.x);
     for (int x = std::max(0,center-radius); x <= std::min(W-1,center+radius); ++x) {
@@ -159,7 +138,16 @@ void excavate(Match& m, Point p, int radius) {
     for (int side : {0,1}) settle(m.units[side], side, m.ground);
 }
 
-bool collide(Match& m, Event& e, Point p, Flight f) {
+struct FlightContacts {
+    contact::Shape units[2];
+    Point previous;
+    bool cleared=false,departing=true;
+    FlightContacts(const Match& m,int angle):units{
+        {m.units[0],0,m.active==0?angle:m.units[0].aim.angle},
+        {m.units[1],1,m.active==1?angle:m.units[1].aim.angle}},previous(muzzle(m.units[m.active],m.active,angle)){}
+};
+
+bool collide(Match& m, Event& e, Point p, Flight f,FlightContacts& masks) {
     if (p.x < 0 || p.x >= W || p.y < 0 || p.y >= H) {
         e.kind = Hit::LeftField;
         return true;
@@ -172,7 +160,23 @@ bool collide(Match& m, Event& e, Point p, Flight f) {
     }
     for (int side : {0, 1}) {
         auto& target = m.units[side];
-        if (!intersects(target, side, p)) continue;
+        Point pixel;
+        const bool touch=masks.units[side].touch(p,pixel);
+        // A rasterised muzzle can have gaps smaller than a pixel along
+        // the launch ray. Crossing one while still climbing and moving
+        // forward does not arm a self-hit. Once the arc bends back down
+        // or the wind reverses the shot, allow re-entry after separation.
+        if(side==m.active) {
+            masks.departing=masks.departing && p.y<=masks.previous.y &&
+                            (p.x-masks.previous.x)*direction(side)>=0;
+            masks.previous=p;
+            if(masks.departing||!masks.cleared) {
+                masks.cleared=!touch;
+                continue;
+            }
+        }
+        if(!touch)continue;
+        e.contact=pixel;
         e.kind = Hit::Unit;
         e.target = side;
         e.damage = std::min(target.hp, f.damage - int(target.cover));
@@ -194,10 +198,11 @@ Event shoot(Match& m, Aim aim) {
     double vx = direction(m.active) * speed * std::cos(rad(aim.angle));
     double vy = -speed * std::sin(rad(aim.angle));
 
+    FlightContacts masks(m,aim.angle);
     Event e;
     e.path.reserve(256);
     e.path.push_back(p);
-    if (collide(m, e, p, f)) return e;
+    if (collide(m, e, p, f,masks)) return e;
     // Keep samples uniformly spaced for the animator. Probe the intervening
     // segment at sub-pixel intervals so narrow ridges cannot be skipped.
     for (;;) {
@@ -209,7 +214,7 @@ Event shoot(Match& m, Aim aim) {
         for (int i = 1; i <= probes; ++i) {
             double t = double(i) / probes;
             Point q{p.x + t*dx, p.y + t*dy};
-            if (collide(m, e, q, f)) {
+            if (collide(m, e, q, f,masks)) {
                 e.path.push_back(q);
                 e.seconds += dt*t;
                 return e;

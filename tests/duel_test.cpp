@@ -76,7 +76,9 @@ void ridge(const Profile& field) {
     check(e.target == 0 && e.damage == 1 && m.units[1].x == destination &&
           m.units[1].moved && m.units[1].cover && m.ground == crater, "Paladin response");
     invalid(m,initial.units[0].aim);
-    const Aim follow{18,88,Shot::Ball};
+    // At 18 the gust now catches the actual turret. Raise the test
+    // shot until the wind carries it safely beyond the silhouette.
+    const Aim follow{22,88,Shot::Ball};
     auto blown = play(gust,follow);
     check(blown.kind == Hit::Ground && blown.path.back().x > gust.units[1].x &&
           gust.units[1].cover && gust.units[1].hp == 4, "gust should preserve cover");

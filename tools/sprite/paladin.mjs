@@ -126,6 +126,7 @@ function paladin(){
 export {paladin};
 function petitPaladin(){
   const g=quadro(108,54),{p,r,m,l,poly,b,anello:o}=g;
+  g.livello("base");
   poly('0',25,42,29,39,103,39,106,42,106,46,99,53,35,53,25,46);
   poly('2',27,43,102,42,105,46,98,52,36,52,27,46);
   l(31,45,103,45,'0');l(36,51,100,51,'0');
@@ -155,9 +156,11 @@ function petitPaladin(){
   for(let x of [74,81,88,95])m(x,21,'01111110','1hgddfc1','0dbbcbb1','0aaedba1','0abcbba1','05664551','0adbdbc1','04533331','00111110');
   m(60,22,'  00000 ',' 0hfeec0',' 0e1vu10',' 0d11110','  0ccca0','0gbfcca0',' 0aabb0 ');
   for(let [x,y] of [[58,24],[56,30],[67,29]])m(x,y,'h1',' a');
+  g.livello("canna");
   const f=(a,z,s)=>{for(let x=a;x<=z;x++){const y=6+Math.floor(x/3);for(let i=0;i<s.length;i++)p(x,y+i-Math.floor(s.length/2),s[i]);}};
   f(9,53,'0geb0');f(1,11,'0hfdca0');f(1,2,'0511100');f(4,5,'0f11ca0');f(8,9,'0ga1cb0');
   f(28,30,'0defba0');f(30,30,'0abbba0');f(31,40,'0fecb0');f(40,54,'0fgeca0');f(46,47,'0cacba0');f(51,55,'0gfdba0');
+  g.livello("fronte");
   m(50,20,'   0000','  0gedc0',' 0hdaba0',' 0fgg130','0gea50a0','0fa1000','0eb110 ','0bca0 ',' 000 ');
   return g;
 }

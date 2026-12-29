@@ -26,7 +26,7 @@ Point sample(const Event& e,double t) {
 
 void Game::drawEffect(Frame& f,double t) const {
     if(t<0||prediction.path.empty()||prediction.kind==Hit::LeftField) return;
-    Point c=prediction.path.back();
+    Point c=prediction.marker();
     const double radius=std::clamp(1.05*prediction.radius,24.,99.);
     const int column=std::clamp(int(c.x),0,W-1);
     const double drop=std::max(0,next.ground[column]-state.ground[column])*ease(t/.275);
@@ -155,6 +155,10 @@ void Game::drawField(Frame& f) const {
         Point p=sample(prediction,t);
         return std::pair(view.screenX(p.x),view.screenY(p.y));
     };
+    auto marker=[&] {
+        auto p=prediction.marker();
+        return std::pair(view.screenX(p.x),view.screenY(p.y));
+    };
     if(shot&&launch>=0) {
         auto [x,y]=xy(0);
         if(launch<.26&&aim.shot!=Shot::Stone) {
@@ -170,7 +174,7 @@ void Game::drawField(Frame& f) const {
                 auto [c,d]=xy(t-.004*(n+1));
                 f.line(a,b,c,d,n<3?Cream:n<8?Copper:Smoke);
             }
-            int r=std::max(2,int(4*view.z));
+            int r=std::max(2,int(projectileRadius*view.z));
             f.disc(px,py,r+1,Ivory);f.disc(px,py,r,Black);f.disc(px-1,py-1,r/2,Orange);
         } else drawEffect(f,since);
     }
@@ -187,11 +191,11 @@ void Game::drawField(Frame& f) const {
             f.disc(x,y,2,Black);f.disc(x,y,1,dots%2?Cream:White);
         }
         if(assisted) {
-            auto [x,y]=xy(1.);target(f,x,y,Glow);
+            auto [x,y]=marker();target(f,x,y,Glow);
         }
     }
     if(phase==Phase::Review&&hud) {
-        auto [x,y]=xy(1.);
+        auto [x,y]=marker();
         target(f,x,y,Glow);
     }
 }

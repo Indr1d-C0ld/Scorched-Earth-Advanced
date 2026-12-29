@@ -1,4 +1,4 @@
-# Scorched Earth Advanced · v0.1.0-alpha.2
+# Scorched Earth Advanced · v0.1.0-alpha.3
 
 ## Avvio
 
@@ -11,6 +11,14 @@ Se un cratere toglie appoggio alla ruota, alla base o ai cingoli, il mezzo può 
 **Prepara partita** mostra i mezzi e il profilo selezionato. Cambia la cresta 631 con il valico, la vetta, i due crinali o la sella laterale. Lo schieramento può essere classico, ravvicinato o avanzato su un solo lato. Con il vento attivo scegli tra tre intensità. In calma l’intensità è disabilitata e il valore scelto resta memorizzato per quando riattivi il vento. Le raffiche seguono la stessa sequenza a ogni nuova partita. In modalità Arcade vedi il punto di arrivo previsto. In modalità Tattica solo la prima parte della traiettoria.
 
 Con **Avversario · Computer** Berto resta controllato dal computer anche dopo lo scambio dei lati. In **Allenamento** entrambi i lati sono controllati localmente e R permette di riprovare l'ultima scelta prima della conferma. Selezionare il computer disattiva l'allenamento e viceversa.
+
+**Andata e ritorno.** In Prepara partita scegli Modalità e premi ← da Duello. Scegli i mezzi delle due piazzole, imposta l'avversario locale o il computer, poi seleziona Inizia serie. Nell'andata Ada apre da sinistra e Berto risponde da destra. Nel ritorno scambiatevi i posti. I mezzi restano sulle loro piazzole. Berto, anche se controllato dal computer, apre il ritorno. Il terreno torna integro e ripartono le condizioni iniziali, comprese le raffiche e le scorte.
+
+Ogni manche dura al massimo dodici turni. Conferma l'ultimo riepilogo con Invio per vedere i punti. Ogni concorrente conserva un punto per ogni tacca d'integrità rimasta. Dopo un 1–0, chi è sotto pareggia vincendo con uno scarto di uno e supera il rivale con due punti di scarto. Dopo un 4–0 si può solo raggiungere il pari con un altro 4–0. Vince la somma più alta, da zero a otto. Il pari chiude la serie senza spareggi.
+
+Con Invio o un clic su Gioca il ritorno avvii la seconda manche. Esc apre la pausa con il punteggio. Abbandona serie chiede conferma e annulla i punti. Riprova è riservato all'Allenamento. A fine serie Nuova serie mantiene le impostazioni e azzera il tabellone. Chiudendo il programma la serie si interrompe.
+
+Quando inizi, riprendi la partita o confermi un riepilogo, ripetere lo stesso tasto entro un quarto di secondo conta come una sola pressione. Anche un doppio clic nello stesso punto conferma una sola volta. Puoi regolare subito la mira o premere Spazio dopo Invio per sparare.
 
 **Terreno da seme**. Premi S nella preparazione o fai clic su «S SEME». Digita sei cifre per vedere il profilo cambiare in tempo reale. Le frecce orizzontali scelgono la cifra e quelle verticali ne modificano il valore. Canc azzera la cifra selezionata. Backspace arretra di una posizione e azzera la cifra, fermandosi alla prima. Dopo aver scritto tutte e sei le cifre, Backspace azzera per prima l’ultima. Puoi usare anche il tastierino o le piccole frecce sopra e sotto le cifre. Con + e − passi al numero successivo o precedente. R propone un nuovo numero casuale. Invio applica il profilo, Esc annulla. Le frecce sulla riga Terreno alternano i cinque campi fissi e il campo da seme.
 
@@ -47,6 +55,14 @@ Choose **Duello rapido** for a local two-player match. Open **Prepara partita** 
 
 Use arrow keys for the menu, elevation and power. Tab cycles shots. M plans or cancels a move. Space commits. After the shot, Tab compares the previous terrain, R retries in practice and Enter accepts the result. Drag or use WASD to pan. Zoom with the wheel or +/−. Keys 0–3 jump to the wide view, the duel and the two machines. H hides the interface. F1 opens help, F2 toggles sound effects, F11 toggles fullscreen and Esc opens pause.
 
+**Two-leg match.** In Prepara partita, select Modalità and press ← from Duello to choose Andata e ritorno. Pick one machine for each position, choose local play or the computer and select Inizia serie. Ada starts on the left. At half-time the players swap seats, leaving both machines in place. Berto opens the return leg even when controlled by the computer. The game restores the original terrain, wind sequence, supplies and starting positions.
+
+Each leg lasts up to twelve turns. Confirm the last turn with Enter to bank one point per remaining unit of integrity. If you lose the first leg by one, win the return by one to draw or by two to win the series. A 4–0 loss requires a 4–0 win to draw. The higher total across both legs wins, with up to eight points per player. A tie ends the series.
+
+Press Enter or click Gioca il ritorno to start the return leg. Esc pauses and shows banked points. Abbandona serie asks for confirmation before discarding the score. Retry is exclusive to practice. Nuova serie keeps the settings and resets the scoreboard. Closing the game ends the series.
+
+After starting or resuming play or accepting a shot report, pressing the same key again within a quarter of a second counts as one confirmation. Double-clicking the same spot also confirms only once. You can adjust your aim immediately or press Space after Enter to fire.
+
 Open **Catalogo** with C at the main menu or in setup. Arrows, the mouse wheel and 1–3 browse the three exhibits. Tab switches the recipient. Enter assigns the current piece and opens setup with the remaining settings intact. Esc cancels. All buttons are clickable. The table shows maximum direct damage and excavation radius in world pixels. A missed grenade still uses the only round. The Paladin firing modes are gameplay conventions.
 
 If a crater undermines a wheel, base or track, the unit can sink and tilt up to 45°. The pivot follows the chassis. Aim angles stay relative to the horizon. Check your aim after each impact.
@@ -59,10 +75,10 @@ The code stays visible during play, on the pause screen even with the HUD hidden
 
 - **Ballista romana**. [Trimontium Museum, Ballista replica](https://www.trimontium.co.uk/archive-item/ballista-replica-by-roman-military-research-society/). La scheda riguarda la famiglia di macchine romane. Il museo descrive una replica.
 - **Napoleon modello 1857**. National Park Service, [Artillery at Kennesaw Mountain](https://www.nps.gov/kemo/learn/historyculture/upload/Artillery-at-Kennesaw-Mountain_A.pdf#page=1) e [Civil War Weapons in the Shenandoah Valley](https://www.nps.gov/articles/000/civil-war-weapons-in-the-shenandoah-valley.htm).
-- **M109A6 Paladin**. [U.S. Army AL&T, gennaio–febbraio 2003, p. 34](https://asc.army.mil/docs/pubs/alt/2003/1_JanFeb/articles/34_M109A6_Paladin-Changing_Face_Of_DOD_Acquisition_200301.pdf#page=1).
+- **M109A6 Paladin**. Jason Cook, [«M109A6 Paladin: The Changing Face of DOD Acquisition»](https://asc.army.mil/docs/pubs/alt/2003/1_JanFeb/articles/34_M109A6_Paladin-Changing_Face_Of_DOD_Acquisition_200301.pdf#page=1), *Army AL&T*, gennaio–febbraio 2003, pp. 34–36. PB 70-03-1, ISSN 0892-8657. [Fascicolo completo · Full issue](https://asc.army.mil/docs/pubs/alt/archives/2003/Jan-Feb_2003.pdf#page=38).
 
 ## Licenza · License
 
 [GNU GPL versione 3 / GNU GPL version 3](LICENSE) · GPL-3.0-only
 
-[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.2`
+[Codice sorgente / Source code](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced) · tag `v0.1.0-alpha.3`

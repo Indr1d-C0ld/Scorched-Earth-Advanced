@@ -71,5 +71,5 @@ export function quadro(w,h) {
     }
     if(!prova.pix.equals(pix)) throw Error("Livelli incoerenti per "+nome);
   }
-  return {w,h,pix,p,r,m,b,l,poly,anello,salva,incolla,livello,salvaLivelli};
+  return {w,h,pix,p,r,m,b,l,poly,anello,salva,incolla,livello,salvaLivelli,livelli};
 }

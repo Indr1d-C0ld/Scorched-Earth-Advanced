@@ -24,6 +24,7 @@ for(const [id,nome] of ['ballista','napoleon','paladin'].entries()){
   grande.salva(nome);
   grande.salvaLivelli(nome);
   piccolo.salva(nome+'-small');
+  piccolo.salvaLivelli(nome+'-small');
 }
 confronto(...righe[1].slice(1),...righe[2].slice(1));
 tavola(righe);

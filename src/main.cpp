@@ -55,6 +55,254 @@ struct Screen {
     }
 };
 
+void exerciseSeries(const Art& art,const fs::path& output) {
+    using Pair=std::array<int,2>;
+    // Duplicate reports cannot accumulate points. The returning player on the
+    // left is Berto, also when the two sides happen to use the same weapon.
+    for(int a=0;a<=4;++a)for(int b=0;b<=4;++b)
+    for(int c=0;c<=4;++c)for(int d=0;d<=4;++d) {
+        SeriesScore score;
+        duel::Match end;
+        end.units[0].hp=a;end.units[1].hp=b;
+        score.record(false,end);score.record(false,end);
+        end.units[0].hp=c;end.units[1].hp=d;
+        score.record(true,end);score.record(true,end);
+        const int difference=a+d-b-c;
+        require(score.outward==Pair{a,b}&&score.returning==Pair{d,c}&&
+                score.total(0)==a+d&&score.total(1)==b+c&&
+                score.winner()==(difference==0?2:int(difference<0)),"Attribuzione punti serie");
+    }
+
+    Game g(art);
+    auto shot=[&](const std::string& path){
+        if(output.empty())return;
+        Frame f;g.draw(f);f.save(output/("serie-"+path+".png"),art.palette);
+    };
+    auto click=[&](int x,int y,int n=1){
+        SDL_Event e{};
+        e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;e.button.button=SDL_BUTTON_LEFT;
+        e.button.x=float(x);e.button.y=float(y);e.button.clicks=Uint8(n);g.event(e);
+    };
+    auto row=[&](int index,int x=700){click(x,SetupY+index*SetupStep+10);};
+    auto play=[&](bool adjust){
+        for(int i=1;i<=12;++i){
+            require(g.mode()==Phase::Aim&&g.match().turn==i,"Turno serie");
+            if(g.cpuTurn())g.step(1.1);
+            else {
+                if(i==9&&adjust){g.key(SDLK_UP);shot("alzo");}
+                g.key(SDLK_SPACE);
+            }
+            if(i==1){
+                g.key(SDLK_ESCAPE);g.step(8.);
+                require(g.mode()==Phase::Action,"Pausa conserva il tiro");
+                g.key(SDLK_ESCAPE);
+            }
+            g.step(6.);g.key(SDLK_R);
+            require(g.mode()==Phase::Review,"Nessuna riprova in serie");
+            g.key(SDLK_RETURN);
+            if(g.mode()==Phase::Over)return;
+        }
+        throw std::runtime_error("Mancata chiusura manche");
+    };
+    auto field=[&](const std::string& code){
+        g.key(SDLK_S);
+        for(char d:code)g.key(SDLK_0+d-'0');
+        g.key(SDLK_RETURN);
+    };
+    auto sameOpening=[&](const duel::Match& initial){
+        const auto& m=g.match();
+        require(m.turn==1&&m.active==0&&m.options.pieces==initial.options.pieces&&
+                m.wind==initial.wind&&m.ground==initial.ground&&m.options.wind==initial.options.wind&&
+                m.options.strength==initial.options.strength&&m.options.deployment==initial.options.deployment&&
+                m.options.movement==initial.options.movement,"Stesso campo, schieramento e vento");
+        for(int side=0;side<2;++side){
+            const auto& a=initial.units[side];const auto& b=m.units[side];
+            require(a.x==b.x&&a.y==b.y&&a.pitch==b.pitch&&a.shell==b.shell&&a.piece==b.piece&&
+                    a.cover==b.cover&&a.hp==b.hp&&a.highReady==b.highReady&&a.moved==b.moved&&
+                    a.aim.angle==b.aim.angle&&a.aim.power==b.aim.power&&a.aim.shot==b.aim.shot,
+                    "Ripristino dei mezzi nella serie");
+        }
+    };
+    g.key(SDLK_DOWN);g.key(SDLK_RETURN);field("000358");
+    row(Mode,412);row(Opponent);
+    require(g.series()&&!g.practice(),"Selezione serie con computer");
+    shot("prepara");
+    g.key(SDLK_C);g.key(SDLK_TAB);shot("catalogo");g.key(SDLK_ESCAPE);
+    row(Begin);shot("andata");
+    const auto base=g.match();
+    play(true);
+    require(g.scores().outward==Pair{1,0}&&!g.secondLeg(),"Andata 000358");
+    shot("intervallo");
+    g.key(SDLK_RETURN,true);click(480,SeriesButtonsY+13,2);
+    require(g.mode()==Phase::Over&&!g.secondLeg(),"Conferma ripetuta o doppio clic");
+    g.key(SDLK_ESCAPE);shot("conferma");g.key(SDLK_RETURN);
+    require(g.mode()==Phase::Over&&!g.secondLeg(),"Annulla abbandono fra le manche");
+    click(480,SeriesButtonsY+11);
+    require(g.secondLeg()&&g.cpuTurn()&&g.mapCode()=="000358","Berto CPU apre il ritorno");
+    sameOpening(base);shot("ritorno");g.key(SDLK_ESCAPE);shot("pausa");g.key(SDLK_ESCAPE);
+    play(false);shot("risultato");
+    require(g.secondLeg()&&g.scores().outward==Pair{1,0},"Punti dell'andata conservati");
+    require(g.scores().returning==Pair{0,4}&&g.scores().winner()==1,
+            "Berto rimonta dal lato del Napoleon");
+    g.key(SDLK_RETURN);
+    require(!g.cpuTurn()&&!g.secondLeg()&&g.scores().outward==Pair{}&&
+            g.scores().returning==Pair{},"Nuova serie riparte da zero");
+    sameOpening(base);
+
+    // Also cover a local series with a full four-point comeback.
+    g.key(SDLK_ESCAPE);click(480,PauseButtonsY+79);click(480,ConfirmButtonsY+44);
+    require(g.mode()==Phase::Title,"Abbandono confermato");
+    g.key(SDLK_DOWN);g.key(SDLK_RETURN);row(Opponent);row(Begin);play(false);
+    require(g.scores().outward==Pair{0,4},"Massimo scarto all'andata");
+    shot("quattro");g.key(SDLK_RETURN);play(false);
+    require(g.scores().returning==Pair{4,0}&&g.scores().winner()==2,"Rimonta e pari");
+    shot("pari");g.key(SDLK_DOWN);g.key(SDLK_RETURN);
+    require(g.mode()==Phase::Setup&&g.settings().pieces==base.options.pieces,"Pezzi sulle piazzole");
+    field("792021");row(Deploy);row(Weather,412);row(Intensity);row(Begin);
+    const auto gusts=g.match();
+    require(gusts.options.wind==duel::Wind::Gusts,"Raffiche attive");
+    g.key(SDLK_M);g.key(SDLK_SPACE);g.step(6);g.key(SDLK_RETURN);
+    for(int i=2;i<=12&&g.mode()!=Phase::Over;++i){
+        g.key(SDLK_SPACE);g.step(6);g.key(SDLK_RETURN);
+    }
+    require(g.mode()==Phase::Over,"Fine andata a raffiche");
+    g.key(SDLK_RETURN);sameOpening(gusts);
+    require(g.secondLeg()&&g.mapCode()=="792021","Ritorno a raffiche");
+    g.key(SDLK_ESCAPE);g.key(SDLK_DOWN);g.key(SDLK_DOWN);g.key(SDLK_RETURN);
+    g.key(SDLK_DOWN);g.key(SDLK_RETURN);
+    require(g.mode()==Phase::Title&&!g.secondLeg()&&g.scores().outward==Pair{},"Rinuncia al ritorno");
+    g.key(SDLK_RETURN);
+    require(!g.series()&&!g.cpuTurn()&&g.mapCode().empty(),"Duello rapido dopo la serie");
+    std::cout<<"OK 625 combinazioni, serie locale, computer, abbandono, raffiche e ripristini.\n";
+}
+
+void exerciseHandoff(const Art& art) {
+    for(bool series:{false,true})for(int kind=0;kind<6;++kind) {
+        Game g(art);
+        if(series) {
+            g.key(SDLK_DOWN);g.key(SDLK_RETURN);
+            for(int i=0;i<Mode;++i)g.key(SDLK_DOWN);
+            g.key(SDLK_LEFT);g.key(SDLK_DOWN);g.key(SDLK_DOWN);
+        }
+        g.key(SDLK_RETURN);g.key(SDLK_SPACE);g.step(6);
+        require(g.series()==series&&g.mode()==Phase::Review,"Riepilogo locale");
+        auto key=[&](SDL_Keycode code,Uint64 ms){
+            SDL_Event e{};e.type=SDL_EVENT_KEY_DOWN;
+            e.key.timestamp=ms*1000000;e.key.key=code;g.event(e);
+        };
+        auto click=[&](int x,int count,Uint64 ms){
+            SDL_Event e{};e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+            e.button.timestamp=ms*1000000;e.button.button=SDL_BUTTON_LEFT;
+            e.button.x=float(x);e.button.y=510;e.button.clicks=Uint8(count);g.event(e);
+        };
+        const auto button=kind==1?SDLK_SPACE:kind==2?SDLK_KP_ENTER:SDLK_RETURN;
+        if(kind<3){key(button,1000);key(button,1033);}
+        else {
+            const int x=kind==4?710:848;
+            click(x,1,1000);click(x,kind==5?1:2,kind==3?1350:1025);
+        }
+        require(g.mode()==Phase::Aim&&g.match().turn==2&&!g.controls().move,"Doppia conferma");
+        if(kind==0)key(SDLK_SPACE,1040);
+        if(kind==1){key(SDLK_UP,1040);key(SDLK_SPACE,1045);}
+        if(kind==2)key(button,1283);
+        if(kind==3)click(848,1,1650);
+        if(kind==4){click(848,1,1040);}
+        if(kind==5)key(SDLK_RETURN,1040);
+        require(g.mode()==Phase::Action,"Primo comando intenzionale");
+    }
+}
+
+void exerciseStarts(const Art& art) {
+    // Drive the same timestamped SDL events as an actual double press.
+    auto enterAim=[](Game& g) {
+        auto key=[&](SDL_Keycode code,Uint64 ms) {
+            SDL_Event e{};e.type=SDL_EVENT_KEY_DOWN;
+            e.key.timestamp=ms*1000000;e.key.key=code;g.event(e);
+        };
+        key(SDLK_RETURN,1000);key(SDLK_RETURN,1033);
+        require(g.mode()==Phase::Aim&&g.match().turn==1,"Avvio senza sparo involontario");
+        key(SDLK_SPACE,1040);
+        require(g.mode()==Phase::Action,"Spazio subito dopo l'avvio");
+    };
+    for(int origin=0;origin<4;++origin) {
+        Game g(art);
+        if(origin==1||origin==2) {
+            g.key(SDLK_RETURN);g.key(origin==1?SDLK_ESCAPE:SDLK_F1);
+        } else if(origin==3) {
+            g.key(SDLK_DOWN);g.key(SDLK_RETURN);
+            for(int i=0;i<Begin;++i)g.key(SDLK_DOWN);
+        }
+        enterAim(g);
+    }
+
+    auto finish=[](Game& g) {
+        for(int i=0;i<12&&g.mode()!=Phase::Over;++i) {
+            g.key(SDLK_SPACE);g.step(6);g.key(SDLK_RETURN);
+        }
+        require(g.mode()==Phase::Over,"Risultato locale");
+    };
+    for(bool repeat:{false,true}) {
+        Game g(art);g.key(SDLK_RETURN);finish(g);
+        if(repeat)g.key(SDLK_DOWN);
+        enterAim(g);
+        require(g.match().units[0].piece==(repeat?duel::Piece::Napoleon:duel::Piece::Paladin),
+                "Rivincita o ripetizione");
+    }
+    Game series(art);series.key(SDLK_DOWN);series.key(SDLK_RETURN);
+    for(int i=0;i<Mode;++i)series.key(SDLK_DOWN);
+    series.key(SDLK_LEFT);series.key(SDLK_DOWN);series.key(SDLK_DOWN);series.key(SDLK_RETURN);
+    finish(series);enterAim(series);
+    require(series.secondLeg(),"Avvio del ritorno");
+    finish(series);enterAim(series);
+    require(series.series()&&!series.secondLeg(),"Avvio nuova serie");
+}
+
+void exerciseExamples(const Art& art,const fs::path& output) {
+    auto capture=[&](const Game& g,const std::string& path){
+        if(output.empty())return;
+        Frame f;g.draw(f);f.save(output/(path+".png"),art.palette);
+    };
+    auto prepare=[](Game& g,const std::string& code,int option){
+        g.key(SDLK_DOWN);g.key(SDLK_RETURN);g.key(SDLK_S);
+        for(char d:code)g.key(SDLK_0+d-'0');
+        g.key(SDLK_RETURN);
+        for(int i=Terrain;i<option;++i)g.key(SDLK_DOWN);
+        g.key(SDLK_RIGHT);
+        for(int i=option;i<Begin;++i)g.key(SDLK_DOWN);
+        g.key(SDLK_RETURN);
+    };
+    Game g(art);
+    prepare(g,"111111",Mode);
+    for(int i=0;i<2;++i)g.key(SDLK_DOWN,false,true);
+    for(int i=0;i<4;++i)g.key(SDLK_RIGHT,false,true);
+    for(int i=0;i<3;++i)g.key(SDLK_RIGHT);
+    g.key(SDLK_SPACE);g.step(6.);g.key(SDLK_RETURN);
+    require(g.practice()&&g.match().units[1].pitch==43&&g.trajectory().target==0,"Uscita 9/92");
+    g.preset(0);capture(g,"seme-uscita");
+    g.key(SDLK_SPACE);g.step(6.);g.key(SDLK_R);
+    require(g.mode()==Phase::Aim&&g.trajectory().target==0,"Riprova in panoramica");
+    g.key(SDLK_SPACE);g.step(6.);g.key(SDLK_RETURN);
+    g.key(SDLK_UP,false,true);g.key(SDLK_RIGHT);
+    require(g.match().units[0].hp==3&&g.match().units[1].hp==4&&
+            g.trajectory().target==1&&g.trajectory().damage==2,"Risposta 10/99");
+    capture(g,"seme-contatto");
+
+    for(bool adjust:{false,true}) {
+        Game match(art);prepare(match,"000358",Opponent);
+        for(int i=1;i<=(adjust?9:10);++i) {
+            if(i==9&&adjust) {
+                capture(match,"sfida-000358-prima");
+                match.key(SDLK_UP);capture(match,"sfida-000358-correzione");
+            }
+            if(match.cpuTurn())match.step(1.1);
+            else match.key(SDLK_SPACE);
+            match.step(6.);match.key(SDLK_RETURN);
+        }
+        require(match.mode()==Phase::Over&&match.trajectory().target==int(adjust),"Sfida 000358");
+        capture(match,adjust?"sfida-000358-vittoria":"sfida-000358-sconfitta");
+    }
+}
+
 void exercise(const Art& art,const fs::path& output) {
     Game g(art);
     Frame f;
@@ -65,6 +313,8 @@ void exercise(const Art& art,const fs::path& output) {
         if(!output.empty()) f.save(output/(path+".png"),art.palette);
     };
     capture("menu");
+    exerciseHandoff(art);exerciseStarts(art);exerciseExamples(art,output);
+    exerciseSeries(art,output);
     Game duelTest(art);
     duelTest.key(SDLK_DOWN);duelTest.key(SDLK_RETURN);duelTest.key(SDLK_S);
     for(char ch:std::string("792021"))duelTest.key(SDLK_0+ch-'0');
@@ -88,7 +338,8 @@ void exercise(const Art& art,const fs::path& output) {
     duelTest.preset(2);duelTest.key(SDLK_H);detail("seme-ruota");
     duelTest.preset(0);detail("seme-ruota-panorama");
     duelTest.preset(1);duelTest.key(SDLK_H);
-    require(duelTest.trajectory().kind==duel::Hit::Ground,"Traiettoria dopo lo scavo");
+    require(duelTest.trajectory().kind==duel::Hit::Unit&&duelTest.trajectory().target==1,
+            "Tiro sul cingolo dopo il cambio di visuale");
     Game practice(art);
     practice.key(SDLK_DOWN);practice.key(SDLK_RETURN);practice.key(SDLK_S);
     for(char ch:std::string("792021"))practice.key(SDLK_0+ch-'0');
@@ -96,6 +347,7 @@ void exercise(const Art& art,const fs::path& output) {
     for(int i=Terrain;i<Mode;++i)practice.key(SDLK_DOWN);
     practice.key(SDLK_RIGHT);practice.key(SDLK_DOWN);practice.key(SDLK_DOWN);practice.key(SDLK_RETURN);
     require(practice.practice(),"Allenamento del Napoleon");
+    duel::Match repeat;
     for(int turn=1;turn<=6;++turn) {
         auto aimAt=[&](int angle,int power) {
             const int a=angle-practice.controls().angle,b=power-practice.controls().power;
@@ -106,6 +358,10 @@ void exercise(const Art& art,const fs::path& output) {
         if(turn==4){practice.key(SDLK_M);aimAt(29,64);}
         if(turn==6){practice.key(SDLK_TAB);aimAt(42,50);}
         const auto before=practice.match();
+        repeat=before;
+        const auto prediction=duel::play(repeat,practice.controls());
+        require(prediction.kind==practice.trajectory().kind&&prediction.target==practice.trajectory().target,
+                "Previsione e tiro in Allenamento");
         practice.key(SDLK_SPACE);practice.step(6.);
         if(turn==6) {
             practice.preset(0);practice.key(SDLK_R);
@@ -116,8 +372,11 @@ void exercise(const Art& art,const fs::path& output) {
         }
         practice.key(SDLK_RETURN);
     }
-    require(practice.match().ground==match.ground&&practice.match().units[0].pitch==gun.pitch&&
-            practice.match().units[0].y==gun.y,"Appoggio identico dopo R e cambio visuale");
+    // The computer now chooses a different response at turn four.
+    // Compare the retried manual shot with its own accepted outcome.
+    require(practice.match().ground==repeat.ground&&practice.match().units[0].pitch==repeat.units[0].pitch&&
+            practice.match().units[0].y==repeat.units[0].y&&repeat.units[0].pitch>30,
+            "Appoggio identico dopo R e cambio visuale");
     auto click=[&](float x,float y) {
         SDL_Event event{};
         event.type=SDL_EVENT_MOUSE_BUTTON_DOWN;event.button.button=SDL_BUTTON_LEFT;

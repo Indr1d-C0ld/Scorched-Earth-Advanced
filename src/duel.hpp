@@ -7,6 +7,7 @@
 // I numeri sono unicamente unità ludiche. Nessuna dipendenza da SDL o dal renderer.
 namespace duel {
 constexpr int W=1920,H=1080;
+constexpr int projectileRadius=4;
 using Profile=std::array<int,W>; // riga del primo pixel solido per colonna, H se vuota
 enum class Piece { Ballista, Napoleon, Paladin };
 enum class Shot { Stone, Ball, Shell, Low, High };
@@ -47,6 +48,8 @@ enum class Hit { Invalid, Moved, Ground, LeftField, Unit };
 struct Event {
     Hit kind=Hit::Invalid;
     std::vector<Point> path;     // dal punto di uscita compreso fino al punto di impatto compreso
+    Point contact{};           // pixel opaco al primo contatto con un mezzo
+    Point marker() const { return kind==Hit::Unit?contact:path.back(); }
     double seconds=0;           // durata del volo visualizzato; campioni equispaziati in tempo
     int target=-1, damage=0;    // lato del bersaglio se colpito, punti realmente persi
     int radius=0;               // raggio visivo dell'effetto all'impatto, in pixel di mondo

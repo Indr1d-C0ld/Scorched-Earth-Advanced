@@ -86,7 +86,9 @@ function ballista(){
 }
 function petiteBallista(){
   const g=quadro(72,40),{p,r,m,l,poly,b,anello:o}=g;
+  g.livello("base");
   telaio(g,true);
+  g.livello("canna");
   for(let i=0;i<3;i++)l(23,11+i,54,6+i,'0m0'[i]);
   l(16,23,23,11,'0');l(17,23,24,11,'h');
   poly('0',48,4,58,0,62,12,52,16);poly('k',50,4,57,2,60,11,53,14);
@@ -102,6 +104,7 @@ function petiteBallista(){
   poly('0',51,8,61,5,66,20,56,23);poly('k',52,8,60,6,65,19,57,21);
   for(let x of [54,57,60])l(x,10-(x-54)/3,x+3,19-(x-54)/3,'g');
   for(let d of [0,6,12])for(let i=0;i<3;i++)l(50+d/3,8+d+i,61+d/3,5+d+i,d===6?'060'[i]:'0r0'[i]);
+  g.livello("fronte");
   o(39,16,3,0,'0');o(39,16,2,0,'64112');m(38,15,'st','qj');
   return g;
 }

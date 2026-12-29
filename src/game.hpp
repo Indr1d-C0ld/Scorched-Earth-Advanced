@@ -6,7 +6,20 @@
 
 namespace sea {
 enum class Phase { Title, Setup, Catalog, Seed, Aim, Action, Review, Over };
-enum class Dialog { None, Pause, Guide };
+enum class Dialog { None, Pause, Guide, Abandon };
+enum class Format { Duel, Practice, Series };
+
+// Columns always identify the two players. Guns and terrain stay on their side.
+struct SeriesScore {
+    std::array<int,2> outward{},returning{};
+    void record(bool second,const duel::Match& finished) {
+        auto& row=second?returning:outward;
+        for(int side=0;side<2;++side) row[side^int(second)]=finished.units[side].hp;
+    }
+    int total(int player) const {return outward[player]+returning[player];}
+    int winner() const {return total(0)==total(1)?2:int(total(1)>total(0));}
+};
+constexpr int SeriesButtonsY=339, PauseButtonsY=218, ConfirmButtonsY=251;
 enum SetupRow { Ada, Berto, Terrain, Deploy, Weather, Intensity, Move, Assist,
                 Mode, Opponent, Begin, Back, NumRows };
 constexpr int SetupY=127, SetupStep=29, TitleY=159;
@@ -17,7 +30,10 @@ public:
     void step(double dt,const bool* keys=nullptr);
     void draw(Frame&) const;
     bool running=true;
-    bool practice() const { return training; }
+    bool practice() const { return format==Format::Practice; }
+    bool series() const { return format==Format::Series; }
+    bool secondLeg() const { return series()&&swapped; }
+    const SeriesScore& scores() const { return score; }
     bool cpuTurn() const { return cpu&&(state.active^int(swapped))==1; }
     void start();
     void preset(int index);
@@ -46,12 +62,20 @@ private:
     bool typedLast=false;
     Dialog dialog=Dialog::None,fromGuide=Dialog::None;
     int cursor=0,pauseChoice=0;
-    bool training=false,assisted=true,swapped=false,hud=true,drag=false,outline=false;
+    Format format=Format::Duel;
+    SeriesScore score;
+    bool assisted=true,swapped=false,hud=true,drag=false,outline=false;
     bool cpu=false,guideDetails=false,muted=false;
     double elapsed=0,noticeTime=0;
     std::string notice;
     Camera view;
     float mouseX=-1,mouseY=-1;
+    struct Handoff {
+        Uint64 when=0;
+        SDL_Keycode key=0; // zero denotes the left mouse button
+        float x=0,y=0;
+        bool active=false;
+    } handoff;
     int count() const;
     void setupOption(int row,int direction);
     void prepare(int row=Ada);
@@ -60,6 +84,9 @@ private:
     void catalogTap(float x,float y);
     void drawCatalog(Frame&) const;
     void resetField();
+    void startLeg();
+    void leaveSeries();
+    void drawScore(Frame&) const;
     void openSeed();
     void seedKey(SDL_Keycode k,bool enter);
     void seedTap(float x,float y);

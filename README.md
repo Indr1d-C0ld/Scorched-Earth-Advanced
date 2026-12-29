@@ -1,6 +1,6 @@
 # Scorched Earth Advanced
 
-**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.2) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
+**[English](#english) · [Italiano](#italiano)** &nbsp;|&nbsp; [Linux x86-64](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.3) &nbsp;|&nbsp; [Controls · Comandi](#controls--comandi) &nbsp;|&nbsp; [Build](#build--compilazione) &nbsp;|&nbsp; [GPLv3](LICENSE)
 
 ![Ada opens a gap in the ridge. Berto moves forward and fires back through it.](docs/images/il-secondo-colpo.gif)
 
@@ -13,13 +13,13 @@
 
 Scorched Earth Advanced is an independent turn-based artillery game inspired by the pick-up-and-play duels of the MS-DOS era. Choose a machine, read the landscape and pass the controls to a friend or play against the computer. Every crater stays on the field for the rest of the duel.
 
-**Playable alpha · v0.1.0-alpha.2** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
+**Playable alpha · v0.1.0-alpha.3** — Native C++20 and SDL3 for x86-64 Linux. The interface is in Italian. This guide includes menu names and their meanings. The game runs offline with its own artwork and sound effects.
 
-**New in the second alpha** — Pick a machine from the illustrated catalog, share a six-digit ridge with a friend and watch the wheels settle into a crater. Try the [turn seven challenge](#the-turn-seven-challenge) to see how a shot that worked a moment ago can fall short.
+**New in the third alpha** — Play a [two-leg series](#two-legs-on-the-same-ridge) and take turns opening from the same position. Shots now follow the visible outline of each machine more closely. Try the [turn nine challenge](#the-turn-nine-challenge) to see how a single tap can change the winner.
 
 ### Get into the game
 
-1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.2). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
+1. Download the [Linux archive and its SHA-256 checksum](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.3). Extract the whole directory and keep `assets` beside `ScorchedEarthAdvanced`.
 2. Run `./ScorchedEarthAdvanced` from that directory. You need a graphical desktop, SDL 3.2 or newer, libpng 1.6 and the standard C++ runtime. The reference build uses Debian 13. Audio is optional.
 3. Pick **Duello rapido** for a local two-player match. Leave the first aim alone and press **Space**. After the explosion, press **Tab** to compare the old ridge with the new one. **Enter** passes the turn.
 4. For a solo match, open **Prepara partita** and set **Avversario** to **Computer**. Berto stays under computer control when sides switch.
@@ -57,22 +57,32 @@ Each side starts with four points of integrity. Cover absorbs one point on the n
 
 Try the [three ways to play on one hill](docs/field-guide.md#english) or the separate [pencil-and-paper game](docs/duel.md#english). The paper version uses fixed distances and heights. The digital version lets you choose your angle and power.
 
-### The turn seven challenge
+### Two legs on the same ridge
 
-1. Start a fresh session. Open **Prepara partita**, press **S**, type **792021** and press **Enter**. Change only **Avversario** to **Computer**. Keep the classic deployment, calm weather and the starting Napoleon against the Paladin.
-2. Keep Ada's initial settings. Fire with **Space** and accept each turn with **Enter**. After Berto's sixth-turn shot, press **2** and **H** to inspect Ada's wheel. The chassis has tilted into a crater. The barrel still aims relative to the horizon, but the shot starts lower.
-3. Use **1** and **H** to return to the duel. Keep firing unchanged to see where the next shot lands. Then select **Ripeti identica** and try one adjustment on turn seven.
+In **Prepara partita**, set **Modalità** to **Andata e ritorno** and choose **Inizia serie**. Pick a friend or the computer. After the first leg, the players swap seats. The machines stay on their platforms. The original ground, wind sequence, ammunition and cover return, so both players get to open with the same machine under the same conditions.
+
+Each player scores their remaining integrity at the end of each leg. The higher total wins. If Ada wins the first leg 1–0, Berto can draw the series by winning the return leg by one point, or take it by winning by two or more. After a 4–0 loss, only a 4–0 win can save a draw. **Nuova serie** starts both scores at zero.
+
+| [Half-time · Intervallo](docs/images/serie-intervallo.png) | [Return leg · Ritorno](docs/images/serie-ritorno.png) |
+|---|---|
+| ![Berto needs a two-point margin to win the series.](docs/images/serie-intervallo.png) | ![Berto opens the return leg with the Napoleon.](docs/images/serie-ritorno.png) |
+
+### The turn nine challenge
+
+1. Start a fresh session. Open **Prepara partita**, press **S**, type **000358** and press **Enter**. Change only **Avversario** to **Computer**. Leave **Modalità** on **Duello** for the first attempt.
+2. Fire with **Space** and accept each turn with **Enter**. Keep Ada's initial settings. On turn eight, Berto digs under the Napoleon's wheel. At the start of turn nine, press **2** for a close look. The barrel still aims relative to the horizon, but the shot starts lower.
+3. Press **1** to see the duel again. Try the shot unchanged. Then choose **Ripeti identica** and make just one adjustment on turn nine.
 
 <details>
 <summary>Show the two tested outcomes</summary>
 
-With no adjustment Ada hits the ridge and eventually loses 0–1 on turn ten. On the second run, tap ↑ seven times on turn seven to change the angle from 15 to 22. Leave power at 75. Ada wins 3–0 on that turn.
+With no adjustment Ada hits the ridge and [loses 0–1 on turn ten](docs/images/sfida-000358-sconfitta.png). On the second run, tap ↑ once on turn nine to change the angle from 15 to 16. Leave power at 75. [Ada wins 1–0 immediately](docs/images/sfida-000358-vittoria.png).
 
 </details>
 
-| [Turn seven · Turno sette](docs/images/seme-appoggio.png) | [Wheel in the crater · Ruota nel cratere](docs/images/seme-ruota.png) |
+| [Initial aim · Mira iniziale](docs/images/sfida-000358-prima.png) | [One tap · Una tacca](docs/images/sfida-000358-correzione.png) |
 |---|---|
-| ![Ada's Napoleon has dropped below its starting position.](docs/images/seme-appoggio.png) | ![At 300% zoom the wheel touches the floor of the crater.](docs/images/seme-ruota.png) |
+| ![Ada aims from the floor of the crater on turn nine.](docs/images/sfida-000358-prima.png) | ![The same shot with one extra degree of elevation.](docs/images/sfida-000358-correzione.png) |
 
 **Share a ridge.** Try **111111** for a low pass. All one million six-digit codes give distinct central profiles in generator version 1. The platforms and backdrop stay fixed. Generated **000631** differs from the original **Cresta 631**. To reproduce a match after quitting, keep the code, settings and moves. The game does not save them to disk.
 
@@ -90,7 +100,9 @@ The world spans **1920 × 1080 pixels**. The game draws a **960 × 540 frame wit
 
 The three historical machines use fictional game values. Work continues on balance, new landscapes, weather, materials and catalog entries. Play is local only.
 
-**Known limits.** Units settle on the ground without sliding or tipping over. Their collision shapes are approximate, so a near miss at the edge of a sprite can register as a hit. In the results screen the barrel may follow the tilt of the chassis. This display detail has no effect on the shot.
+**Known limits.** Units settle without sliding or tipping over. A projectile has a visible radius, so its edge can make contact before its center reaches a machine. In the [wide view](docs/images/seme-contatto.png) the smaller sprites follow the same aiming angle. A series lasts only for the current session.
+
+The [second alpha's turn seven challenge](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/blob/v0.1.0-alpha.2/README.md#the-turn-seven-challenge) uses the earlier collision rules. The same inputs can give different results in this build.
 
 ## Italiano
 
@@ -98,13 +110,13 @@ The three historical machines use fictional game values. Work continues on balan
 
 Scorched Earth Advanced è un gioco indipendente di artiglieria a turni ispirato all'immediatezza dei duelli per MS-DOS. Scegli il pezzo, osserva il paesaggio e passa i comandi a un amico oppure affronta il computer. Ogni cratere rimane sul campo per tutto il duello.
 
-**Alfa giocabile · v0.1.0-alpha.2** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
+**Alfa giocabile · v0.1.0-alpha.3** — Versione nativa per Linux x86-64 in C++20 e SDL3. L'interfaccia è in italiano. Il gioco funziona offline con grafica ed effetti sonori propri.
 
-**Novità della seconda alfa** — Scegli un pezzo dal catalogo illustrato, condividi una cresta con un codice di sei cifre e osserva le ruote che scendono nei crateri. Nella [sfida del settimo turno](#la-sfida-del-settimo-turno) scoprirai perché un tiro che prima andava a segno può fermarsi sulla cresta.
+**Novità della terza alfa** — Nella serie di [andata e ritorno](#andata-e-ritorno) ciascuno apre una volta dalla stessa postazione. I colpi seguono più da vicino il contorno visibile dei mezzi. Nella [sfida del nono turno](#la-sfida-del-nono-turno) basta una tacca per cambiare il vincitore.
 
 ### Prima partita
 
-1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.2). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
+1. Scarica [l'archivio Linux e la sua impronta SHA-256](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/releases/tag/v0.1.0-alpha.3). Estrai la cartella intera mantenendo `assets` accanto a `ScorchedEarthAdvanced`.
 2. Avvia `./ScorchedEarthAdvanced` dalla cartella estratta. Occorrono un desktop grafico, SDL 3.2 o successiva, libpng 1.6 e il runtime C++ di sistema. Il sistema di riferimento è Debian 13. L'audio è facoltativo.
 3. Seleziona **Duello rapido** per giocare in due sullo stesso computer. Lascia la mira iniziale e premi **Spazio**. Dopo l'esplosione confronta la cresta con il vecchio profilo usando **Tab**. Con **Invio** passi la mano.
 4. Per giocare da solo apri **Prepara partita** e scegli **Avversario → Computer**. Berto resta al computer anche nella rivincita a lati invertiti.
@@ -138,16 +150,26 @@ Prova [tre modi di giocare sulla stessa cresta](docs/field-guide.md#italiano) op
 |---|---|
 | ![Schieramento ravvicinato sulla mappa a due crinali.](docs/images/crinali-menu.png) | ![Il Napoleon e il Paladin sono separati da due cime.](docs/images/crinali.png) |
 
-### La sfida del settimo turno
+### Andata e ritorno
 
-1. Avvia il gioco, apri **Prepara partita**, premi **S**, digita **792021** e premi **Invio**. Cambia soltanto **Avversario** in **Computer**. Mantieni lo schieramento classico, la calma e il Napoleon contro il Paladin.
-2. Conserva la mira iniziale di Ada. Spara con **Spazio** e accetta ogni turno con **Invio**. Dopo il sesto turno di gioco, premi **2** e **H** per osservare la [ruota di Ada nel cratere](docs/images/seme-ruota.png). L'affusto si è inclinato. L'angolo di tiro resta riferito all'orizzonte, ma il colpo parte più in basso.
-3. Premi **1** e **H** per tornare alla [vista del duello](docs/images/seme-appoggio.png). Continua a sparare senza cambiare la mira e osserva dove finisce il colpo. Scegli poi **Ripeti identica** e prova una sola correzione al settimo turno.
+In **Prepara partita**, scegli **Modalità → Andata e ritorno** e premi **Inizia serie**. Puoi affrontare un amico o il computer. Al ritorno vi scambiate i posti. I mezzi restano sulle piazzole. Il terreno torna intatto e ripartono la stessa sequenza di vento, le scorte e i ripari iniziali. Entrambi avrete così l'occasione di aprire con lo stesso pezzo.
+
+Ogni concorrente somma l'integrità che conserva alla fine di ciascuna manche. Se Ada vince l'andata 1–0, a Berto basta vincere il ritorno di un punto per pareggiare la serie. Con due punti di scarto la vince. Dopo una sconfitta per 4–0, soltanto un 4–0 a favore può salvare il pareggio. **Nuova serie** azzera i punteggi.
+
+| [Preparazione](docs/images/serie-prepara.png) | [Vittoria in rimonta](docs/images/serie-risultato.png) | [Serie pari](docs/images/serie-pari.png) |
+|---|---|---|
+| ![Selezione della serie su 000358.](docs/images/serie-prepara.png) | ![Berto rimonta e vince 4–1.](docs/images/serie-risultato.png) | ![I concorrenti chiudono sul 4–4.](docs/images/serie-pari.png) |
+
+### La sfida del nono turno
+
+1. Avvia il gioco, apri **Prepara partita**, premi **S**, digita **000358** e premi **Invio**. Cambia soltanto **Avversario** in **Computer**. Per la prima prova lascia **Modalità** su **Duello**.
+2. Spara con **Spazio** e accetta ogni turno con **Invio**. Mantieni la mira iniziale di Ada. All'ottavo turno Berto scava sotto la ruota del Napoleon. All'inizio del nono premi **2** per osservare il pezzo da vicino. L'angolo di tiro resta riferito all'orizzonte, ma il colpo parte più in basso.
+3. Premi **1** per tornare alla vista del duello. Prova il tiro senza modifiche. Scegli poi **Ripeti identica** e cambia una sola regolazione al nono turno.
 
 <details>
 <summary>Mostra gli esiti delle due prove</summary>
 
-Senza correzioni Ada colpisce la cresta e perde 0–1 al decimo turno. Alla seconda partita, al turno sette, premi ↑ sette volte per portare l'angolo da 15 a 22. Lascia la forza a 75. Ada vince subito 3–0.
+Senza correzioni Ada colpisce la cresta e [perde 0–1 al decimo turno](docs/images/sfida-000358-sconfitta.png). Alla seconda partita, al nono turno, premi ↑ una volta per portare l'angolo da 15 a 16. Lascia la forza a 75. [Ada vince subito 1–0](docs/images/sfida-000358-vittoria.png).
 
 </details>
 
@@ -157,8 +179,8 @@ Senza correzioni Ada colpisce la cresta e perde 0–1 al decimo turno. Alla seco
 |---|---|
 | ![Una guglia al centro del campo generato.](docs/images/seme-792021.png) | ![La stessa guglia con i due mezzi vicini e il vento a raffiche.](docs/images/seme-duello.png) |
 
-*Same seed, different setup. These images use close deployment and strong gusts.*<br>
-*Stesso seme, impostazioni diverse. In queste immagini i mezzi sono ravvicinati e il vento soffia a raffiche di intensità 3.*
+*Seed 792021 with close deployment and strong gusts.*<br>
+*Seme 792021 con schieramento ravvicinato e raffiche di intensità 3.*
 
 ### Esplora la valle
 
@@ -170,7 +192,9 @@ Il mondo misura **1920 × 1080 pixel**. Il gioco disegna un fotogramma di **960 
 
 I tre mezzi storici usano valori di fantasia. Prosegue il lavoro su bilanciamento, nuovi paesaggi, meteo, materiali e schede del catalogo. Si gioca in locale.
 
-**Limiti noti.** I pezzi si assestano sul terreno senza scivolare o ribaltarsi. Le sagome di collisione sono approssimative. Un colpo che sfiora il bordo dello sprite può contare come centro. Nella schermata del risultato la canna può seguire l'inclinazione del telaio. Questo dettaglio grafico non influisce sul tiro.
+**Limiti noti.** I pezzi si assestano senza scivolare o ribaltarsi. Il bordo del proiettile può toccare il mezzo prima del suo centro. In [panoramica](docs/images/seme-contatto.png) le miniature seguono lo stesso alzo. La serie rimane in memoria solo durante la sessione.
+
+La [sfida del settimo turno della seconda alfa](https://github.com/Indr1d-C0ld/Scorched-Earth-Advanced/blob/v0.1.0-alpha.2/README.md#la-sfida-del-settimo-turno) usa le regole di collisione precedenti. In questa versione gli stessi comandi possono dare esiti diversi.
 
 ## Controls · Comandi
 

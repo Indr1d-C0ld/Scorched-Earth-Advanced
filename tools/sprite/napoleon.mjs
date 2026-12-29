@@ -73,16 +73,19 @@ function napoleon(){
 }
 function petitNapoleon(){
   const g=quadro(72,40),{p,r,m,l,poly,b,anello:o}=g;
+  g.livello("base");
   poly('0',1,37,6,37,7,34,11,34,21,28,24,27,24,23,28,22,30,18,44,12,47,25,31,28,13,38,13,39,1,39);
   poly('c',9,37,21,29,25,28,25,24,35,19,32,26,28,26,13,36);
   l(11,35,24,27,'g');l(13,35,28,26,'e');l(14,36,30,27,'b');
   m(1,34,'      00000','     07ggd0','     0d10b0',' 00000edbc0',' 7555322220',' 0000000000');
   m(23,23,' 0751',' 061e',' 051d',' 051b','  0c ');
   for(let [x,y] of [[16,34],[22,30],[28,25]])m(x,y,'g1','a0');
+  g.livello("canna");
   const f=(a,z,s)=>{for(let x=a;x<=z;x++){const y=28-Math.floor((x+1)/3);for(let i=0;i<s.length;i++)p(x,y+i-Math.floor(s.length/2),s[i]);}};
   f(25,28,'0rhj0');f(28,30,'0rtqki0');f(30,45,'0s8rqoji0');
   f(32,33,'0t8snpo00');f(34,34,'0lmrqii00');f(41,42,'0n8shjk00');
   f(45,68,'0s8qpj0');f(46,46,'0lmqoi0');f(55,56,'0t8rki0');f(66,69,'0t8rqoji0');f(70,70,'0t42100');f(71,71,'00000');
+  g.livello("fronte");
   const x=45,y=26;
   for(let [u,v] of [[0,10],[5,9],[9,5],[10,0],[9,-5],[5,-9]]) {
     let a=Math.abs(u)>Math.abs(v)?0:1,d=1-a;

@@ -135,7 +135,7 @@ void rules(Frame& f,const Card& c,bool locked) {
 void Game::openCatalog(){
     catalogOrigin=phase;
     catalogSide=phase==Phase::Setup&&cursor==Berto?1:0;
-    catalogItem=int(options.pieces[catalogSide^int(swapped)]);
+    catalogItem=int(options.pieces[catalogSide^int(swapped&&!series())]);
     phase=Phase::Catalog;
 }
 void Game::catalogKey(SDL_Keycode k,bool enter){
@@ -145,7 +145,7 @@ void Game::catalogKey(SDL_Keycode k,bool enter){
     else if(k==SDLK_RIGHT||k==SDLK_DOWN)catalogItem=(catalogItem+1)%3;
     else if(k>=SDLK_1&&k<=SDLK_3)catalogItem=int(k-SDLK_1);
     else if(enter) {
-        options.pieces[catalogSide^int(swapped)]=Piece(catalogItem);
+        options.pieces[catalogSide^int(swapped&&!series())]=Piece(catalogItem);
         prepare(catalogSide);
         sound::play(sound::Cue::Confirm);
     }
@@ -173,6 +173,7 @@ void Game::drawCatalog(Frame& f) const {
     keycap(f,18,bottom+10,192,"ESC  INDIETRO");
     keycap(f,218,bottom+10,184,"<  SFOGLIA  >");
     keycap(f,410,bottom+10,214,"TAB  CAMBIA LATO");
-    keycap(f,632,bottom+10,310,string("INVIO  SCHIERA PER ")+(catalogSide?"BERTO":"ADA"),true);
+    keycap(f,632,bottom+10,310,series()?string("INVIO  SCHIERA A ")+(catalogSide?"DX":"SX"):
+           string("INVIO  SCHIERA PER ")+(catalogSide?"BERTO":"ADA"),true);
 }
 }
